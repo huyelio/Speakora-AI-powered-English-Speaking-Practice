@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { isAccountLocked } from "../../lib/supabase/account-lock";
 import { createAuthServerClient } from "../../lib/supabase/auth-server";
 import { getApplicationUrl } from "../../lib/supabase/config";
 import { safeReturnPath } from "./redirect";
@@ -57,6 +58,10 @@ export async function signIn(formData: FormData): Promise<AuthActionResult> {
   }
   if (error) {
     return authError("Không thể đăng nhập. Vui lòng kiểm tra lại email và mật khẩu.");
+  }
+  if (data.user && (await isAccountLocked(data.user.id))) {
+    await supabase.auth.signOut();
+    return authError("Tài khoản của bạn đã bị khóa. Hãy liên hệ quản trị viên.");
   }
 
   if (formData.get("reauthenticate") === "true") {

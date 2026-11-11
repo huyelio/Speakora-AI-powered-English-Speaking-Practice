@@ -4,6 +4,7 @@ import { getSupabaseConfiguration } from "./config";
 
 const protectedPaths = [
   "/dashboard",
+  "/learning-path",
   "/explore",
   "/topics",
   "/practice",
@@ -15,6 +16,8 @@ const protectedPaths = [
   "/history",
   "/profile",
   "/onboarding",
+  // Sign-in only; the ADMIN role is checked by the /admin layout and every /api/admin route.
+  "/admin",
 ] as const;
 
 function requiresAuthentication(pathname: string) {

@@ -1,5 +1,8 @@
 # Implementation Plans
 
+- [Learning path (Lộ trình học) MVP](2026-11-05-learning-path.md): rule-based roadmap page that orders existing lessons into steps (VOCAB, GRAMMAR_TIP, SPEAKING required), binds roadmap speaking sessions to launches in the session-creation transaction, and derives today's plan and review suggestions. Done; verified end to end on the live project.
+- [Admin area, phase 2](2026-11-04-admin-phase-2.md): processing jobs with audited retry, topic and vocabulary management (JSONL import with preview), and learner accounts with locking that blocks new requests and hides locked learners from the leaderboard. Done.
+- [Admin actor and admin area](2026-11-04-admin.md): adds an ADMIN role with a guarded /admin area; phase 1 covers question-bank management with CSV import preview, a statistics dashboard and an audit log, phase 2 topics, vocabulary, jobs and learner locking. Phase 1 done.
 - [CEFR labels](2026-11-01-cefr-labels.md): content levels are shown as CEFR ranges, AI role-play replies follow the learner's CEFR level, and vocabulary words get an AI-estimated CEFR badge; selection still uses the three levels.
 - [Weekly XP leaderboard](2026-10-28-weekly-leaderboard.md): /leaderboard ranks weekly XP (Monday, Vietnam time) with a podium, the viewer's neighbourhood and an opt-out; the home page shows the viewer's rank.
 - [Role-play assessment, rewards and history](2026-10-28-roleplay-assessment.md): finished role-plays get transcript-only feedback on four criteria, goal-based stars, 25 XP with daily-goal and streak credit, and appear in /history.

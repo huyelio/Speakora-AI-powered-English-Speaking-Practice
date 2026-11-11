@@ -44,6 +44,7 @@ There is no separate FastAPI service, Redis queue, or Python worker in the imple
 | `src/app/api/questions/random/route.ts` | Legacy/demo random-question endpoint supporting IELTS, TOEIC, and General modes. |
 | `src/app/api/demo/speech/route.ts` | Legacy synchronous TTS/STT demo endpoint. It is not used by the five-question background flow. |
 | `src/worker/index.ts` | Polling worker for `STT` and `ASSESSMENT` jobs. |
+| `src/app/admin/`, `src/app/api/admin/` | Admin area for users with the `ADMIN` role: dashboard, question bank (list, edit, hide, CSV import with preview) and audit log. See [Admin area](admin.md). |
 
 ## Module Boundaries
 
@@ -52,6 +53,7 @@ Vocabulary Learning V2 adds `/vocabulary-learning`, `/api/vocabulary-learning/se
 - `src/modules/practice/`: guest-token handling, shared DTOs, session authorization, and Supabase repositories.
 - `src/modules/vocabulary/`: vocabulary session create/load, self-reviews, topic availability, and item selection.
 - `src/modules/dashboard/`: bounded dashboard aggregation, opaque history pagination, and safe learner-facing DTOs.
+- `src/modules/admin/`: admin role checks (`adminRequest`), question editing/import, statistics and the audit log. Writes go through audited RPCs.
 - `src/modules/audio/`: upload size and MIME validation.
 - `src/modules/pronunciation-analysis/`: Azure scripted/unscripted pronunciation assessment, PCM WAV conversion, simple speech metrics, and versioned provider-neutral results.
 - `src/modules/pronunciation-practice/`: owned session/attempt persistence, scoring, idempotent processing, and retry coordination.

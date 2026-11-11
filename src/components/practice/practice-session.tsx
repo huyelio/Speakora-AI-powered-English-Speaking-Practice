@@ -61,12 +61,15 @@ export function PracticeSession({
   onExit,
   onQuickCheckComplete,
   completionPending = false,
+  returnHref,
 }: {
   initialSession: ClientPracticeSession | null;
   principalKind: "user" | "guest";
   onExit?: () => void;
   onQuickCheckComplete?: (sessionId: string) => void;
   completionPending?: boolean;
+  /** Set for a session launched from the learning path: exit and the result lead back to its step. */
+  returnHref?: string;
 }) {
   const t = useT();
   const [session, setSession] = useState<ClientPracticeSession | null>(
@@ -642,7 +645,7 @@ export function PracticeSession({
   const topLabel = stage === "practice" && question
     ? t("Câu {0} / {1} · {2}", currentIndex + 1, totalQuestions, sessionTitle)
     : stage === "processing" ? t("Đang xử lý câu trả lời") : stage === "result" ? t("Kết quả · {0}", sessionTitle) : sessionTitle;
-  const exit = onExit ?? (principalKind === "guest"
+  const exit = onExit ?? (returnHref ? () => window.location.assign(returnHref) : principalKind === "guest"
     ? resetGuestSession
     : () => window.location.assign(isTopicMode && topicSource ? `/topics/${encodeURIComponent(topicSource.slug)}` : "/ielts"));
   const statusLabel = stage === "setup" ? t("Chưa bắt đầu") : stage === "processing" ? processingFailed ? t("Cần thử lại") : t("Đang xử lý") : recorderState === "recording" ? t("Đang ghi âm") : recorderState === "review" ? t("Sẵn sàng nghe lại") : recorderState === "uploading" ? t("Đang gửi…") : ttsPlaying ? t("Đang đọc câu hỏi") : t("Sẵn sàng");
@@ -781,6 +784,7 @@ export function PracticeSession({
           {/* RESULT */}
           {stage === "result" && result && (
             <div className="ps-card--result">
+              {returnHref && <a className="a5-btn a5-btn-ghost" href={returnHref}>{t("Quay lại lộ trình")}</a>}
               <ResultView
                 answers={answers}
                 experience={experience}

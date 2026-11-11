@@ -36,6 +36,10 @@ npm run questions:import -- "raw_data/IELTS Test.csv"
 
 The importer validates references, creates missing topics, and upserts questions by `code`. Re-running a file updates existing rows rather than duplicating them. `questions.topic_id` references `topics.id`; the CSV uses `topics.slug` as its stable lookup value.
 
+Validation lives in `src/modules/questions/csv.ts`, shared with the admin import. Every bad row is reported with its file and row number, rather than stopping at the first. The CLI (`scripts/import-questions-csv.ts`, run with tsx) still upserts, so it re-activates and renames topics and overwrites the status of existing questions. The admin import at `/admin/questions/import` previews changes, overwrites only the rows the admin ticks, and never touches existing topics or statuses. See [Admin area](admin.md).
+
+The seven question-bank tables predate `supabase/migrations/`, so their constraints are not declared in the repository. A direct catalog query was not possible on 2026-11-04: the database host is IPv6-only and the pooler refused the connection. The unique keys are nevertheless established by the importer's `onConflict` targets, which PostgREST rejects without a matching unique constraint: `practice_modes(code)`, `question_types(mode_id, code)`, `topics(mode_id, slug)`, `question_groups(code)` and `questions(code)`. The live data at that date had question statuses `ACTIVE` and `DRAFT` only, every question at `version = 1`, and prompt item types `BULLET` and `ROLE_GOAL`.
+
 For General English, every topic that has at least one active question must contain at least five active questions overall. The import check rejects incomplete active topic sets, so the practice selector is never offered a topic it cannot fill at the default session size. Draft and other non-active records do not count toward this threshold. Question-level `difficulty` remains in CSV imports, while future topic difficulty lives on `topics.difficulty_level`.
 
 ## General English Catalog

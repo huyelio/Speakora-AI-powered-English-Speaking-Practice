@@ -1,0 +1,195 @@
+/* Learning path (Lộ trình học): setup, overview, step detail and the home card. A5 tokens only. */
+
+.lp-muted { color: var(--color-muted-foreground); }
+.lp-error { margin: 8px 0 0; color: var(--a5-rose-ink); font-weight: 600; }
+.lp-step-no { color: var(--color-primary); font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; }
+
+/* ── Setup ── */
+.lp-setup { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.lp-form { display: grid; gap: 20px; }
+.lp-form h2, .lp-preview h2 { margin: 0; font-size: clamp(22px, 2.4vw, 28px); color: var(--color-foreground); }
+.lp-form fieldset { margin: 0; padding: 0; border: 0; }
+.lp-form legend, .lp-field > span { margin-bottom: 8px; font-weight: 600; color: var(--color-foreground); }
+.lp-field { display: grid; gap: 6px; }
+.lp-field select { min-height: 46px; padding: 0 12px; border: var(--line); border-radius: var(--radius-md, 10px); background: var(--color-surface-solid); font: inherit; }
+.lp-field small { color: var(--color-muted-foreground); }
+.lp-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.lp-option { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px; border: 1.5px solid var(--a5-tan); border-radius: var(--radius-pill); cursor: pointer; }
+.lp-option:has(input:checked) { border-color: var(--a5-brown); background: var(--a5-brown); color: var(--a5-cream); }
+.lp-option input { accent-color: var(--a5-mustard); }
+.lp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.lp-preview { display: grid; gap: 14px; }
+.lp-preview p { margin: 0; }
+.lp-preview-steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.lp-preview-steps li { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 12px; padding-top: 12px; border-top: 1.5px solid var(--a5-tan); }
+.lp-preview-steps p { margin: 4px 0; color: var(--color-muted-foreground); }
+.lp-preview-steps small { color: var(--color-muted-foreground); }
+
+/* ── Overview ── */
+.lp-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.lp-header p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0; color: var(--color-muted-foreground); }
+.lp-header p span::before { content: "·"; margin-right: 14px; }
+.lp-header strong { color: var(--color-foreground); font-size: 20px; }
+
+/* Today card: the current step as a checklist with one next action (also on the home page). */
+.lp-today-card { display: grid; gap: 12px; }
+.lp-today-card h2 { margin: 0; font-size: clamp(26px, 3vw, 36px); color: var(--color-foreground); }
+.lp-today-card > .lp-muted { margin: 0; }
+.lp-eyebrow { margin: 0; color: var(--color-primary); font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: .05em; }
+.lp-checklist { display: grid; margin: 4px 0; padding: 0; list-style: none; }
+.lp-checklist li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1.5px solid var(--a5-tan); }
+.lp-checklist li:last-child { border-bottom: 0; }
+.lp-checklist a { color: var(--color-foreground); font-weight: 600; font-size: 17px; }
+.lp-checklist a:hover { color: var(--color-primary); }
+.lp-checklist li.is-done a { color: var(--color-muted-foreground); }
+.lp-check-state { color: var(--color-muted-foreground); font-size: 14px; }
+.lp-check { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border: var(--line); border-radius: 50%; font-weight: 700; font-size: 14px; }
+.is-done > .lp-check, .is-done .lp-activity-head .lp-check { background: var(--a5-olive-ink); border-color: var(--a5-olive-ink); color: var(--a5-paper); }
+.lp-today-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.lp-today-actions p { margin: 0; }
+.lp-review-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--a5-mustard-soft); color: var(--a5-brown); }
+.lp-review-note svg { color: var(--a5-mustard); flex: none; }
+
+.lp-done { display: grid; gap: 12px; justify-items: start; }
+.lp-done h2, .lp-done p { margin: 0; }
+
+/* "Vừa xong": a task done since the last visit. */
+.lp-checklist li.is-just-done { animation: lp-flash 1400ms ease-out; }
+.lp-checklist li.is-just-done .lp-check { animation: lp-pop 600ms 200ms cubic-bezier(.3, 1.6, .5, 1) backwards; }
+@keyframes lp-flash { 0%, 40% { background: var(--a5-olive-soft); } 100% { background: transparent; } }
+@keyframes lp-pop { 0% { transform: scale(.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+
+/* Road map: steps are stops on a winding road, the walked part is olive (roadmap-overview.tsx). */
+.lp-trail-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: 32px; align-items: start; margin-top: 20px; }
+.lp-trail { position: relative; width: 100%; margin: 0 auto; padding: 0; list-style: none; }
+.lp-road { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lp-road path { fill: none; stroke-linecap: round; }
+.lp-road-base { stroke: var(--a5-tan); stroke-width: 26; }
+.lp-road-dash { stroke: var(--a5-paper); stroke-width: 3; stroke-dasharray: 10 14; }
+.lp-road-walked {
+  stroke: var(--a5-olive); stroke-width: 26; stroke-dasharray: 1; stroke-dashoffset: var(--walked); opacity: .9;
+  transition: stroke-dashoffset 1200ms cubic-bezier(.4, 0, .2, 1); animation: lp-walk 1600ms 200ms cubic-bezier(.4, 0, .2, 1) backwards;
+}
+@keyframes lp-walk { from { stroke-dashoffset: 1; } }
+
+.lp-step { position: absolute; transform: translate(-50%, -50%); animation: lp-stop-in 600ms calc(var(--i) * 110ms) cubic-bezier(.3, 1.5, .5, 1) backwards; }
+@keyframes lp-stop-in { from { opacity: 0; transform: translate(-50%, -50%) scale(.4); } }
+.lp-node { position: relative; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; color: var(--a5-brown); transition: transform 200ms ease; }
+a.lp-node:hover { transform: translateY(-3px) rotate(-3deg); }
+.lp-node-face {
+  display: grid; place-items: center; width: 76px; height: 76px; border: var(--line); border-radius: 50%;
+  background: var(--color-surface-solid); font: 800 30px/1 var(--font-display); box-shadow: 0 6px 0 var(--a5-brown);
+  transition: background 400ms ease, color 400ms ease;
+}
+.lp-step.is-not_started .lp-node-face { border-style: dashed; color: var(--a5-brown-2); box-shadow: 0 6px 0 var(--a5-tan); }
+.lp-step.is-completed .lp-node-face { background: var(--a5-olive-ink); color: var(--a5-paper); }
+.lp-step.is-current .lp-node { width: 120px; height: 120px; }
+.lp-step.is-current .lp-node-face {
+  width: 92px; height: 92px; border-style: solid; background: var(--a5-mustard); color: var(--a5-brown); font-size: 38px;
+  box-shadow: 0 6px 0 var(--a5-brown); animation: lp-bob 2400ms 1200ms ease-in-out infinite;
+}
+.lp-step.is-current .lp-node::before {
+  content: ""; position: absolute; inset: 6px; border: 3px solid var(--a5-mustard); border-radius: 50%; animation: lp-pulse 2000ms 900ms ease-out infinite;
+}
+@keyframes lp-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes lp-pulse { 0% { transform: scale(.85); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
+.lp-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+.lp-ring circle { fill: none; stroke: var(--a5-tan); stroke-width: 7; }
+.lp-ring .lp-ring-value {
+  stroke: var(--a5-olive); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: var(--left);
+  transition: stroke-dashoffset 900ms cubic-bezier(.2, .8, .2, 1); animation: lp-ring-in 1100ms 300ms cubic-bezier(.2, .8, .2, 1) backwards;
+}
+@keyframes lp-ring-in { from { stroke-dashoffset: 1; } }
+.lp-node-review {
+  position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: 26px; height: 26px;
+  border: 1.5px solid var(--a5-brown); border-radius: 50%; background: var(--a5-mustard-soft); color: var(--a5-brown);
+}
+.lp-here {
+  position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; padding: 5px 12px;
+  border: var(--line); border-radius: var(--radius-pill); background: var(--a5-brown); color: var(--a5-cream); font-weight: 700; font-size: 13px;
+  animation: lp-drop 700ms 900ms cubic-bezier(.3, 1.6, .5, 1) backwards;
+}
+.lp-here::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--a5-brown); }
+@keyframes lp-drop { from { opacity: 0; transform: translate(-50%, -16px); } }
+.lp-stop-label { position: absolute; top: 50%; display: grid; gap: 2px; width: min(190px, 28vw); transform: translateY(-50%); }
+.lp-stop-label.is-right { left: calc(100% + 14px); }
+.lp-stop-label.is-left { right: calc(100% + 14px); text-align: right; }
+.lp-stop-label small { color: var(--color-primary); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.lp-stop-label strong { color: var(--color-foreground); font: 700 19px/1.2 var(--font-display); }
+.lp-stop-label em { color: var(--color-muted-foreground); font-style: normal; font-size: 14px; }
+.lp-step.is-current .lp-stop-label strong { font-size: 22px; }
+.lp-finish .lp-node-face { border-style: dashed; background: var(--a5-cream); color: var(--color-primary); box-shadow: none; }
+
+/* A step completed since the last visit: the stop is stamped, pieces burst out and a toast confirms it. */
+.lp-step.is-just-completed .lp-node-face { animation: lp-stamp 700ms 300ms cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes lp-stamp { 0% { transform: scale(1); } 35% { transform: scale(.8) rotate(-8deg); } 70% { transform: scale(1.18) rotate(4deg); } 100% { transform: scale(1); } }
+.lp-burst { position: absolute; left: 50%; top: 50%; z-index: 3; width: 0; height: 0; pointer-events: none; }
+.lp-burst i {
+  position: absolute; width: 10px; height: 14px; margin: -7px -5px; border-radius: 2px; background: var(--a5-orange); opacity: 0;
+  --angle: calc(var(--i) * 25.7deg); animation: lp-burst 1100ms 450ms cubic-bezier(.1, .7, .3, 1) forwards;
+}
+.lp-burst i:nth-child(4n + 1) { background: var(--a5-mustard); }
+.lp-burst i:nth-child(4n + 2) { width: 10px; height: 10px; border-radius: 50%; background: var(--a5-olive); }
+.lp-burst i:nth-child(4n + 3) { background: var(--a5-teal); }
+@keyframes lp-burst {
+  0% { opacity: 1; transform: rotate(var(--angle)) translateY(0) rotate(0); }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateY(-120px) rotate(220deg); }
+}
+.lp-toast {
+  position: fixed; left: 50%; bottom: 32px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 12px 22px;
+  border: var(--line); border-radius: var(--radius-pill); background: var(--a5-olive-ink); color: var(--a5-paper); font-weight: 700;
+  box-shadow: var(--shadow-lg); animation: lp-toast 3200ms 300ms cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes lp-toast {
+  0% { opacity: 0; transform: translate(-50%, 30px) scale(.9); }
+  12%, 80% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, 10px); visibility: hidden; }
+}
+
+.lp-trail-side { position: sticky; top: 96px; display: grid; gap: 10px; }
+.lp-trail-side .lp-today-card { animation: lp-rise 600ms 150ms cubic-bezier(.2, .8, .2, 1) backwards; }
+.lp-progress-label { margin: 0; color: var(--color-muted-foreground); font-size: 14px; font-weight: 600; }
+@keyframes lp-rise { from { opacity: 0; transform: translateY(14px); } }
+
+/* ── Step detail ── */
+.lp-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 16px; }
+.lp-step-detail .a5-hub-head h1 { font-size: clamp(36px, 5vw, 64px); }
+.lp-activities { display: grid; gap: 16px; margin: 24px 0 0; padding: 0; list-style: none; }
+.lp-activity { display: grid; gap: 14px; scroll-margin-top: 96px; }
+.lp-activity:target { outline: 3px solid var(--a5-mustard); outline-offset: 2px; }
+.lp-activity.is-done { background: var(--a5-olive-soft); }
+.lp-activity-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.lp-activity-head h2 { margin: 0; font-size: 22px; color: var(--color-foreground); }
+.lp-prompts { display: grid; gap: 6px; margin: 0; padding-left: 20px; color: var(--color-foreground); }
+.lp-extras { display: grid; gap: 8px; margin-top: 24px; }
+.lp-extras h2 { margin: 0; font-size: 20px; color: var(--color-foreground); }
+.lp-extras p { margin: 0; }
+.lp-extras ul { display: grid; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+.lp-extras li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-top: 8px; border-top: 1.5px solid var(--a5-tan); }
+.lp-extras .a5-text-link { display: inline-flex; align-items: center; gap: 4px; }
+.lp-activity-meta { margin-left: auto; color: var(--color-muted-foreground); font-size: 14px; }
+.lp-activity-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.lp-activity-actions small { color: var(--color-muted-foreground); }
+.lp-words, .lp-patterns { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.lp-words li, .lp-patterns li { display: grid; gap: 2px; padding: 12px 14px; border: 1.5px solid var(--a5-tan); border-radius: 10px; background: var(--color-surface-solid); }
+.lp-words strong, .lp-patterns strong { font-size: 18px; color: var(--color-foreground); }
+.lp-words span, .lp-patterns span { color: var(--color-muted-foreground); }
+.lp-words em, .lp-patterns em { color: var(--a5-brown-2); }
+.lp-assessment { margin: 0; font-weight: 600; }
+.lp-assessment.is-waiting_assessment { color: var(--a5-teal); }
+.lp-assessment.is-assessment_available { color: var(--a5-olive-ink); }
+.lp-assessment.is-assessment_failed { color: var(--a5-rose-ink); }
+
+/* ── Home ── */
+.lp-home-cta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.lp-home-cta p { margin: 0; color: var(--color-muted-foreground); }
+
+@media (max-width: 860px) {
+  .lp-setup, .lp-trail-layout { grid-template-columns: minmax(0, 1fr); }
+  .lp-trail-side { position: static; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-overview *, .lp-overview *::before, .lp-overview *::after { animation: none !important; transition: none !important; }
+  .lp-toast { display: none; }
+}

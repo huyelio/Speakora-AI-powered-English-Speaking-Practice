@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { PracticeSession } from "../../../../components/practice/practice-session";
 import { getRequestUser } from "../../../../lib/supabase/auth-server";
+import { findLaunchStepForSession } from "../../../../modules/learning-path/repository";
 import {
   authorizeSession,
   getClientPracticeSession,
@@ -18,6 +19,16 @@ export default async function PracticePage({
   const session = await authorizeSession(sessionId, { kind: "user", userId: user.id });
   if (!session) notFound();
 
-  const safeSession = await getClientPracticeSession(session);
-  return <PracticeSession initialSession={safeSession} principalKind="user" />;
+  const [safeSession, roadmapStepId] = await Promise.all([
+    getClientPracticeSession(session),
+    // Only sessions launched from the learning path have a step; free practice is unchanged.
+    findLaunchStepForSession(user.id, sessionId),
+  ]);
+  return (
+    <PracticeSession
+      initialSession={safeSession}
+      principalKind="user"
+      returnHref={roadmapStepId ? `/learning-path/steps/${roadmapStepId}` : undefined}
+    />
+  );
 }

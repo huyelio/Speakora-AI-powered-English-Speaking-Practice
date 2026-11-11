@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isAccountLocked } from "../../../lib/supabase/account-lock";
 import { createAuthServerClient } from "../../../lib/supabase/auth-server";
 import { safeReturnPath } from "../../../modules/auth/redirect";
 
@@ -8,8 +9,12 @@ export async function GET(request: NextRequest) {
 
   if (code) {
     const supabase = await createAuthServerClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
+    if (!error && data.user && (await isAccountLocked(data.user.id))) {
+      await supabase.auth.signOut();
+      return NextResponse.redirect(new URL("/auth/sign-in", request.url));
+    }
     if (!error) return NextResponse.redirect(new URL(next, request.url));
   }
 
