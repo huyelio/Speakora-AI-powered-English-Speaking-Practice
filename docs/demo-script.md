@@ -7,9 +7,10 @@ Mỗi phần gồm **Giới thiệu** (nói trước, cho biết đây là chứ
 ## Chuẩn bị trước khi demo
 
 - [ ] Chạy cả hai tiến trình: `npm run dev` và `npm run worker`. Nếu thiếu worker, phần chấm bài nói sẽ đứng ở trạng thái chờ.
-- [ ] Tạo sẵn **tài khoản A** mới, chưa onboarding, và đăng nhập sẵn. `/onboarding` chỉ có ý nghĩa với tài khoản chưa hoàn tất thiết lập.
+- [ ] Tạo sẵn **tài khoản A** mới, chưa onboarding, và đăng nhập sẵn. `/onboarding` chỉ có ý nghĩa với  tài khoản chưa hoàn tất thiết lập.
 - [ ] Chuẩn bị **tài khoản B** đã học vài phiên, để dùng cho phần hồ sơ, lịch sử và bảng xếp hạng, và để dự phòng nếu mạng lỗi.
 - [ ] Cho phép trình duyệt dùng micro, kiểm tra loa.
+- [ ] Cho phần lộ trình: chạy `npm run learning-path:check` (phải báo mọi tham chiếu hợp lệ), rồi tạo **tài khoản C** đang học dở lộ trình bằng `npm run learning-path:seed-demo -- --password <mật khẩu> --reset`.
 - [ ] Mở sẵn các tab `/onboarding`, và `/profile` của tài khoản B trong cửa sổ ẩn danh.
 - [ ] Làm thử một phiên luyện nói để biết thời gian chấm, và chuẩn bị sẵn câu trả lời tiếng Anh.
 
@@ -65,6 +66,16 @@ Mỗi phần gồm **Giới thiệu** (nói trước, cho biết đây là chứ
 **Lời dẫn:**
 
 > Sau khi thiết lập, người học không phải tự nghĩ hôm nay học gì. Ứng dụng đưa ra một bài học tiếp theo rõ ràng và các chủ đề hợp với trình độ. Bốn kỹ năng chính nằm trên thanh điều hướng: Từ vựng, Luyện nói, Hội thoại AI và Luyện thi IELTS.
+
+## 4b. Lộ trình học: các bước có thứ tự (2 phút)
+
+**Thao tác:** Với tài khoản A, bấm **Lộ trình học** trên thanh điều hướng. Chọn **Giao tiếp hằng ngày**, mức **A1**, **15 phút**, bấm **Xem lộ trình đề xuất** rồi **Tạo lộ trình**. Mở **Bước 1**, bấm **Đã học** ở Từ vựng và Mẫu câu, rồi bấm **Luyện nói** để thấy bài nói được giao đúng ba câu của bước.
+
+**Lời dẫn:**
+
+> Lộ trình xếp các bài sẵn có thành từng bước theo mục tiêu và thời gian. Mỗi bước có từ vựng, mẫu câu và một bài nói. Bước chỉ hoàn thành khi bài nói được giao đã được AI chấm xong, không phải khi người học tự bấm. Đây là mức nội dung tham chiếu A1, không phải chứng nhận trình độ.
+
+**Thao tác:** Đăng nhập tài khoản C (cửa sổ ẩn danh). Chỉ vào **Bước 1: Hoàn thành bước học**, thẻ **Hôm nay học gì?** và mục **Ôn tập đề xuất** (gợi ý xem lại mẫu câu, lấy từ nhận xét của bài nói đã chấm). Bấm **Xem phản hồi** để mở kết quả, rồi **Quay lại lộ trình**.
 
 ## 5. Từ vựng: học theo 5 bước (3 phút)
 

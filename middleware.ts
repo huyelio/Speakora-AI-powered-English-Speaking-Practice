@@ -8,6 +8,7 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/dashboard/:path*",
+    "/learning-path/:path*",
     "/explore/:path*",
     "/topics/:path*",
     "/practice/:path*",
@@ -19,5 +20,6 @@ export const config = {
     "/history/:path*",
     "/profile/:path*",
     "/onboarding/:path*",
+    "/admin/:path*",
   ],
 };

@@ -1,5 +1,5 @@
 import { msg } from "../../i18n/translate";
-export type NavSection = "home" | "vocabulary" | "speaking" | "conversation" | "ielts" | "account";
+export type NavSection = "home" | "learning-path" | "vocabulary" | "speaking" | "conversation" | "ielts" | "account";
 
 export type NavItem = {
   section: NavSection;
@@ -13,6 +13,7 @@ export type NavItem = {
 
 export const navItems: readonly NavItem[] = [
   { section: "home", href: "/dashboard", label: msg("Trang chủ"), shortLabel: msg("Trang chủ") },
+  { section: "learning-path", href: "/learning-path", label: msg("Lộ trình học"), shortLabel: msg("Lộ trình") },
   { section: "vocabulary", href: "/vocabulary", label: msg("Từ vựng"), shortLabel: msg("Từ vựng") },
   { section: "speaking", href: "/speaking", label: msg("Luyện nói"), shortLabel: msg("Luyện nói") },
   { section: "conversation", href: "/conversation", label: msg("Hội thoại AI"), shortLabel: msg("Hội thoại") },
@@ -23,6 +24,7 @@ export const navItems: readonly NavItem[] = [
 // Session URLs keep their historical paths, so each section claims them too.
 const sectionPrefixes: Readonly<Record<NavSection, readonly string[]>> = {
   home: ["/dashboard"],
+  "learning-path": ["/learning-path"],
   vocabulary: ["/vocabulary", "/vocabulary-learning", "/pronunciation"],
   speaking: ["/speaking", "/explore", "/topics", "/practice"],
   conversation: ["/conversation"],

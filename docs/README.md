@@ -18,6 +18,8 @@ This directory separates implemented architecture from product intent and tempor
 - [Question bank](architecture/question-bank.md)
 - [Experimental AI Role-play](architecture/ai-roleplay.md)
 - [Vocabulary Learning V2](architecture/vocabulary-learning-v2.md)
+- [Admin area](architecture/admin.md)
+- [Learning path](architecture/learning-path.md)
 - [Generated question-bank schema snapshot](architecture/question-bank-schema-snapshot.md)
 
 Architecture documents describe behavior verified from the current repository. Source code and SQL migrations take precedence if they drift.
@@ -32,6 +34,7 @@ Architecture documents describe behavior verified from the current repository. S
 - [Documentation reorganization design](specs/documentation-reorganization-design.md)
 - [IELTS demo improvements design](specs/ielts-demo-improvements-design.md)
 - [Speakora design system](specs/speakora-design-system.md)
+- [Learning path MVP v1.1](specs/learning-path-mvp-v1.1.md) (Vietnamese)
 
 Specifications preserve long-term intent. They may include explicitly labeled capabilities that are not implemented yet.
 

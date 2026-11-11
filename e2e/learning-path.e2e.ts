@@ -1,0 +1,92 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * Demo flow of spec §11, up to the bound speaking launch (recording and AI grading are covered by the worker tests),
+ * then the seeded learner whose speaking session is already graded. Prepare the two accounts first:
+ *   npm run learning-path:seed-demo -- --email $E2E_FRESH_EMAIL --password $E2E_PASSWORD --reset --fresh
+ *   npm run learning-path:seed-demo -- --email $E2E_DEMO_EMAIL  --password $E2E_PASSWORD --reset
+ * The fresh account is consumed by a run (it ends with a roadmap), so re-seed it with --reset before the next run.
+ */
+const freshEmail = process.env.E2E_FRESH_EMAIL;
+const demoEmail = process.env.E2E_DEMO_EMAIL;
+const password = process.env.E2E_PASSWORD;
+
+test.skip(!freshEmail || !demoEmail || !password, "Set E2E_FRESH_EMAIL, E2E_DEMO_EMAIL and E2E_PASSWORD (see the header comment).");
+
+async function signIn(page: Page, email: string) {
+  await page.goto("/auth/sign-in?next=/learning-path");
+  await page.locator('input[name="email"]').fill(email);
+  await page.locator('input[name="password"]').fill(password!);
+  await page.locator('button[type="submit"]').click();
+  await page.waitForURL((url) => url.pathname === "/learning-path");
+}
+
+test("a new learner creates the A1 path, learns step 1 and opens its bound speaking session", async ({ page }) => {
+  await signIn(page, freshEmail!);
+
+  // TC-01: no roadmap yet, so the setup screen shows with profile defaults.
+  await expect(page.getByRole("heading", { name: "Thiết lập lộ trình" })).toBeVisible();
+  await page.getByLabel("Giao tiếp hằng ngày").check();
+  await page.getByLabel("Mức nội dung").selectOption("A1");
+  await page.getByLabel("15 phút").check();
+
+  // TC-02: the preview lists real steps in order, without saving anything.
+  await page.getByRole("button", { name: "Xem lộ trình đề xuất" }).click();
+  const preview = page.locator(".lp-preview-steps li");
+  await expect(preview).toHaveCount(6);
+  await expect(preview.first()).toContainText("Chào hỏi cơ bản");
+
+  // TC-04: a double click still creates one roadmap.
+  await page.getByRole("button", { name: "Tạo lộ trình" }).dblclick();
+  const today = page.locator(".lp-today-card");
+  await expect(today).toContainText("Bước 1: Chào hỏi cơ bản");
+  await expect(page.locator(".lp-step")).toHaveCount(6);
+  await expect(page.locator(".lp-progress-label")).toHaveText("Đã xong 0/6 bước");
+
+  // TC-06: another step can be opened without changing progress.
+  await page.locator(".lp-step a").nth(2).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Nói về gia đình" })).toBeVisible();
+  await page.goto("/learning-path");
+
+  // TC-05: knowledge activities are acknowledged; the step stays in progress until speaking is graded.
+  await today.locator(".a5-btn").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Chào hỏi cơ bản" })).toBeVisible();
+  for (const id of ["A1_GREETINGS_VOCAB", "A1_GREETINGS_GRAMMAR"]) {
+    await page.locator(`#${id}`).getByRole("button", { name: "Mình đã học xong" }).click();
+    await expect(page.locator(`#${id} .lp-activity-meta`)).toHaveText("Xong");
+  }
+  await expect(page.locator(".a5-hub-head .a5-badge")).toContainText("Đang học");
+  await expect(page.locator("#A1_GREETINGS_SPEAKING")).toContainText("Bạn sẽ trả lời 3 câu");
+
+  // The speaking button opens the session the server bound to this activity.
+  await page.locator("#A1_GREETINGS_SPEAKING").getByRole("button", { name: "Luyện nói" }).click();
+  await page.waitForURL(/\/practice\/[0-9a-f-]{36}$/);
+  const sessionUrl = page.url();
+
+  // Back on the path: speaking is in progress (not done), and continuing reuses the same session.
+  await page.goto("/learning-path");
+  await expect(today).toContainText("Đang làm dở");
+  await today.getByRole("link", { name: "Tiếp tục luyện nói" }).click();
+  await page.locator("#A1_GREETINGS_SPEAKING").getByRole("button", { name: "Tiếp tục luyện nói" }).click();
+  await page.waitForURL(sessionUrl);
+});
+
+test("the seeded learner sees step 1 completed, the feedback and a review suggestion", async ({ page }) => {
+  await signIn(page, demoEmail!);
+
+  await expect(page.locator(".lp-progress-label")).toHaveText("Đã xong 1/6 bước");
+  await expect(page.locator(".lp-step").first()).toContainText("Hoàn thành bước học");
+  const today = page.locator(".lp-today-card");
+  await expect(today).toContainText("Bước 2: Giới thiệu bản thân");
+
+  // TC-12: the GRAMMAR tag of the graded session suggests the step's sentence patterns.
+  await expect(today.locator(".lp-review-note")).toContainText("xem mẫu câu của Bước 1");
+  await expect(page.getByText(/Đạt A1|Thông thạo/)).toHaveCount(0);
+
+  await page.locator(".lp-step a").first().click();
+  await expect(page.locator("#A1_GREETINGS_SPEAKING")).toContainText("Đã có phản hồi");
+  await page.locator("#A1_GREETINGS_SPEAKING").getByRole("link", { name: "Xem phản hồi" }).click();
+  await page.waitForURL(/\/practice\/[0-9a-f-]{36}$/);
+  // The player polls the session status every 3 s before it loads the result.
+  await expect(page.getByRole("link", { name: "Quay lại lộ trình" })).toBeVisible({ timeout: 20_000 });
+});

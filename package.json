@@ -8,17 +8,21 @@
     "start": "next start",
     "check": "tsc --noEmit",
     "seed:questions": "node --env-file=.env scripts/seed-question-samples.mjs",
-    "questions:check": "node --env-file=.env scripts/import-questions-csv.mjs raw_data --dry-run",
-    "questions:import": "node --env-file=.env scripts/import-questions-csv.mjs",
+    "questions:check": "tsx --env-file=.env scripts/import-questions-csv.ts raw_data --dry-run",
+    "questions:import": "tsx --env-file=.env scripts/import-questions-csv.ts",
     "vocabulary:extract": "node --env-file=.env scripts/vocabulary/extract-skypedia.mjs",
     "vocabulary:map": "node --env-file=.env scripts/vocabulary/map-topics-embeddings.mjs",
-    "vocabulary:import": "node --env-file=.env scripts/vocabulary/import-vocabulary.mjs",
+    "vocabulary:import": "tsx --env-file=.env scripts/vocabulary/import-vocabulary.ts",
     "vocabulary:sample": "node scripts/vocabulary/build-sample-dataset.mjs",
     "vocabulary:cefr": "node --env-file=.env scripts/vocabulary/label-cefr.mjs",
     "db:schema": "node --env-file=.env scripts/export-supabase-schema.mjs",
+    "admin:grant": "tsx --env-file=.env scripts/admin-grant.ts",
+    "learning-path:check": "tsx --env-file=.env scripts/learning-path-check.ts",
+    "learning-path:seed-demo": "tsx --env-file=.env scripts/seed-learning-path-demo.ts",
     "worker": "tsx --env-file=.env src/worker/index.ts",
     "tts:prebuild": "tsx --env-file=.env scripts/tts-prebuild.ts",
     "conversation:art": "tsx --env-file=.env scripts/conversation-art.ts",
+    "test:e2e": "playwright test",
     "test": "vitest run"
   },
   "dependencies": {
@@ -33,6 +37,7 @@
     "react-dom": "19.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.56.1",
     "@types/node": "^22.15.29",
     "@types/react": "^19.0.12",
     "@types/react-dom": "^19.0.4",

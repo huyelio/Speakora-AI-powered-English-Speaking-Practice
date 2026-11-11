@@ -4,6 +4,8 @@ import { activeSection, navItems } from "./nav-model";
 describe("activeSection", () => {
   it.each([
     ["/dashboard", "home"],
+    ["/learning-path", "learning-path"],
+    ["/learning-path/steps/3f1c", "learning-path"],
     ["/vocabulary", "vocabulary"],
     ["/vocabulary/3f1c", "vocabulary"],
     ["/vocabulary-learning/3f1c", "vocabulary"],

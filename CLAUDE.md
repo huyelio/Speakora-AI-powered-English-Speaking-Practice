@@ -15,6 +15,7 @@ npm run build        # production build (.next)
 npm run questions:check | questions:import -- <csv>      # question-bank CSV import
 npm run vocabulary:extract|map|import|sample             # vocabulary data pipeline (scripts/vocabulary/)
 npm run db:schema    # regenerate question-bank schema snapshot (not a migration)
+npm run admin:grant -- <email> [--revoke]                # grant/revoke the ADMIN role (audited)
 ```
 
 UI work is verified at desktop width only. Don't take phone-width screenshots, add mobile-specific polish or write new mobile media queries unless asked. Keep the existing responsive CSS, because the app still has to work on phones.
@@ -28,6 +29,7 @@ The web app reads `.env.local` and the worker and scripts read `.env`. Use `.env
 ## Architecture
 
 - **Web (`src/app/`)**: authenticated learner pages live in the `(learn)` route group (dashboard, speaking hub, vocabulary hub, pronunciation, IELTS, history, profile). `middleware.ts` refreshes the Supabase auth cookie for those paths. HTTP handlers are under `src/app/api/` and stay thin by delegating to `src/modules/`. Auth (sign up, sign in, sign out, password reset) is done with Server Actions in `src/modules/auth/actions.ts`, not API routes. `src/app/demo/speech/` is the guest IELTS flow, kept for regression testing. `next.config.mjs` redirects the old entry pages (`/explore`, `/pronunciation`, `/vocabulary-learning`) into the A5 hubs.
+- **Admin (`src/app/admin/`, `src/app/api/admin/`, `src/modules/admin/`)**: users with a `user_roles` ADMIN row manage questions, topics, vocabulary, processing jobs and learner accounts (locking), see statistics and read the append-only `admin_audit_logs`. A lock in `user_account_locks` makes `getRequestUser()` return null. Every admin API returns `adminRequest(...)` (401/403 before any work), and writes go through RPCs that audit in the same transaction. See `docs/architecture/admin.md`.
 - **Domain modules (`src/modules/`)**: one folder per domain (practice, questions, assessment, vocabulary, vocabulary-learning, pronunciation-practice, pronunciation-analysis, conversation, dashboard, profile, progress, recommendations, topics, audio, auth). Each repository talks to Supabase and calls RPCs for multi-row transactional writes.
 - **AI gateway (`src/modules/ai-gateway/`)**: provider interfaces (`TextToSpeechProvider`, `SpeechToTextProvider`, `AssessmentProvider`, `ConversationProvider`) with OpenAI implementations. Pronunciation analysis uses Azure Speech (`src/modules/pronunciation-analysis/azure.ts`, with ffmpeg conversion to WAV). Older stored Lingolix results are still readable.
 - **Worker (`src/worker/`)**: polls `claim_processing_job` (Postgres `SKIP LOCKED`) for durable `STT` and `ASSESSMENT` jobs. When every answer in a session has a transcript, it enqueues assessment, then saves the result and grants rewards idempotently. Processor logic in `processors.ts` takes injected DB and provider interfaces so it can be unit-tested.

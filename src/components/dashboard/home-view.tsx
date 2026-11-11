@@ -9,6 +9,7 @@ import { topicDisplayName } from "../../modules/topics/display-name";
 import type { WeeklyLeaderboard } from "../../modules/leaderboard/board";
 import { LeaderboardCard } from "../leaderboard/leaderboard-view";
 import { NextLessonCard } from "./next-lesson-card";
+import { RoadmapCta, RoadmapTodayCard, type RoadmapCardModel } from "./roadmap-today-card";
 import { PracticeTickets } from "./practice-tickets";
 import { ProgressTiles } from "./progress-tiles";
 import { RecommendationList } from "./recommendation-list";
@@ -23,9 +24,16 @@ const statusLabels: Record<string, string> = {
   FAILED: msg("Có lỗi"),
 };
 
-export type HomeViewProps = { dashboard: DashboardDto; lesson: NextLesson; todayLabel: string; board?: WeeklyLeaderboard | null };
+export type HomeViewProps = {
+  dashboard: DashboardDto;
+  lesson: NextLesson;
+  todayLabel: string;
+  board?: WeeklyLeaderboard | null;
+  /** The learner's roadmap card; `null` without a roadmap, `undefined` when it could not be loaded. */
+  roadmap?: RoadmapCardModel;
+};
 
-export function HomeView({ dashboard, lesson, todayLabel, board }: HomeViewProps) {
+export function HomeView({ dashboard, lesson, todayLabel, board, roadmap }: HomeViewProps) {
   const t = useT();
   const locale = useLocale();
   return (
@@ -35,7 +43,8 @@ export function HomeView({ dashboard, lesson, todayLabel, board }: HomeViewProps
         <p>{todayLabel}</p>
       </header>
 
-      <NextLessonCard lesson={lesson} />
+      {roadmap ? <RoadmapTodayCard model={roadmap} /> : <NextLessonCard lesson={lesson} />}
+      {roadmap === null && <RoadmapCta />}
 
       <ProgressTiles
         completed={dashboard.today.completed}

@@ -4,6 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { cache } from "react";
+import { isAccountLocked } from "./account-lock";
 import { getSupabaseConfiguration } from "./config";
 
 /** Request-scoped: reuse one auth client across layout + page in the same RSC render. */
@@ -32,10 +33,12 @@ export const createAuthServerClient = cache(async (): Promise<SupabaseClient> =>
 /**
  * Request-scoped dedupe for layout + page auth checks. The token signature is verified locally,
  * so a signed-in request makes no Auth call. A token revoked elsewhere stays valid until it expires.
+ * An account an admin locked resolves to null, so every page, API and action treats it as signed out.
  */
 export const getRequestUser = cache(async (): Promise<{ id: string } | null> => {
   const supabase = await createAuthServerClient();
   const { data, error } = await supabase.auth.getClaims();
 
-  return error || !data?.claims.sub ? null : { id: data.claims.sub };
+  if (error || !data?.claims.sub) return null;
+  return (await isAccountLocked(data.claims.sub)) ? null : { id: data.claims.sub };
 });

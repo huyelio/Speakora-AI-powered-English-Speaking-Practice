@@ -2,6 +2,8 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 const {
   authorizeSession,
+  isAccountLocked,
+  signOut,
   createAuthServerClient,
   getApplicationUrl,
   redirect,
@@ -9,6 +11,8 @@ const {
   signUpWithPassword,
 } = vi.hoisted(() => ({
   authorizeSession: vi.fn(),
+  isAccountLocked: vi.fn(),
+  signOut: vi.fn(),
   createAuthServerClient: vi.fn(),
   getApplicationUrl: vi.fn(),
   redirect: vi.fn(),
@@ -20,6 +24,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("../profile/locale", () => ({ restoreLocale: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect }));
 vi.mock("../../lib/supabase/auth-server", () => ({ createAuthServerClient }));
+vi.mock("../../lib/supabase/account-lock", () => ({ isAccountLocked }));
 vi.mock("../../lib/supabase/config", () => ({ getApplicationUrl }));
 vi.mock("../practice/repository", () => ({ authorizeSession }));
 
@@ -34,9 +39,22 @@ beforeEach(() => {
     error: null,
   });
   authorizeSession.mockResolvedValue({ id: "session-1", userId: "user-1" });
+  isAccountLocked.mockResolvedValue(false);
   createAuthServerClient.mockResolvedValue({
-    auth: { signInWithPassword, signUp: signUpWithPassword },
+    auth: { signInWithPassword, signUp: signUpWithPassword, signOut },
   });
+});
+
+it("signs a locked account straight back out with a clear message", async () => {
+  isAccountLocked.mockResolvedValue(true);
+
+  await expect(signIn(validCredentials())).resolves.toEqual({
+    status: "error",
+    error: "Tài khoản của bạn đã bị khóa. Hãy liên hệ quản trị viên.",
+  });
+  expect(isAccountLocked).toHaveBeenCalledWith("user-1");
+  expect(signOut).toHaveBeenCalled();
+  expect(redirect).not.toHaveBeenCalled();
 });
 
 function validCredentials() {
