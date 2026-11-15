@@ -1,36 +1,20 @@
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { getRequestUser } from "../../lib/supabase/auth-server";
+import { readGuestToken } from "../guest/cookie";
+import { findActiveGuestSession } from "../guest/session";
 
 export type SessionPrincipal =
   | { kind: "user"; userId: string }
-  | { kind: "guest"; token: string };
+  | { kind: "guest"; guestSessionId: string };
 
 type SessionOwnerRecord = {
   user_id: string | null;
-  guest_token_hash: string | null;
+  guest_session_id: string | null;
 };
 
-export function createGuestCredentials() {
-  const token = randomBytes(32).toString("base64url");
-  return { token, hash: hashToken(token) };
-}
-
-export function hashToken(token: string) {
-  return createHash("sha256").update(token).digest("hex");
-}
-
-export function readSessionToken(request: Request) {
-  const value = request.headers.get("authorization") || "";
-  return value.startsWith("Bearer ") ? value.slice(7).trim() : "";
-}
-
-export function tokenMatches(token: string, expectedHash: string | null) {
-  if (!token || !expectedHash) return false;
-  const actual = Buffer.from(hashToken(token), "hex");
-  const expected = Buffer.from(expectedHash, "hex");
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
-}
-
+/**
+ * A guest owns a practice session through its guest session. Sessions from before 2026-11-16 (per-session
+ * `guest_token_hash`, no guest session) match nobody and are removed by the guest cleanup.
+ */
 export function authorizeSessionRecord(
   session: SessionOwnerRecord,
   principal: SessionPrincipal,
@@ -38,16 +22,18 @@ export function authorizeSessionRecord(
   if (principal.kind === "user") {
     return session.user_id !== null && session.user_id === principal.userId;
   }
-
   return session.user_id === null
-    && tokenMatches(principal.token, session.guest_token_hash);
+    && session.guest_session_id !== null
+    && session.guest_session_id === principal.guestSessionId;
 }
 
+/**
+ * A signed-in user always wins, so a leftover guest cookie never mixes guest results into the account (UC-09 3c).
+ * Otherwise the guest cookie must point at an ACTIVE guest session that has not expired.
+ */
 export async function resolveSessionPrincipal(request: Request): Promise<SessionPrincipal | null> {
-  const token = readSessionToken(request);
-  if (token) return { kind: "guest", token };
-
   const user = await getRequestUser();
   if (user) return { kind: "user", userId: user.id };
-  return null;
+  const guestSessionId = await findActiveGuestSession(readGuestToken(request));
+  return guestSessionId ? { kind: "guest", guestSessionId } : null;
 }

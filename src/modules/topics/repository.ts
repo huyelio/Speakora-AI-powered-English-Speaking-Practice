@@ -152,7 +152,7 @@ export async function getAvailableTopics(
 }
 
 export async function getGeneralQuestionCandidates(
-  userId: string,
+  userId: string | null,
   topicId: string,
 ): Promise<{ candidates: GeneralCandidate[]; recentQuestionIds: string[] }> {
   const db = getSupabaseAdminClient();
@@ -176,7 +176,8 @@ export async function getGeneralQuestionCandidates(
     .filter((question) => question.topicId === topicId);
   if (!questions.length) return { candidates: [], recentQuestionIds: [] };
 
-  const { data: historyData, error: historyError } = await db
+  // A guest has no practice history, so nothing counts as recently answered.
+  const { data: historyData, error: historyError } = userId === null ? { data: [], error: null } : await db
     .from("session_questions")
     .select("question_id,practice_sessions!inner(completed_at,user_id,mode,status)")
     .in("question_id", questions.map((question) => question.id))

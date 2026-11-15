@@ -14,6 +14,7 @@ export const config = {
     "/practice/:path*",
     "/vocabulary-learning/:path*",
     "/vocabulary/:path*",
+    "/grammar/:path*",
     "/pronunciation/:path*",
     "/speaking/:path*",
     "/ielts/:path*",

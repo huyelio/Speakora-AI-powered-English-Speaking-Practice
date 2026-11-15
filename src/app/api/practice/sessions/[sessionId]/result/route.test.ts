@@ -66,7 +66,7 @@ describe("GET /api/practice/sessions/:sessionId/result", () => {
       status: "COMPLETED",
       mode: "GENERAL",
       userId: "user-1",
-      guestTokenHash: null,
+      guestSessionId: null,
       questionCount: 5,
       topicId: "topic-1",
       difficulty: "BEGINNER",
@@ -94,13 +94,13 @@ describe("GET /api/practice/sessions/:sessionId/result", () => {
   });
 
   it("does not manufacture progress for guest IELTS results", async () => {
-    resolveSessionPrincipal.mockResolvedValue({ kind: "guest", token: "guest-token" });
+    resolveSessionPrincipal.mockResolvedValue({ kind: "guest", guestSessionId: "guest-1" });
     authorizeSession.mockResolvedValue({
       id: "session-1",
       status: "COMPLETED",
       mode: "IELTS",
       userId: null,
-      guestTokenHash: "hash",
+      guestSessionId: "guest-1",
       questionCount: 5,
       topicId: null,
       difficulty: null,

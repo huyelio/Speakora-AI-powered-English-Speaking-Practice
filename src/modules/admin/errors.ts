@@ -14,7 +14,8 @@ export type AdminErrorCode =
   | "CANNOT_LOCK_SELF"
   | "CANNOT_LOCK_ADMIN"
   | "ALREADY_LOCKED"
-  | "NOT_LOCKED";
+  | "NOT_LOCKED"
+  | "IN_USE";
 
 export class AdminError extends Error {
   constructor(
@@ -39,6 +40,7 @@ const rpcErrors: Partial<Record<AdminErrorCode, [string, number]>> = {
   CANNOT_LOCK_ADMIN: ["Không thể khóa quản trị viên. Hãy thu hồi quyền quản trị trước.", 409],
   ALREADY_LOCKED: ["Tài khoản này đã bị khóa.", 409],
   NOT_LOCKED: ["Tài khoản này đang không bị khóa.", 409],
+  IN_USE: ["Nội dung đang được dùng nên không xóa được.", 409],
 };
 
 /**

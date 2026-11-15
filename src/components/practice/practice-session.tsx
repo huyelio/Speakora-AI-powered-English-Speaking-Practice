@@ -1,8 +1,21 @@
 "use client";
 
-import { fetchTtsObjectUrl, TTS_RETRY_LABEL, ttsUrl as ttsAudioUrl } from "../audio/tts-client";
+import {
+  fetchTtsObjectUrl,
+  TTS_RETRY_LABEL,
+  ttsUrl as ttsAudioUrl,
+} from "../audio/tts-client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, Mic, RotateCcw, Send, Square, Volume2, X } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Mic,
+  RotateCcw,
+  Send,
+  Square,
+  Volume2,
+  X,
+} from "lucide-react";
 import type {
   AnswerReview,
   ClientPracticeSession,
@@ -11,7 +24,11 @@ import type {
   SessionQuestion,
   SessionStatus,
 } from "../../modules/practice/types";
-import { IeltsExaminer, IeltsFlow, IeltsSessionInfo } from "./ielts-presentation";
+import {
+  IeltsExaminer,
+  IeltsFlow,
+  IeltsSessionInfo,
+} from "./ielts-presentation";
 import "./ielts-practice.css";
 import "../session-frame/session-frame.css";
 import { topicDisplayName } from "../../modules/topics/display-name";
@@ -34,7 +51,6 @@ import { ResultView } from "./result-view";
 import { Brand } from "../ui/brand";
 import {
   AsyncRequestEpoch,
-  authHeadersFor,
   avatarStateFor,
   nextQuestionIndexFromUpload,
   recoverGuestSession,
@@ -53,7 +69,8 @@ type PendingRecording = {
   url: string;
 };
 
-const STORAGE_KEY = "speakora-ielts-session-v1";
+/** Guest sessions resume after a reload from here. It holds the session id and questions only, never a token. */
+export const GUEST_SESSION_STORAGE_KEY = "speakora-ielts-session-v1";
 
 export function PracticeSession({
   initialSession,
@@ -122,21 +139,23 @@ export function PracticeSession({
     (value: ClientPracticeSession | null) => {
       setSession(value);
       if (principalKind !== "guest") return;
-      if (value) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(value));
-      else sessionStorage.removeItem(STORAGE_KEY);
+      if (value) sessionStorage.setItem(GUEST_SESSION_STORAGE_KEY, JSON.stringify(value));
+      else sessionStorage.removeItem(GUEST_SESSION_STORAGE_KEY);
     },
     [principalKind],
   );
 
   useEffect(() => {
     if (principalKind !== "guest" || initialSession) return;
-    const raw = sessionStorage.getItem(STORAGE_KEY);
+    const raw = sessionStorage.getItem(GUEST_SESSION_STORAGE_KEY);
     if (!raw) return;
     const recovered = recoverGuestSession(raw);
     if (!recovered) {
-      sessionStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(GUEST_SESSION_STORAGE_KEY);
       return;
     }
+    // A guest Quick Check resumes on /quick-check, not on the IELTS demo.
+    if (recovered.sessionKind === "QUICK_CHECK") return;
     setSession(recovered);
     setStage(stageForSession(recovered));
   }, [initialSession, principalKind]);
@@ -175,12 +194,6 @@ export function PracticeSession({
     [],
   );
 
-  const authHeaders = useCallback(
-    (value = session) => {
-      return authHeadersFor(principalKind, value?.sessionToken);
-    },
-    [principalKind, session],
-  );
 
   const loadTts = useCallback(
     async (
@@ -194,8 +207,12 @@ export function PracticeSession({
         let url = ttsCache.current.get(item.sessionQuestionId);
         if (!url) {
           const createdUrl = await fetchTtsObjectUrl(
-            ttsAudioUrl("question", activeSession.sessionId, item.sessionQuestionId),
-            { headers: authHeaders(activeSession), signal },
+            ttsAudioUrl(
+              "question",
+              activeSession.sessionId,
+              item.sessionQuestionId,
+            ),
+            { signal },
           );
           if (
             !retainObjectUrlIfCurrent(
@@ -231,7 +248,7 @@ export function PracticeSession({
         return "";
       }
     },
-    [authHeaders],
+    [],
   );
 
   function retryTts() {
@@ -241,7 +258,13 @@ export function PracticeSession({
     ttsAbort.current?.abort();
     const controller = new AbortController();
     ttsAbort.current = controller;
-    void loadTts(question, session, true, ttsEpoch.current.begin(), controller.signal);
+    void loadTts(
+      question,
+      session,
+      true,
+      ttsEpoch.current.begin(),
+      controller.signal,
+    );
   }
 
   useEffect(() => {
@@ -285,7 +308,6 @@ export function PracticeSession({
       const body = await response.json();
       const next: ClientPracticeSession = {
         sessionId: body.sessionId,
-        sessionToken: body.sessionToken,
         mode: "IELTS",
         status: body.status,
         questions: body.questions,
@@ -469,7 +491,6 @@ export function PracticeSession({
         `/api/practice/sessions/${session.sessionId}/answers`,
         {
           method: "POST",
-          headers: authHeaders(),
           body: form,
           signal: controller.signal,
         },
@@ -509,7 +530,9 @@ export function PracticeSession({
         setError(
           message(
             reason,
-            t("Không thể tải bản ghi. Bạn có thể gửi lại mà không cần ghi âm lại."),
+            t(
+              "Không thể tải bản ghi. Bạn có thể gửi lại mà không cần ghi âm lại.",
+            ),
           ),
         );
       }
@@ -524,7 +547,6 @@ export function PracticeSession({
       const response = await fetch(
         `/api/practice/sessions/${session.sessionId}/status`,
         {
-          headers: authHeaders(),
           cache: "no-store",
         },
       );
@@ -535,8 +557,7 @@ export function PracticeSession({
         const resultResponse = await fetch(
           `/api/practice/sessions/${session.sessionId}/result`,
           {
-            headers: authHeaders(),
-            cache: "no-store",
+              cache: "no-store",
           },
         );
         if (resultResponse.status === 202) return;
@@ -553,13 +574,15 @@ export function PracticeSession({
       ) {
         setProcessingFailed(true);
         setError(
-          t("Một tác vụ xử lý đã thất bại. Bạn có thể thử lại mà không cần ghi âm lại."),
+          t(
+            "Một tác vụ xử lý đã thất bại. Bạn có thể thử lại mà không cần ghi âm lại.",
+          ),
         );
       }
     } catch (reason) {
       setError(message(reason, t("Không thể kiểm tra tiến trình.")));
     }
-  }, [authHeaders, session]);
+  }, [session]);
 
   useEffect(() => {
     if (stage !== "processing") return;
@@ -575,7 +598,6 @@ export function PracticeSession({
       `/api/practice/sessions/${session.sessionId}/retry`,
       {
         method: "POST",
-        headers: authHeaders(),
       },
     );
     if (!response.ok) {
@@ -636,19 +658,65 @@ export function PracticeSession({
   /* ── Labels ───────────────────────────────────────────────────────────── */
 
   const topicSource = question?.topic ?? session?.topic ?? null;
-  const topicName = topicSource ? t.dynamic(topicDisplayName(topicSource.slug, topicSource.name)) : null;
-  const presentation = isTopicMode && topicSource ? getTopicPresentation(topicSource.slug, topicName ?? topicSource.name, t) : null;
-  const answered = session ? session.questions.slice(0, Math.min(currentIndex, totalQuestions)) : [];
-  const sent = stage === "processing" || stage === "result" ? totalQuestions : stage === "practice" ? currentIndex : 0;
+  const topicName = topicSource
+    ? t.dynamic(topicDisplayName(topicSource.slug, topicSource.name))
+    : null;
+  const presentation =
+    isTopicMode && topicSource
+      ? getTopicPresentation(topicSource.slug, topicName ?? topicSource.name, t)
+      : null;
+  const answered = session
+    ? session.questions.slice(0, Math.min(currentIndex, totalQuestions))
+    : [];
+  const sent =
+    stage === "processing" || stage === "result"
+      ? totalQuestions
+      : stage === "practice"
+        ? currentIndex
+        : 0;
   const sentPct = Math.round((sent / totalQuestions) * 100);
-  const sessionTitle = session?.sessionKind === "QUICK_CHECK" ? "Quick Speaking Check" : isTopicMode ? (topicName ?? t("Luyện nói theo chủ đề")) : "IELTS Speaking";
-  const topLabel = stage === "practice" && question
-    ? t("Câu {0} / {1} · {2}", currentIndex + 1, totalQuestions, sessionTitle)
-    : stage === "processing" ? t("Đang xử lý câu trả lời") : stage === "result" ? t("Kết quả · {0}", sessionTitle) : sessionTitle;
-  const exit = onExit ?? (returnHref ? () => window.location.assign(returnHref) : principalKind === "guest"
-    ? resetGuestSession
-    : () => window.location.assign(isTopicMode && topicSource ? `/topics/${encodeURIComponent(topicSource.slug)}` : "/ielts"));
-  const statusLabel = stage === "setup" ? t("Chưa bắt đầu") : stage === "processing" ? processingFailed ? t("Cần thử lại") : t("Đang xử lý") : recorderState === "recording" ? t("Đang ghi âm") : recorderState === "review" ? t("Sẵn sàng nghe lại") : recorderState === "uploading" ? t("Đang gửi…") : ttsPlaying ? t("Đang đọc câu hỏi") : t("Sẵn sàng");
+  const sessionTitle =
+    session?.sessionKind === "QUICK_CHECK"
+      ? "Quick Speaking Check"
+      : isTopicMode
+        ? (topicName ?? t("Luyện nói theo chủ đề"))
+        : "IELTS Speaking";
+  const topLabel =
+    stage === "practice" && question
+      ? t("Câu {0} / {1} · {2}", currentIndex + 1, totalQuestions, sessionTitle)
+      : stage === "processing"
+        ? t("Đang xử lý câu trả lời")
+        : stage === "result"
+          ? t("Kết quả · {0}", sessionTitle)
+          : sessionTitle;
+  const exit =
+    onExit ??
+    (returnHref
+      ? () => window.location.assign(returnHref)
+      : principalKind === "guest"
+        ? resetGuestSession
+        : () =>
+            window.location.assign(
+              isTopicMode && topicSource
+                ? `/topics/${encodeURIComponent(topicSource.slug)}`
+                : "/ielts",
+            ));
+  const statusLabel =
+    stage === "setup"
+      ? t("Chưa bắt đầu")
+      : stage === "processing"
+        ? processingFailed
+          ? t("Cần thử lại")
+          : t("Đang xử lý")
+        : recorderState === "recording"
+          ? t("Đang ghi âm")
+          : recorderState === "review"
+            ? t("Sẵn sàng nghe lại")
+            : recorderState === "uploading"
+              ? t("Đang gửi…")
+              : ttsPlaying
+                ? t("Đang đọc câu hỏi")
+                : t("Sẵn sàng");
 
   function replayQuestion() {
     if (!questionAudio.current) return;
@@ -660,7 +728,9 @@ export function PracticeSession({
   // A5 session frame: status on top, a body that scrolls on its own, actions pinned at the bottom.
 
   return (
-    <div className={`ps-shell a5-session ps-shell--${stage}${isIelts ? " ielts-shell" : ""}`}>
+    <div
+      className={`ps-shell a5-session ps-shell--${stage}${isIelts ? " ielts-shell" : ""}`}
+    >
       {/* Hidden audio element for TTS */}
       <audio
         onEnded={() => setTtsPlaying(false)}
@@ -676,7 +746,12 @@ export function PracticeSession({
 
       <div className="a5-session-top">
         {principalKind === "guest" && <Brand compact />}
-        <button aria-label={t("Thoát phiên luyện")} className="a5-round" onClick={exit} type="button">
+        <button
+          aria-label={t("Thoát phiên luyện")}
+          className="a5-round"
+          onClick={exit}
+          type="button"
+        >
           <X size={20} aria-hidden="true" />
         </button>
         <p className="a5-session-count">{topLabel}</p>
@@ -690,14 +765,22 @@ export function PracticeSession({
         >
           {Array.from({ length: totalQuestions }, (_, index) => (
             <span
-              className={index < sent ? "is-done" : stage === "practice" && index === currentIndex ? "is-now" : undefined}
+              className={
+                index < sent
+                  ? "is-done"
+                  : stage === "practice" && index === currentIndex
+                    ? "is-now"
+                    : undefined
+              }
               key={index}
             />
           ))}
         </div>
       </div>
 
-      <div className={`a5-session-body${stage === "result" ? " a5-session-body--single" : ""}`}>
+      <div
+        className={`a5-session-body${stage === "result" ? " a5-session-body--single" : ""}`}
+      >
         <div className="a5-session-main">
           {error && (
             <p className="ps-error" role="alert">
@@ -709,8 +792,14 @@ export function PracticeSession({
           {stage === "setup" && (
             <section className="a5-session-card ps-setup">
               {isIelts && <IeltsExaminer state="idle" />}
-              <h1 className="ps-setup-title">{t("Luyện nói trọn phiên trong 5 câu")}</h1>
-              <p className="ps-setup-lead">{t("Nghe câu hỏi, thu âm, nghe lại và chỉ gửi khi bạn hài lòng.")}</p>
+              <h1 className="ps-setup-title">
+                {t("Luyện nói trọn phiên trong 5 câu")}
+              </h1>
+              <p className="ps-setup-lead">
+                {t(
+                  "Nghe câu hỏi, thu âm, nghe lại và chỉ gửi khi bạn hài lòng.",
+                )}
+              </p>
             </section>
           )}
 
@@ -719,19 +808,33 @@ export function PracticeSession({
             <>
               <section aria-labelledby="ps-question" className="a5-bubble">
                 {/* The fixed top bar already says "Câu x / n · topic"; the bubble only adds the IELTS part. */}
-                {isIelts && <p className="a5-bubble-meta">{questionLabel(question, session.mode, topicName, t)}</p>}
-                <h1 id="ps-question" lang="en">{question.promptText}</h1>
-                {question.instructionText && <p lang="en">{question.instructionText}</p>}
+                {isIelts && (
+                  <p className="a5-bubble-meta">
+                    {questionLabel(question, session.mode, topicName, t)}
+                  </p>
+                )}
+                <h1 id="ps-question" lang="en">
+                  {question.promptText}
+                </h1>
+                {question.instructionText && (
+                  <p lang="en">{question.instructionText}</p>
+                )}
                 {question.promptItems.length > 0 && (
                   <ul lang="en">
-                    {question.promptItems.map((item) => <li key={item.sequenceNo}>{item.content}</li>)}
+                    {question.promptItems.map((item) => (
+                      <li key={item.sequenceNo}>{item.content}</li>
+                    ))}
                   </ul>
                 )}
                 <div className="a5-bubble-actions">
                   <button
                     aria-label={t("Phát câu hỏi")}
                     className="a5-pill-light"
-                    disabled={!ttsUrl || recorderState === "recording" || recorderState === "uploading"}
+                    disabled={
+                      !ttsUrl ||
+                      recorderState === "recording" ||
+                      recorderState === "uploading"
+                    }
                     onClick={replayQuestion}
                     type="button"
                   >
@@ -739,60 +842,106 @@ export function PracticeSession({
                     {ttsPlaying ? t("Đang đọc câu hỏi…") : t("Nghe câu hỏi")}
                   </button>
                   {ttsFailed && (
-                    <button className="a5-pill-light" onClick={retryTts} type="button">▶ {t.dynamic(TTS_RETRY_LABEL)}</button>
+                    <button
+                      className="a5-pill-light"
+                      onClick={retryTts}
+                      type="button"
+                    >
+                      ▶ {t.dynamic(TTS_RETRY_LABEL)}
+                    </button>
                   )}
                   {playBlocked && !ttsFailed && (
-                    <button className="a5-pill-light" onClick={replayQuestion} type="button">{t("▶ Phát âm thanh câu hỏi")}</button>
+                    <button
+                      className="a5-pill-light"
+                      onClick={replayQuestion}
+                      type="button"
+                    >
+                      {t("▶ Phát âm thanh câu hỏi")}
+                    </button>
                   )}
                 </div>
               </section>
-              {isIelts && <IeltsFlow recorderState={recorderState} playing={ttsPlaying} />}
-              {(recorderState === "review" || recorderState === "uploading") && pendingRecording && (
-                <>
-                  <div className="a5-box">
-                    <h3>{t("Nghe lại câu trả lời")}</h3>
-                    <p>{t("Thời lượng:")} {formatDuration(pendingRecording.durationMs)}</p>
-                    <audio className="a5-review-audio" controls preload="metadata" src={pendingRecording.url} />
-                  </div>
-                  {isTopicMode && (
-                    <div className="a5-lined">
-                      <h3>{t("Bạn vừa nói")}</h3>
-                      <p lang="en">
-                        {browserTranscript ||
-                          (browserSpeechAvailable
-                            ? t("(Chưa bắt được lời — thử nói rõ hơn hoặc kiểm tra quyền mic)")
-                            : t("(Trình duyệt không hỗ trợ nhận dạng giọng nói)"))}
-                      </p>
-                    </div>
-                  )}
-                </>
+              {isIelts && (
+                <IeltsFlow recorderState={recorderState} playing={ttsPlaying} />
               )}
+              {(recorderState === "review" || recorderState === "uploading") &&
+                pendingRecording && (
+                  <>
+                    <div className="a5-box">
+                      <h3>{t("Nghe lại câu trả lời")}</h3>
+                      <p>
+                        {t("Thời lượng:")}{" "}
+                        {formatDuration(pendingRecording.durationMs)}
+                      </p>
+                      <audio
+                        className="a5-review-audio"
+                        controls
+                        preload="metadata"
+                        src={pendingRecording.url}
+                      />
+                    </div>
+                    {isTopicMode && (
+                      <div className="a5-lined">
+                        <h3>{t("Bạn vừa nói")}</h3>
+                        <p lang="en">
+                          {browserTranscript ||
+                            (browserSpeechAvailable
+                              ? t(
+                                  "(Chưa bắt được lời — thử nói rõ hơn hoặc kiểm tra quyền mic)",
+                                )
+                              : t(
+                                  "(Trình duyệt không hỗ trợ nhận dạng giọng nói)",
+                                ))}
+                        </p>
+                      </div>
+                    )}
+                  </>
+                )}
             </>
           )}
 
           {/* PROCESSING */}
           {stage === "processing" && (
             <section className="a5-session-card ps-processing">
-              {isIelts && <IeltsExaminer state={processingFailed ? "idle" : "thinking"} />}
-              {!processingFailed && <div aria-hidden="true" className="ps-processing-spinner" />}
-              <p className="a5-session-count">{t("Đã gửi")} {totalQuestions}/{totalQuestions} {t("câu")}</p>
-              <h1 className="ps-processing-title">{processingFailed ? t("Có sự cố khi xử lý") : t("Đang xử lý câu trả lời…")}</h1>
-              <p className="ps-processing-sub">{t("Phản hồi sẽ xuất hiện khi xử lý hoàn tất. Bạn có thể giữ trang này mở.")}</p>
+              {isIelts && (
+                <IeltsExaminer state={processingFailed ? "idle" : "thinking"} />
+              )}
+              {!processingFailed && (
+                <div aria-hidden="true" className="ps-processing-spinner" />
+              )}
+              <p className="a5-session-count">
+                {t("Đã gửi")} {totalQuestions}/{totalQuestions} {t("câu")}
+              </p>
+              <h1 className="ps-processing-title">
+                {processingFailed
+                  ? t("Có sự cố khi xử lý")
+                  : t("Đang xử lý câu trả lời…")}
+              </h1>
+              {/* <p className="ps-processing-sub">{t("Phản hồi sẽ xuất hiện khi xử lý hoàn tất. Bạn có thể giữ trang này mở.")}</p> */}
             </section>
           )}
 
           {/* RESULT */}
           {stage === "result" && result && (
             <div className="ps-card--result">
-              {returnHref && <a className="a5-btn a5-btn-ghost" href={returnHref}>{t("Quay lại lộ trình")}</a>}
+              {returnHref && (
+                <a className="a5-btn a5-btn-ghost" href={returnHref}>
+                  {t("Quay lại lộ trình")}
+                </a>
+              )}
               <ResultView
                 answers={answers}
                 experience={experience}
-                guestToken={session?.sessionToken}
-                onRestart={principalKind === "guest" ? resetGuestSession : undefined}
+                onRestart={
+                  principalKind === "guest" ? (onExit ?? resetGuestSession) : undefined
+                }
                 principalKind={principalKind}
                 result={result}
-                onContinue={onQuickCheckComplete && session ? () => onQuickCheckComplete(session.sessionId) : undefined}
+                onContinue={
+                  onQuickCheckComplete && session
+                    ? () => onQuickCheckComplete(session.sessionId)
+                    : undefined
+                }
                 isContinuing={completionPending}
               />
             </div>
@@ -801,26 +950,59 @@ export function PracticeSession({
 
         {stage !== "result" && isIelts && (
           <div className="a5-session-side">
-            {stage === "practice" && <IeltsExaminer state={recorderState === "uploading" ? "thinking" : avatarState} />}
+            {stage === "practice" && (
+              <IeltsExaminer
+                state={recorderState === "uploading" ? "thinking" : avatarState}
+              />
+            )}
             <IeltsSessionInfo
               completed={sent}
-              current={stage === "setup" ? 0 : Math.min(currentIndex + 1, totalQuestions)}
+              current={
+                stage === "setup"
+                  ? 0
+                  : Math.min(currentIndex + 1, totalQuestions)
+              }
               total={totalQuestions}
-              part={question ? questionLabel(question, "IELTS", null, t) : undefined}
+              part={
+                question ? questionLabel(question, "IELTS", null, t) : undefined
+              }
               status={statusLabel}
             >
-              {session && currentIndex > 0 && <details className="ielts-info-card ielts-history"><summary>{t("Câu đã luyện (")}{Math.min(currentIndex, totalQuestions)})</summary>
-                {answered.map((previous, index) => <article className="ps-conversation-turn" key={previous.sessionQuestionId}><p className="ps-conversation-speaker">{t("Câu")} {index + 1} {t("· đã gửi")}</p><p lang="en">{previous.promptText}</p></article>)}
-              </details>}
+              {session && currentIndex > 0 && (
+                <details className="ielts-info-card ielts-history">
+                  <summary>
+                    {t("Câu đã luyện (")}
+                    {Math.min(currentIndex, totalQuestions)})
+                  </summary>
+                  {answered.map((previous, index) => (
+                    <article
+                      className="ps-conversation-turn"
+                      key={previous.sessionQuestionId}
+                    >
+                      <p className="ps-conversation-speaker">
+                        {t("Câu")} {index + 1} {t("· đã gửi")}
+                      </p>
+                      <p lang="en">{previous.promptText}</p>
+                    </article>
+                  ))}
+                </details>
+              )}
             </IeltsSessionInfo>
           </div>
         )}
         {stage !== "result" && !isIelts && (
-          <aside aria-label={t("Thông tin phiên luyện")} className="a5-session-side">
+          <aside
+            aria-label={t("Thông tin phiên luyện")}
+            className="a5-session-side"
+          >
             {presentation && presentation.vocabulary.length > 0 && (
               <div className="a5-box">
                 <h3>{t("Từ nên dùng")}</h3>
-                <div className="a5-box-words" lang="en">{presentation.vocabulary.map((word) => <span key={word}>{word}</span>)}</div>
+                <div className="a5-box-words" lang="en">
+                  {presentation.vocabulary.map((word) => (
+                    <span key={word}>{word}</span>
+                  ))}
+                </div>
               </div>
             )}
             {presentation && (
@@ -833,7 +1015,12 @@ export function PracticeSession({
               <div className="a5-box">
                 <h3>{t("Đã trả lời")}</h3>
                 <ol className="a5-done-list" lang="en">
-                  {answered.map((previous) => <li key={previous.sessionQuestionId}><Check size={18} aria-hidden="true" />{previous.promptText}</li>)}
+                  {answered.map((previous) => (
+                    <li key={previous.sessionQuestionId}>
+                      <Check size={18} aria-hidden="true" />
+                      {previous.promptText}
+                    </li>
+                  ))}
                 </ol>
               </div>
             ) : (
@@ -852,25 +1039,51 @@ export function PracticeSession({
 
       <div className="a5-session-actions">
         {stage === "setup" && (
-          <button aria-busy={startingSession} className="a5-btn" disabled={startingSession} onClick={startGuestSession} type="button">
-            {startingSession ? t("Đang chuẩn bị…") : t("Bắt đầu phiên luyện")}<ArrowRight size={18} aria-hidden="true" />
+          <button
+            aria-busy={startingSession}
+            className="a5-btn"
+            disabled={startingSession}
+            onClick={startGuestSession}
+            type="button"
+          >
+            {startingSession ? t("Đang chuẩn bị…") : t("Bắt đầu phiên luyện")}
+            <ArrowRight size={18} aria-hidden="true" />
           </button>
         )}
-        {stage === "practice" && session && question && recorderState === "idle" && (
-          <div className="a5-deck">
-            <button aria-label={t("Bắt đầu ghi âm")} className="a5-knob" onClick={startRecording} type="button">
-              <span><Mic size={26} aria-hidden="true" /></span>
-            </button>
-            <div className="a5-deck-info">
-              <strong>{t("Nhấn để bắt đầu ghi âm")}</strong>
-              <span>{t("Tối đa")} {formatLimit(question.answerSeconds, t)}</span>
+        {stage === "practice" &&
+          session &&
+          question &&
+          recorderState === "idle" && (
+            <div className="a5-deck">
+              <button
+                aria-label={t("Bắt đầu ghi âm")}
+                className="a5-knob"
+                onClick={startRecording}
+                type="button"
+              >
+                <span>
+                  <Mic size={26} aria-hidden="true" />
+                </span>
+              </button>
+              <div className="a5-deck-info">
+                <strong>{t("Nhấn để bắt đầu ghi âm")}</strong>
+                <span>
+                  {t("Tối đa")} {formatLimit(question.answerSeconds, t)}
+                </span>
+              </div>
             </div>
-          </div>
-        )}
+          )}
         {stage === "practice" && recorderState === "recording" && (
           <div className="a5-deck">
-            <button aria-label={t("Dừng ghi âm")} className="a5-knob is-on" onClick={() => void stopRecording()} type="button">
-              <span><Square size={22} fill="currentColor" aria-hidden="true" /></span>
+            <button
+              aria-label={t("Dừng ghi âm")}
+              className="a5-knob is-on"
+              onClick={() => void stopRecording()}
+              type="button"
+            >
+              <span>
+                <Square size={22} fill="currentColor" aria-hidden="true" />
+              </span>
             </button>
             <div className="a5-deck-info">
               <strong>{t("Đang ghi âm · nhấn để dừng")}</strong>
@@ -878,25 +1091,49 @@ export function PracticeSession({
             </div>
           </div>
         )}
-        {stage === "practice" && (recorderState === "review" || recorderState === "uploading") && pendingRecording && (
-          <div className="a5-deck">
-            <div className="a5-deck-info">
-              <strong>{recorderState === "uploading" ? t("Đang gửi câu trả lời…") : t("Nghe lại rồi gửi khi bạn hài lòng")}</strong>
-              <span>{formatDuration(pendingRecording.durationMs)}</span>
+        {stage === "practice" &&
+          (recorderState === "review" || recorderState === "uploading") &&
+          pendingRecording && (
+            <div className="a5-deck">
+              <div className="a5-deck-info">
+                <strong>
+                  {recorderState === "uploading"
+                    ? t("Đang gửi câu trả lời…")
+                    : t("Nghe lại rồi gửi khi bạn hài lòng")}
+                </strong>
+                <span>{formatDuration(pendingRecording.durationMs)}</span>
+              </div>
+              <div className="a5-deck-buttons">
+                <button
+                  className="a5-btn a5-btn-ghost"
+                  disabled={recorderState === "uploading"}
+                  onClick={startRecording}
+                  type="button"
+                >
+                  <RotateCcw size={18} aria-hidden="true" />
+                  {t("Ghi lại")}
+                </button>
+                <button
+                  aria-busy={recorderState === "uploading"}
+                  className="a5-btn a5-btn-teal"
+                  disabled={recorderState === "uploading"}
+                  onClick={() => void upload()}
+                  type="button"
+                >
+                  <Send size={18} aria-hidden="true" />
+                  {recorderState === "uploading"
+                    ? t("Đang gửi…")
+                    : error
+                      ? t("Gửi lại bản ghi")
+                      : t("Gửi câu trả lời")}
+                </button>
+              </div>
             </div>
-            <div className="a5-deck-buttons">
-              <button className="a5-btn a5-btn-ghost" disabled={recorderState === "uploading"} onClick={startRecording} type="button">
-                <RotateCcw size={18} aria-hidden="true" />{t("Ghi lại")}
-              </button>
-              <button aria-busy={recorderState === "uploading"} className="a5-btn a5-btn-teal" disabled={recorderState === "uploading"} onClick={() => void upload()} type="button">
-                <Send size={18} aria-hidden="true" />
-                {recorderState === "uploading" ? t("Đang gửi…") : error ? t("Gửi lại bản ghi") : t("Gửi câu trả lời")}
-              </button>
-            </div>
-          </div>
-        )}
+          )}
         {stage === "processing" && processingFailed && (
-          <button className="a5-btn" onClick={retryProcessing} type="button">{t("Thử lại xử lý")}</button>
+          <button className="a5-btn" onClick={retryProcessing} type="button">
+            {t("Thử lại xử lý")}
+          </button>
         )}
       </div>
 
@@ -908,7 +1145,9 @@ export function PracticeSession({
         onCancel={() => {
           if (
             window.confirm(
-              t("Bản ghi chưa gửi sẽ mất nếu bạn đóng hoặc tải lại trang. Tiếp tục ở lại trang này?"),
+              t(
+                "Bản ghi chưa gửi sẽ mất nếu bạn đóng hoặc tải lại trang. Tiếp tục ở lại trang này?",
+              ),
             )
           ) {
             setReauthenticate(false);
@@ -972,15 +1211,19 @@ function formatDuration(durationMs: number): string {
 function questionLabel(
   question: SessionQuestion,
   mode: ClientPracticeSession["mode"],
-  topicName: string | null, t: Translate = defaultT
+  topicName: string | null,
+  t: Translate = defaultT,
 ): string {
   if (mode === "GENERAL") return topicName ?? t("Luyện nói theo chủ đề");
   if (question.questionType === "IELTS_PART_1") return t("Part 1 · Khởi động");
-  if (question.questionType === "IELTS_PART_2_CUE_CARD") return t("Part 2 · Trình bày dài");
+  if (question.questionType === "IELTS_PART_2_CUE_CARD")
+    return t("Part 2 · Trình bày dài");
   return t("Part 3 · Thảo luận");
 }
 
 /** "1 phút", "2 phút" or "45 giây" for the answer time limit. */
 function formatLimit(totalSeconds: number, t: Translate = defaultT): string {
-  return totalSeconds >= 60 && totalSeconds % 60 === 0 ? t("{0} phút", totalSeconds / 60) : t("{0} giây", totalSeconds);
+  return totalSeconds >= 60 && totalSeconds % 60 === 0
+    ? t("{0} phút", totalSeconds / 60)
+    : t("{0} giây", totalSeconds);
 }

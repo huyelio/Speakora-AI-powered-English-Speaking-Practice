@@ -16,12 +16,14 @@ export const minimumRoadmapUnits = 3;
  * Rule-based selection (spec §6.2): published units whose speaking set is available, at exactly the chosen level,
  * for the goal or CORE, plus their same-level prerequisites; units with a missing prerequisite or in a cycle are
  * dropped and reported. Order is topological, ties broken by `orderIndex` then `unitId`, so the result is stable.
- * `speakingAvailable` says whether a unit's speaking question set resolves in the bank (LP-01).
+ * `speakingAvailable` says whether a unit's speaking question set resolves in the bank (LP-01), `grammarAvailable`
+ * whether its library grammar lesson is PUBLISHED.
  */
 export function selectRoadmapUnits(
   catalog: readonly CatalogUnit[],
   input: { goalCode: RoadmapGoalCode; contentLevel: CefrLevel },
   speakingAvailable: (unit: CatalogUnit) => boolean,
+  grammarAvailable: (unit: CatalogUnit) => boolean = () => true,
 ): SelectionResult {
   const gaps: ContentGap[] = [];
   const eligible = new Map<string, CatalogUnit>();
@@ -30,6 +32,7 @@ export function selectRoadmapUnits(
     const problems = validateUnit(unit);
     if (problems.length) gaps.push(...problems.map((problem) => ({ unitId: unit.id, problem })));
     else if (!speakingAvailable(unit)) gaps.push({ unitId: unit.id, problem: "speaking source unavailable" });
+    else if (!grammarAvailable(unit)) gaps.push({ unitId: unit.id, problem: "grammar source unavailable" });
     else eligible.set(unit.id, unit);
   }
 
@@ -97,8 +100,12 @@ function topologicalOrder(units: CatalogUnit[]): CatalogUnit[] {
 }
 
 /** Goal and level pairs that would give a roadmap, offered when the chosen pair has no content. */
-export function availableChoices(catalog: readonly CatalogUnit[], speakingAvailable: (unit: CatalogUnit) => boolean) {
+export function availableChoices(
+  catalog: readonly CatalogUnit[],
+  speakingAvailable: (unit: CatalogUnit) => boolean,
+  grammarAvailable: (unit: CatalogUnit) => boolean = () => true,
+) {
   return roadmapGoalCodes.flatMap((goalCode) => cefrLevels
-    .filter((contentLevel) => selectRoadmapUnits(catalog, { goalCode, contentLevel }, speakingAvailable).state === "READY")
+    .filter((contentLevel) => selectRoadmapUnits(catalog, { goalCode, contentLevel }, speakingAvailable, grammarAvailable).state === "READY")
     .map((contentLevel) => ({ goalCode, contentLevel })));
 }

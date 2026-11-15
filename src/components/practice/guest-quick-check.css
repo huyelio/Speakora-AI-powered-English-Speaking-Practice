@@ -1,0 +1,22 @@
+/* Guest Quick Check intro (/quick-check). A5 tokens; the practice screen itself uses the shared session styles. */
+.guest-check { display: grid; justify-items: center; gap: 24px; min-height: 100vh; padding: 24px 16px 48px; background: var(--color-background); }
+.guest-check-top { width: min(760px, 100%); }
+.guest-check-card { display: grid; gap: 16px; width: min(760px, 100%); }
+.guest-check-card h1 { margin: 0; font: 800 clamp(34px, 4.6vw, 54px)/1.1 var(--font-display); color: var(--color-foreground); }
+.guest-check-lead { margin: 0; font-size: 18px; line-height: 1.55; color: var(--color-body); }
+.guest-check-facts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; color: var(--color-body); }
+.guest-check-facts li { display: flex; align-items: center; gap: 10px; }
+.guest-check-facts svg { flex: none; color: var(--a5-teal); }
+.guest-check-note { margin: 0; color: var(--color-muted-foreground); font-size: 14px; }
+.guest-check-topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; padding: 0; border: 0; }
+.guest-check-topics legend { margin-bottom: 10px; padding: 0; font-weight: 700; color: var(--color-foreground); }
+.guest-check-topic {
+  display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border: 1.5px solid var(--a5-tan);
+  border-radius: var(--radius-pill); background: var(--color-surface-solid); color: var(--color-foreground); font-weight: 500; cursor: pointer;
+}
+.guest-check-topic:hover { background: var(--color-surface-hover); }
+.guest-check-topic[data-checked] { border-color: var(--a5-brown); background: var(--a5-brown); color: var(--a5-cream); }
+.guest-check-topic input { position: absolute; opacity: 0; pointer-events: none; }
+.guest-check-topic:has(input:focus-visible) { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+.guest-check-error { margin: 0; color: var(--color-destructive); }
+.guest-check-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; color: var(--color-muted-foreground); }

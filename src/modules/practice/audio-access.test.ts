@@ -10,7 +10,7 @@ const record = {
 };
 
 const userPrincipal: SessionPrincipal = { kind: "user", userId: "user-1" };
-const guestPrincipal: SessionPrincipal = { kind: "guest", token: "guest-token" };
+const guestPrincipal: SessionPrincipal = { kind: "guest", guestSessionId: "guest-1" };
 
 describe("resolveAuthorizedAudio", () => {
   it("rejects an invalid principal without looking up the answer", async () => {

@@ -1,5 +1,5 @@
 import { msg } from "../../i18n/translate";
-export type NavSection = "home" | "learning-path" | "vocabulary" | "speaking" | "conversation" | "ielts" | "account";
+export type NavSection = "home" | "learning-path" | "vocabulary" | "grammar" | "speaking" | "conversation" | "ielts" | "account";
 
 export type NavItem = {
   section: NavSection;
@@ -15,6 +15,7 @@ export const navItems: readonly NavItem[] = [
   { section: "home", href: "/dashboard", label: msg("Trang chủ"), shortLabel: msg("Trang chủ") },
   { section: "learning-path", href: "/learning-path", label: msg("Lộ trình học"), shortLabel: msg("Lộ trình") },
   { section: "vocabulary", href: "/vocabulary", label: msg("Từ vựng"), shortLabel: msg("Từ vựng") },
+  { section: "grammar", href: "/grammar", label: msg("Ngữ pháp"), shortLabel: msg("Ngữ pháp") },
   { section: "speaking", href: "/speaking", label: msg("Luyện nói"), shortLabel: msg("Luyện nói") },
   { section: "conversation", href: "/conversation", label: msg("Hội thoại AI"), shortLabel: msg("Hội thoại") },
   { section: "ielts", href: "/ielts", label: msg("Luyện thi IELTS"), shortLabel: "IELTS" },
@@ -26,6 +27,7 @@ const sectionPrefixes: Readonly<Record<NavSection, readonly string[]>> = {
   home: ["/dashboard"],
   "learning-path": ["/learning-path"],
   vocabulary: ["/vocabulary", "/vocabulary-learning", "/pronunciation"],
+  grammar: ["/grammar"],
   speaking: ["/speaking", "/explore", "/topics", "/practice"],
   conversation: ["/conversation"],
   ielts: ["/ielts", "/demo/speech"],

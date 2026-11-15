@@ -1,10 +1,12 @@
 // Checks the learning-path catalog against the live database: npm run learning-path:check
 // Read-only. Reports catalog rule violations, speaking questions that are missing, inactive or in another topic,
-// pronunciation topics without vocabulary, and role-play scenarios that do not exist. Exits 1 on any problem.
+// pronunciation topics without vocabulary, grammar lessons that are not PUBLISHED, and role-play scenarios that do not
+// exist. Exits 1 on any problem.
 import { createClient } from "@supabase/supabase-js";
 import { findConversationScenario } from "../src/modules/conversation/scenario";
 import { catalogUnits, catalogVersion } from "../src/modules/learning-path/catalog";
 import { validateCatalog } from "../src/modules/learning-path/catalog/validate";
+import { grammarSlugs } from "../src/modules/learning-path/snapshot";
 
 type QuestionRow = { code: string; status: string; topics: { slug: string; is_active: boolean } | null; practice_modes: { code: string } | null };
 
@@ -37,6 +39,15 @@ async function main() {
       .eq("slug", slug).eq("is_active", true).eq("practice_modes.code", "GENERAL").maybeSingle();
     const { count } = topic ? await db.from("vocabulary_items").select("id", { count: "exact", head: true }).eq("topic_id", topic.id) : { count: 0 };
     if (!count) problems.push(`pronunciation topic ${slug} has no vocabulary items, so its link would open an empty page`);
+  }
+
+  const slugs = grammarSlugs(catalogUnits);
+  const { data: lessons, error: lessonError } = await db.from("grammar_items").select("slug,status").in("slug", slugs);
+  if (lessonError) throw new Error(`grammar_items: ${lessonError.message}`);
+  const lessonStatus = new Map(((lessons ?? []) as { slug: string; status: string }[]).map((row) => [row.slug, row.status]));
+  for (const slug of slugs) {
+    const status = lessonStatus.get(slug);
+    if (status !== "PUBLISHED") problems.push(`grammar lesson ${slug} is ${status ? status.toLowerCase() : "missing"}; run npm run grammar:seed -- --publish or publish it in /admin/grammar`);
   }
 
   for (const activity of catalogUnits.flatMap((unit) => unit.activities)) {

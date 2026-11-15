@@ -5,6 +5,7 @@ import { cefrLevels, dailyGoalMinutes, type CefrLevel } from "../profile/types";
 import { roadmapGoalCodes, type RoadmapGoalCode } from "./catalog/types";
 import { RoadmapError } from "./errors";
 import type { RoadmapSettings } from "./types";
+import type { VocabAnswers } from "./vocab-practice";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const activityIdPattern = /^[A-Z0-9_]{1,80}$/;
@@ -53,8 +54,16 @@ export function readActivityId(value: string): string {
   return value;
 }
 
-export function readStepAction(value: unknown) {
-  return { stepId: uuid(record(value).stepId) };
+/** "Đã học" body: the step, plus the vocabulary answer sheet (word → chosen word) for VOCAB. */
+export function readAcknowledge(value: unknown): { stepId: string; answers?: VocabAnswers } {
+  const body = record(value);
+  if (body.answers === undefined) return { stepId: uuid(body.stepId) };
+  const entries = Object.entries(record(body.answers));
+  if (entries.length === 0 || entries.length > 30) throw new RoadmapError("INVALID_INPUT");
+  for (const [word, choice] of entries) {
+    if (word.length > 80 || typeof choice !== "string" || choice.length > 80) throw new RoadmapError("INVALID_INPUT");
+  }
+  return { stepId: uuid(body.stepId), answers: Object.fromEntries(entries) as VocabAnswers };
 }
 
 export function readLaunch(value: unknown) {

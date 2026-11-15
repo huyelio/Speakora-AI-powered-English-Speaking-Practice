@@ -48,7 +48,7 @@ The repository cannot recreate the question bank from migrations alone. A new en
 
 ### Speaking practice MVP
 
-- `practice_sessions`: guest-token hash **or** authenticated owner (XOR), `mode` `IELTS` \| `GENERAL`, configurable `question_count` (1–20; IELTS create still fixes 5), optional `topic_id` / `difficulty_level`, lifecycle status, and completion time.
+- `practice_sessions`: exactly one owner among the authenticated user, a `guest_session_id` (24-hour `guest_sessions` row) and the legacy `guest_token_hash` (rows before 2026-11-16, purged after 24 hours), `mode` `IELTS` \| `GENERAL`, configurable `question_count` (1–20; IELTS create still fixes 5), optional `topic_id` / `difficulty_level`, lifecycle status, and completion time.
 - `session_questions`: ordered question IDs plus immutable JSON prompt snapshots.
 - `user_answers`: one uploaded answer per session question, Storage metadata, duration, size, status, and idempotency key.
 - `transcripts`: one original provider transcript per answer.
@@ -91,7 +91,8 @@ The broader entities described in [the target data model](../specs/target-data-m
 ## Database Functions
 
 - `upsert_learner_onboarding(...)` verifies the request JWT owner, validates profile fields and the IANA timezone, and atomically upserts the learner profile and its daily answer goal.
-- `create_ielts_practice_session(token_hash, question_ids[], user_id)` validates exactly one guest/authenticated owner plus five unique active IELTS questions in Part 1/1/2/3/3 order, then creates the session and prompt snapshots atomically.
+- `guest_sessions`: `token_hash` (SHA-256 of the HttpOnly cookie token, unique), `status` ACTIVE / EXPIRED / PURGING, `expires_at` = created + 24 h. Purged by the worker, audio first (see [Guest sessions](practice-session-flow.md#guest-sessions)).
+- `create_ielts_practice_session(token_hash, question_ids[], user_id, guest_session_id)` validates exactly one user or guest-session owner (`token_hash` must be null) plus five unique active IELTS questions in Part 1/1/2/3/3 order, then creates the session and prompt snapshots atomically.
 - `create_general_practice_session(user_id, topic_id, question_ids[])` validates one authenticated learner's unique active General questions for the requested topic (1–20), copies topic `difficulty_level` onto the session, and creates owned session + immutable prompt snapshots.
 - `create_vocabulary_session(user_id, topic_id, level, item_ids[])` validates an authenticated learner, an active General topic, and unique ACTIVE vocabulary items for that topic+level (1–20), then creates the session and ordered item snapshots atomically.
 - `create_pronunciation_session(user_id, topic_id, level, item_ids[], source_session_id)` validates 1–20 unique IPA-ready items and atomically creates an owned session and immutable snapshots; source-linked retries additionally enforce owned weak-item membership.
@@ -126,8 +127,8 @@ Successful word-pronunciation completion stores both the provider-neutral V2 res
 ## Security Notes
 
 - MVP business tables (speaking and vocabulary) have RLS enabled and are accessed through trusted server code with the service role.
-- Guest ownership (IELTS only) is enforced in route handlers by hashing the bearer token and comparing it with `timingSafeEqual`.
-- The raw guest token lives only in the browser response/session storage; the database stores its hash.
+- Guest ownership (IELTS and Quick Check) is enforced in route handlers: the HttpOnly `speakora_guest` cookie is hashed and looked up in `guest_sessions`, which must be ACTIVE and unexpired, then compared with `practice_sessions.guest_session_id`.
+- The raw guest token lives only in the HttpOnly cookie; it is never stored, logged, put in a URL or readable by page scripts.
 - Vocabulary sessions require an authenticated Supabase user; there is no guest vocabulary path.
 - `SECRET_KEY`, `OPENAI_API_KEY`, audio contents, and bearer tokens must not be logged or exposed to client bundles.
 - Future authenticated direct-table access must add explicit user policies instead of weakening the current service-only posture.

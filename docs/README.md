@@ -20,6 +20,7 @@ This directory separates implemented architecture from product intent and tempor
 - [Vocabulary Learning V2](architecture/vocabulary-learning-v2.md)
 - [Admin area](architecture/admin.md)
 - [Learning path](architecture/learning-path.md)
+- [Grammar library](architecture/grammar.md)
 - [Generated question-bank schema snapshot](architecture/question-bank-schema-snapshot.md)
 
 Architecture documents describe behavior verified from the current repository. Source code and SQL migrations take precedence if they drift.

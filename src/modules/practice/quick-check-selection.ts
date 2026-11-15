@@ -2,7 +2,7 @@ import type { GeneralCandidate } from "../questions/general-selection";
 
 // Original ACTIVE bank rows in raw_data/General English Topics.csv.
 // The last slot asks for an explanation/opinion, beyond the easy personal warmup.
-const opinionSlots: Readonly<Record<string, string>> = {
+export const opinionSlots: Readonly<Record<string, string>> = {
   DAILY_ROUTINE: "005", FAMILY_FRIENDS: "003", FOOD_COOKING: "005",
   SHOPPING: "003", TRAVEL: "005", TRANSPORTATION: "003", WORK: "005",
   STUDY: "005", HOBBIES: "005", MOVIES_MUSIC: "003", HEALTH_FITNESS: "003",

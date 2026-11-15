@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createJobFailureHandler,
   createJobProcessors,
+  GuestSessionExpiredError,
   type AssessmentRecord,
   type ProcessingJob,
   type WorkerDatabase,
@@ -296,6 +297,34 @@ describe("createJobProcessors", () => {
     expect(failureDb.markSessionFailed).toHaveBeenCalledWith("session-1");
   });
 
+  it("never transcribes or saves for a guest whose 24 hours ran out", async () => {
+    const db = sttDatabase("GENERAL");
+    db.isGuestSessionExpired = vi.fn().mockResolvedValue(true);
+    const provider = { transcribe: vi.fn(), assess: vi.fn() };
+    await expect(createJobProcessors({ db, provider }).runStt(sttJob())).rejects.toBeInstanceOf(GuestSessionExpiredError);
+    expect(provider.transcribe).not.toHaveBeenCalled();
+    expect(db.saveTranscript).not.toHaveBeenCalled();
+  });
+
+  it("checks a guest again before saving, so an assessment finished after expiry is dropped", async () => {
+    const events: string[] = [];
+    const db = assessmentDatabase(events);
+    db.isGuestSessionExpired = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    const provider = { transcribe: vi.fn(), assess: vi.fn().mockResolvedValue(generalOutput) };
+    await expect(createJobProcessors({ db, provider }).runAssessment(assessmentJob)).rejects.toBeInstanceOf(GuestSessionExpiredError);
+    expect(provider.assess).toHaveBeenCalledTimes(1);
+    expect(db.saveAssessment).not.toHaveBeenCalled();
+    expect(events).toEqual([]);
+  });
+
+  it("fails an expired guest job at once, without a retry or a failed session", async () => {
+    const failureDb = failureDatabase();
+    await createJobFailureHandler({ db: failureDb })(assessmentJob, new GuestSessionExpiredError());
+    expect(failureDb.markJobFailure).toHaveBeenCalledWith(expect.objectContaining({ jobId: "job-1", status: "FAILED", errorMessage: "GUEST_EXPIRED" }));
+    expect(failureDb.isAssessmentPublished).not.toHaveBeenCalled();
+    expect(failureDb.markSessionFailed).not.toHaveBeenCalled();
+  });
+
   it("enqueues assessment only after all session answers are transcribed", async () => {
     const events: string[] = [];
     const db = assessmentDatabase(events);
@@ -521,6 +550,7 @@ function assessmentDatabase(events: string[]): WorkerDatabase & {
     saveAssessment: vi.fn(async () => { events.push("save"); }),
     markSessionCompleted: vi.fn(async () => { events.push("complete"); }),
     completeSessionRewards: vi.fn(async () => { events.push("reward"); return { awardedXp: 45 }; }),
+    isGuestSessionExpired: vi.fn().mockResolvedValue(false),
   };
 }
 

@@ -30,7 +30,7 @@
 - Xây mới Quick Check v2, chuẩn hóa chấm 0–3, grader/rubric mới, hệ thống cấp CEFR.
 - Xây mới hệ thống flashcard, phát âm, luyện nói, hội thoại AI hoặc CMS lớn.
 - Tạo đề thi IELTS/TOEIC, quy đổi band/điểm thi.
-- Hệ thống bài tập ngữ pháp có chấm tự động, SRS hoàn chỉnh, gamification/thông báo nhắc lịch phức tạp.
+- Hệ thống bài tập ngữ pháp có **chấm điểm, lưu kết quả hoặc dùng kết quả để hoàn thành/mở khóa bước**, SRS hoàn chỉnh, gamification/thông báo nhắc lịch phức tạp. (Trang bài ngữ pháp được phép có 2–3 câu trắc nghiệm *tự kiểm tra*: đáp án do quản trị viên biên soạn, phản hồi đúng/sai hiển thị ngay trên trình duyệt, không gửi về máy chủ, không lưu, không ảnh hưởng lộ trình, XP hay CEFR. Cập nhật 2026-11-15.)
 - Kiểm tra vượt bước, cổng thi cuối chặng, chứng nhận thành thạo hoặc thuật toán ML thích ứng.
 - Lịch học cứng đặt sẵn nhiều tuần, bắt buộc học đúng ngày/giờ.
 
@@ -108,15 +108,15 @@ Ví dụ `UNIT_A1_INTRO` — *Giới thiệu bản thân*:
 
 | Thứ tự | Hoạt động | Dữ liệu/điểm mở | Bắt buộc? | Điều kiện tính đã thực hiện |
 |---|---|---|---|---|
-| 1 | VOCAB | 5–8 từ/cụm từ gợi ý; nếu có bộ flashcard, liên kết sang đó | **Có** | Người học xác nhận đã học hoặc sự kiện hoàn thành từ module nguồn |
-| 2 | GRAMMAR_TIP | 2–3 mẫu câu + ví dụ (hiển thị trực tiếp ở trang chi tiết) | **Có** | Người học bấm **Đã học** |
+| 1 | VOCAB | 5–8 từ/cụm từ gợi ý, kèm bài luyện ngắn ngay trên trang (chọn từ theo nghĩa, nghe chọn từ) | **Có** | Người học luyện đúng hết các từ của bước (từ sai được hỏi lại); máy chủ kiểm tra bảng đáp án trước khi ghi DONE (cập nhật 2026-11-11) |
+| 2 | GRAMMAR_TIP | Một bài trong kho ngữ pháp (`grammar_items`, tham chiếu bằng slug), được chụp vào bước khi xác nhận lộ trình và hiển thị trực tiếp ở trang chi tiết (cập nhật 2026-11-15) | **Có** | Người học bấm **Đã học**; không bắt buộc làm kiểm tra nhanh hay thử nói. Bài cũng được ghi đã học trong kho |
 | 3 | PRONUNCIATION | 2–4 từ trọng tâm, link sang chức năng phát âm hiện có | Không | Event luyện phát âm có sẵn; nếu thiếu event, chỉ điều hướng, không tự nhận hoàn thành |
 | 4 | SPEAKING | Topic/bài nói cụ thể đã tồn tại; nhiệm vụ giới thiệu tên, nơi ở, sở thích | **Có** | Phiên nguồn COMPLETED, đúng tài khoản và liên kết giao bài; có kết quả đánh giá hợp lệ (mục 7.5) |
 | 5 | ROLEPLAY | Chỉ nếu có tình huống AI tương ứng | Không | Event hoàn thành scenario nếu hệ thống hỗ trợ |
 
-Các số lượng trên là **dữ liệu biên soạn mẫu**, không phải giới hạn cứng. Bước MVP cần có tối thiểu **VOCAB, GRAMMAR_TIP và SPEAKING** với dữ liệu thật; thiếu một trong ba thì không publish cho lộ trình. Đây là cấu trúc bài học ngắn gọn, **không phải** một module LMS mới. Người học vẫn có thể mở bài nói trước khi đánh dấu đã học kiến thức; nhưng bước chỉ được tính `COMPLETED` khi ba hoạt động bắt buộc đều đã thực hiện. Việc bấm **Đã học** không chứng nhận thành thạo từ vựng/ngữ pháp.
+Các số lượng trên là **dữ liệu biên soạn mẫu**, không phải giới hạn cứng. Bước MVP cần có tối thiểu **VOCAB, GRAMMAR_TIP và SPEAKING** với dữ liệu thật; thiếu một trong ba thì không publish cho lộ trình. Đây là cấu trúc bài học ngắn gọn, **không phải** một module LMS mới. Người học vẫn có thể mở bài nói trước khi đánh dấu đã học kiến thức; nhưng bước chỉ được tính `COMPLETED` khi ba hoạt động bắt buộc đều đã thực hiện. Việc bấm **Đã học** hay luyện xong từ vựng không chứng nhận thành thạo từ vựng/ngữ pháp.
 
-**Vì sao không làm mới cả hệ thống học từ/ngữ pháp?** Vì mục tiêu của trang này là **đề xuất thứ tự và liên kết các tài nguyên đang có**. `GRAMMAR_TIP` là văn bản/JSON nhỏ gắn với bước, không phải module grammar quiz riêng; từ vựng phát âm ưu tiên tái sử dụng chức năng hiện hữu.
+**Vì sao không làm mới cả hệ thống học từ/ngữ pháp?** Vì mục tiêu của trang này là **đề xuất thứ tự và liên kết các tài nguyên đang có**. `GRAMMAR_TIP` lấy một bài ngắn từ kho ngữ pháp (UC-07, UC-12) và chụp lại vào bước, nên người đang học không bị đổi nội dung khi quản trị viên sửa bài; đây không phải module grammar quiz có chấm điểm. Từ vựng phát âm ưu tiên tái sử dụng chức năng hiện hữu.
 
 ---
 
@@ -285,7 +285,7 @@ Gợi ý có `sourceKind`, `sourceSessionId`, `feedbackVersion` và activity đ�
 | LP-06 | Dùng `unitId` làm tie-break để kết quả ổn định; lưu `selectionReason`: `GOAL_MATCH`, `CORE_FOUNDATION`, `CONTINUE`, `REVIEW`. |
 | LP-07 | Nếu kho chưa đủ bước để tạo một lộ trình có ý nghĩa (đề xuất **ít nhất 3 bước**), báo `NO_CONTENT`, không tạo chuỗi giả. |
 | LP-08 | Lộ trình không tự đổi `contentLevel` theo lượt nói, XP, streak hoặc % hoàn thành. |
-| LP-09 | Kiến thức tiên quyết giúp sắp xếp đề xuất; **không khóa cứng** quyền mở bài khác trong MVP. |
+| LP-09 | Kiến thức tiên quyết giúp sắp xếp đề xuất; **không khóa cứng** quyền mở bài khác trong MVP. Việc làm trước ở bước sau vẫn được ghi nhận, nhưng **bước hiện tại luôn là bước sớm nhất chưa hoàn thành** (cập nhật 2026-11-11). |
 
 **Giả mã:**
 
@@ -304,7 +304,7 @@ buildRoadmap(user, goal, contentLevel):
 
 ### 6.2a Điều kiện publish và tiên quyết
 
-- Một unit chỉ publish khi có VOCAB, GRAMMAR_TIP và đúng **một SPEAKING bắt buộc**, các hoạt động có ID/phiên bản, thời lượng nguyên dương, preview hợp lệ và nguồn thực sự mở được. PRONUNCIATION/ROLEPLAY là tùy chọn.
+- Một unit chỉ publish khi có VOCAB, GRAMMAR_TIP và đúng **một SPEAKING bắt buộc**, các hoạt động có ID/phiên bản, thời lượng nguyên dương, preview hợp lệ và nguồn thực sự mở được. Với GRAMMAR_TIP, bài ngữ pháp theo slug phải đang ở trạng thái PUBLISHED; nếu không, unit là content gap (`grammar source unavailable`). PRONUNCIATION/ROLEPLAY là tùy chọn.
 - `goalCodes` là mảng, có thể gồm mục tiêu đích và `CORE`; chuẩn hóa `DAILY_COMMUNICATION` ↔ “Giao tiếp” bằng adapter, không so sánh tùy tiện chuỗi hiển thị.
 - Tiên quyết là tham chiếu `(unitId, unitVersion)`, phải có trong catalog đã publish. Khi xây roadmap, lấy closure các tiên quyết cùng mức; unit thiếu tiên quyết, khác mức chưa hỗ trợ hoặc có vòng bị loại khỏi tập đủ điều kiện, ghi content gap. Không âm thầm bỏ quan hệ khi lọc.
 - Topological sort dùng `orderIndex`, rồi `unitId` để phá hòa; khử trùng trước khi đếm. Không dùng completion để khóa quyền mở bước.
@@ -351,7 +351,7 @@ buildRoadmap(user, goal, contentLevel):
 
 ### 7.2 Hoạt động
 
-- `NOT_STARTED` → `DONE` cho kiến thức nhẹ (`VOCAB`, `GRAMMAR_TIP`), khi người học chủ động xác nhận hoặc module nguồn báo completion.
+- `NOT_STARTED` → `DONE` cho kiến thức nhẹ: `GRAMMAR_TIP` khi người học chủ động xác nhận; `VOCAB` khi người học luyện đúng hết các từ của bước và máy chủ kiểm tra bảng đáp án (hoặc module nguồn báo completion).
 - `NOT_STARTED` → `IN_PROGRESS` → `DONE` cho hoạt động có sự kiện nguồn đáng tin cậy (`PRONUNCIATION`, `SPEAKING`, `ROLEPLAY`).
 - Với SPEAKING có trạng thái hiển thị phụ: `WAITING_ASSESSMENT`, `ASSESSMENT_AVAILABLE`, `ASSESSMENT_FAILED`; các trạng thái này đến từ **module chấm hiện có**.
 - Nộp âm thanh thành công chỉ tạo trạng thái **Đã nộp, đang đánh giá**. Chỉ gán SPEAKING `DONE` theo điều kiện đầy đủ ở mục 7.5; HTTP 202 hoặc một câu trả lời đã nhận dạng không đủ.
@@ -418,7 +418,7 @@ PRONUNCIATION/ROLEPLAY chỉ tự ghi DONE nếu có adapter xác minh phiên ng
 - Sửa chính tả/nhãn không đổi yêu cầu học có thể giữ phiên bản. Đổi nội dung cần học, tập câu hoặc điều kiện completion bắt buộc tăng phiên bản; không cấp completion phiên bản mới bằng kết quả cũ.
 - Completion UNIQUE `(userId, activityId, activityVersion)`. Unit COMPLETED khi tất cả activity bắt buộc trong **snapshot đã gán** đều DONE; review là cờ riêng, không đổi ngược COMPLETED.
 - Roadmap mới được kế thừa completion cùng ID và phiên bản. Với bản nội dung mới, hiển thị bước chưa học dù bản cũ đã hoàn thành; lịch sử cũ vẫn xem được.
-- Nút Đã học chỉ được phép với VOCAB/GRAMMAR_TIP, kiểm tra activity có trong snapshot được giao. Lưu `completionSource=ACKNOWLEDGED`; completion từ module nguồn lưu `SOURCE_SESSION`, không tráo hai loại.
+- Nút Đã học chỉ được phép với VOCAB/GRAMMAR_TIP, kiểm tra activity có trong snapshot được giao. Với VOCAB, yêu cầu phải kèm bảng đáp án đúng cho mọi từ trong snapshot, nếu không trả `VOCAB_PRACTICE_REQUIRED` và không ghi gì. Lưu `completionSource=ACKNOWLEDGED`; completion từ module nguồn lưu `SOURCE_SESSION`, không tráo hai loại.
 
 ### 7.7 Preview, điều chỉnh và đồng thời
 
@@ -483,7 +483,7 @@ Các tên trên là yêu cầu dữ liệu logic; có thể gộp preview/TodayP
 | `POST /api/roadmap/today-plan` | Tạo/đối soát kế hoạch ngày | Ngày do server tính; idempotent theo user/ngày, không nhận completion từ client |
 | `POST /api/roadmap/activities/{id}/launch` | Bắt đầu/tiếp tục bài nguồn | stepId, activityVersion, requestId, purpose; server bind và trả launchId, sourceSessionId, nextUrl |
 | `GET /api/roadmap/steps/{id}` | Chi tiết bước | objective, activities, trạng thái, link nguồn đã được xác minh |
-| `POST /api/roadmap/activities/{id}/acknowledge` | Xác nhận đã xem kiến thức nhẹ | stepId, activityVersion; chỉ VOCAB/GRAMMAR_TIP được giao cho user |
+| `POST /api/roadmap/activities/{id}/acknowledge` | Xác nhận đã xem kiến thức nhẹ | stepId, activityVersion; chỉ VOCAB/GRAMMAR_TIP được giao cho user; VOCAB kèm `answers` (từ → từ đã chọn) của bài luyện |
 | `POST /api/roadmap/reviews/{id}/acknowledge` | Xác nhận ôn kiến thức nhẹ | review/today item của user, chỉ VOCAB/GRAMMAR_TIP; không sửa completion gốc |
 | `POST /api/roadmap/reviews/{id}/dismiss` | Bỏ gợi ý ôn | Chỉ suggestion của user; idempotent, không hủy tiến độ |
 | `PUT /api/roadmap/settings` | Điều chỉnh và cập nhật bước chưa học | settings mới + previewToken + requestId + `expectedRevision` |
@@ -596,7 +596,7 @@ Các tên trên là yêu cầu dữ liệu logic; có thể gộp preview/TodayP
 | TC-02 | Chọn Giao tiếp A1 với nội dung đã publish | Có preview 3+ bước thật, có lý do, đúng thứ tự |
 | TC-03 | Chọn mức/mục tiêu không có content | Báo NO_CONTENT; không tạo lộ trình giả |
 | TC-04 | Hai lần bấm Xác nhận | Chỉ một ACTIVE roadmap, không nhân đôi bước |
-| TC-05 | Xem VOCAB rồi bấm Đã học | VOCAB DONE; GRAMMAR_TIP và SPEAKING chưa DONE nên step chưa hoàn thành |
+| TC-05 | Luyện đúng hết từ của VOCAB (gửi thiếu hoặc sai đáp án bị từ chối) | VOCAB DONE; GRAMMAR_TIP và SPEAKING chưa DONE nên step chưa hoàn thành |
 | TC-06 | Truy cập chi tiết bước khác | Được xem; điều hướng nguồn đúng; không tự tăng progress |
 | TC-07 | Nộp speaking và AI còn xử lý | Hiển thị chờ chấm; không tự nhận đã hoàn thành |
 | TC-08 | Phiên COMPLETED, assessment hợp lệ, đúng user/launch/tập câu | Cập nhật đúng một SPEAKING activity; step chỉ COMPLETED khi VOCAB và GRAMMAR_TIP cũng đã làm |

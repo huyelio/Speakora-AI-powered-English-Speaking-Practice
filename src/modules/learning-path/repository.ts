@@ -2,11 +2,15 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { getSupabaseAdminClient } from "../../lib/supabase/server";
 import { catalogUnits, catalogVersion } from "./catalog";
-import type { CatalogUnit } from "./catalog/types";
+import { isLibraryGrammar, type CatalogUnit } from "./catalog/types";
+import { loadPublishedLessons, recordLearned } from "../grammar/repository";
+import { findSentence } from "../grammar/types";
+import { buildStepSnapshots, grammarAvailable, grammarSlugs, type LessonsBySlug } from "./snapshot";
 import { fromRpcError, RoadmapError } from "./errors";
 import { buildOverview, mapSteps } from "./overview";
 import { availableChoices, selectRoadmapUnits } from "./select-units";
 import type { Completion, LaunchState } from "./step-status";
+import { vocabPracticePassed, type VocabAnswers } from "./vocab-practice";
 import type { LearningPathOverview, RoadmapPreview, RoadmapSettings, RoadmapSummary, StepDto, StoredStep } from "./types";
 
 const db = () => getSupabaseAdminClient();
@@ -38,15 +42,24 @@ export async function loadSpeakingAvailability(units: readonly CatalogUnit[] = c
     || activity.source.questionCodes.every((code) => available.has(`${activity.source.topicSlug}|${code}`)));
 }
 
+/**
+ * Whether a unit's sources resolve: every speaking question (LP-01) and its grammar lesson PUBLISHED in the library.
+ * Returns the lessons too, so confirm snapshots exactly the lessons this check saw.
+ */
+export async function loadSourceAvailability(units: readonly CatalogUnit[] = catalogUnits) {
+  const [speaking, lessons] = await Promise.all([loadSpeakingAvailability(units), loadPublishedLessons(grammarSlugs(units))]);
+  return { speaking, grammar: (unit: CatalogUnit) => grammarAvailable(unit, lessons), lessons: lessons as LessonsBySlug };
+}
+
 /** Pure read: computes the roadmap the settings would give, writing nothing (preview has no token or draft row). */
 export async function previewRoadmap(settings: RoadmapSettings): Promise<RoadmapPreview> {
-  const speakingAvailable = await loadSpeakingAvailability();
-  const result = selectRoadmapUnits(catalogUnits, settings, speakingAvailable);
+  const { speaking, grammar } = await loadSourceAvailability();
+  const result = selectRoadmapUnits(catalogUnits, settings, speaking, grammar);
   if (result.gaps.length) console.warn("Learning path content gaps", result.gaps);
   return {
     pageState: result.state,
     gaps: result.gaps,
-    availableChoices: result.state === "READY" ? [] : availableChoices(catalogUnits, speakingAvailable),
+    availableChoices: result.state === "READY" ? [] : availableChoices(catalogUnits, speaking, grammar),
     steps: result.units.map(({ unit, orderIndex, reason }) => ({
       unitId: unit.id, orderIndex, reason, title: unit.title, objective: unit.objective,
       activityTypes: unit.activities.map((activity) => activity.type),
@@ -60,11 +73,10 @@ export async function previewRoadmap(settings: RoadmapSettings): Promise<Roadmap
  * payload under the same id is refused. Replacing an ACTIVE roadmap needs its revision and archives it atomically.
  */
 export async function confirmRoadmap(userId: string, input: RoadmapSettings & { requestId: string; expectedRevision: number | null }) {
-  const result = selectRoadmapUnits(catalogUnits, input, await loadSpeakingAvailability());
+  const { speaking, grammar, lessons } = await loadSourceAvailability();
+  const result = selectRoadmapUnits(catalogUnits, input, speaking, grammar);
   const requestHash = hash({ goalCode: input.goalCode, contentLevel: input.contentLevel, minutesPerDay: input.minutesPerDay, expectedRevision: input.expectedRevision });
-  const steps = result.units.map(({ unit, orderIndex, reason }) => ({
-    unit_id: unit.id, unit_version: unit.version, order_index: orderIndex, selection_reason: reason, snapshot: unit,
-  }));
+  const steps = buildStepSnapshots(result.units, lessons);
   const { data, error } = await db().rpc("confirm_learner_roadmap", {
     p_user_id: userId, p_request_id: input.requestId, p_request_hash: requestHash, p_goal_code: input.goalCode,
     p_content_level: input.contentLevel, p_minutes: input.minutesPerDay, p_catalog_version: catalogVersion,
@@ -112,19 +124,37 @@ async function ownedStep(userId: string, stepId: string): Promise<{ step: Stored
   return { step: row, active: roadmap?.status === "ACTIVE" };
 }
 
-/** "Đã học" for VOCAB / GRAMMAR_TIP of the learner's ACTIVE roadmap only. Idempotent; never touches SPEAKING. */
-export async function acknowledgeActivity(userId: string, stepId: string, activityId: string) {
+/**
+ * "Đã học" for VOCAB / GRAMMAR_TIP of the learner's ACTIVE roadmap only. Idempotent; never touches SPEAKING.
+ * VOCAB also needs a passed practice: an answer for every word of the step, each one right.
+ */
+export async function acknowledgeActivity(userId: string, stepId: string, activityId: string, answers?: VocabAnswers) {
   const { step, active } = await ownedStep(userId, stepId);
   const activity = step.snapshot.activities.find((entry) => entry.id === activityId);
   if (!activity) throw new RoadmapError("NOT_FOUND");
   if (activity.type !== "VOCAB" && activity.type !== "GRAMMAR_TIP") throw new RoadmapError("INVALID_ACTIVITY_TYPE");
   if (!active) throw new RoadmapError("ROADMAP_NOT_ACTIVE");
+  if (activity.type === "VOCAB" && !vocabPracticePassed(activity.preview.words, answers)) throw new RoadmapError("VOCAB_PRACTICE_REQUIRED");
   const { error } = await db().from("roadmap_activity_progress").upsert({
     user_id: userId, activity_id: activity.id, activity_version: activity.version, activity_type: activity.type,
     completion_source: "ACKNOWLEDGED",
   }, { onConflict: "user_id,activity_id,activity_version", ignoreDuplicates: true });
   if (error) throw new Error("Unable to save progress.");
+  // A lesson learned in the roadmap also counts in the library (not the other way round).
+  if (isLibraryGrammar(activity) && activity.preview?.lesson) {
+    await recordLearned(userId, activity.preview.lesson.itemId, activity.preview.lesson.version);
+  }
   return { status: "DONE" as const };
+}
+
+/** One sentence of the step's snapshotted grammar lesson, for TTS. Null when the step is not the learner's. */
+export async function stepGrammarSentence(userId: string, stepId: string, sentenceId: string): Promise<string | null> {
+  const owned = await ownedStep(userId, stepId).catch((error) => {
+    if (error instanceof RoadmapError) return null;
+    throw error;
+  });
+  const lesson = owned?.step.snapshot.activities.find(isLibraryGrammar)?.preview?.lesson;
+  return lesson ? findSentence(lesson, sentenceId) : null;
 }
 
 export async function launchSpeaking(userId: string, input: { stepId: string; activityId: string; requestId: string; repeat: boolean }) {

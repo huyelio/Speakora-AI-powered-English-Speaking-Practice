@@ -3,12 +3,12 @@ import type { CatalogActivity, CatalogUnit, ReviewSkillTag } from "./types";
 
 /**
  * "Giao tiếp hằng ngày" A1 branch, six units. Drafted 2026-11-05; the vocabulary, sentence patterns and the A1 fit of
- * each speaking question still need the team's content review (spec §2.1). Speaking questions are referenced by
+ * each speaking question still need the team's content review (spec §2.1). Grammar lessons live in the library
+ * (`grammar_items`, seeded from `scripts/grammar/seed.json`) and are referenced by slug. Speaking questions are referenced by
  * `questions.code`; `GENERAL_SOCIAL_SITUATIONS_B_006..008` were added to `raw_data/General English Topics.csv` for this branch.
  */
 
 type Word = { en: string; vi: string; example: string };
-type Pattern = { pattern: string; vi: string; examples: string[] };
 
 type UnitInput = {
   key: string;
@@ -18,7 +18,8 @@ type UnitInput = {
   objective: string;
   prerequisites: string[];
   words: Word[];
-  patterns: Pattern[];
+  /** Library lesson (`grammar_items.slug`) for the step's grammar activity. */
+  grammarSlug: string;
   speaking: { topicSlug: string; questionCodes: string[] };
   pronunciation: { topicSlug: string; words: string[] };
   roleplay?: string;
@@ -26,7 +27,7 @@ type UnitInput = {
 
 const titles = {
   vocab: msg("Từ vựng cần dùng"),
-  grammar: msg("Mẫu câu"),
+  grammar: msg("Ngữ pháp"),
   pronunciation: msg("Phát âm từ trọng tâm"),
   speaking: msg("Luyện nói theo bài"),
   roleplay: msg("Hội thoại AI"),
@@ -37,8 +38,9 @@ function unit(input: UnitInput): CatalogUnit {
   const activities: CatalogActivity[] = [
     { id: activityId("VOCAB"), version: 1, type: "VOCAB", required: true, title: titles.vocab, orderIndex: 1, estimatedMinutes: 3,
       preview: { words: input.words }, source: { kind: "INLINE" } },
-    { id: activityId("GRAMMAR"), version: 1, type: "GRAMMAR_TIP", required: true, title: titles.grammar, orderIndex: 2, estimatedMinutes: 2,
-      preview: { patterns: input.patterns }, source: { kind: "INLINE" } },
+    // v2 (2026-11-15): the hard-coded patterns became a library lesson, so what must be learned changed.
+    { id: activityId("GRAMMAR"), version: 2, type: "GRAMMAR_TIP", required: true, title: titles.grammar, orderIndex: 2, estimatedMinutes: 4,
+      source: { kind: "GRAMMAR_ITEM", slug: input.grammarSlug } },
     { id: activityId("PRONUNCIATION"), version: 1, type: "PRONUNCIATION", required: false, title: titles.pronunciation, orderIndex: 3, estimatedMinutes: 3,
       preview: { words: input.pronunciation.words }, source: { kind: "VOCAB_TOPIC_LINK", topicSlug: input.pronunciation.topicSlug } },
     { id: activityId("SPEAKING"), version: 1, type: "SPEAKING", required: true, title: titles.speaking, orderIndex: 4, estimatedMinutes: 7,
@@ -74,11 +76,7 @@ export const a1DailyCommunicationUnits: CatalogUnit[] = [
       { en: "fine", vi: "khỏe, ổn", example: "I'm fine, thank you." },
       { en: "thanks", vi: "cảm ơn", example: "Thanks, and you?" },
     ],
-    patterns: [
-      { pattern: "Hello, I'm ___.", vi: "Chào, mình là ___.", examples: ["Hello, I'm Nam.", "Hi, I'm Linh."] },
-      { pattern: "How are you? — I'm fine, thanks.", vi: "Bạn khỏe không? — Mình khỏe, cảm ơn.", examples: ["How are you? — I'm fine, thanks. And you?"] },
-      { pattern: "Nice to meet you.", vi: "Rất vui được gặp bạn.", examples: ["Nice to meet you, Mai.", "Nice to meet you, too."] },
-    ],
+    grammarSlug: "a1-greetings",
     speaking: { topicSlug: "social-situations", questionCodes: ["GENERAL_SOCIAL_SITUATIONS_B_001", "GENERAL_SOCIAL_SITUATIONS_B_003", "GENERAL_SOCIAL_SITUATIONS_B_006"] },
     pronunciation: { topicSlug: "social-situations", words: ["hello", "morning", "thanks"] },
   }),
@@ -96,11 +94,7 @@ export const a1DailyCommunicationUnits: CatalogUnit[] = [
       { en: "hobby", vi: "sở thích", example: "My hobby is reading." },
       { en: "like", vi: "thích", example: "I like music." },
     ],
-    patterns: [
-      { pattern: "My name is ___.", vi: "Tên mình là ___.", examples: ["My name is Tuan."] },
-      { pattern: "I'm from ___. I live in ___.", vi: "Mình đến từ ___. Mình sống ở ___.", examples: ["I'm from Nghe An. I live in Hanoi."] },
-      { pattern: "I'm a ___ and I like ___.", vi: "Mình là ___ và mình thích ___.", examples: ["I'm a student and I like football."] },
-    ],
+    grammarSlug: "a1-introduce-yourself",
     speaking: { topicSlug: "social-situations", questionCodes: ["GENERAL_SOCIAL_SITUATIONS_B_002", "GENERAL_SOCIAL_SITUATIONS_B_007", "GENERAL_SOCIAL_SITUATIONS_B_008"] },
     pronunciation: { topicSlug: "social-situations", words: ["name", "live", "city"] },
     roleplay: "party-meeting-v1",
@@ -119,11 +113,7 @@ export const a1DailyCommunicationUnits: CatalogUnit[] = [
       { en: "live with", vi: "sống cùng", example: "I live with my grandmother." },
       { en: "years old", vi: "tuổi", example: "He is twenty years old." },
     ],
-    patterns: [
-      { pattern: "I have ___ brother(s)/sister(s).", vi: "Mình có ___ anh/em trai, chị/em gái.", examples: ["I have two sisters."] },
-      { pattern: "This is my ___.", vi: "Đây là ___ của mình.", examples: ["This is my father."] },
-      { pattern: "He/She is ___ years old.", vi: "Anh ấy/Cô ấy ___ tuổi.", examples: ["She is eight years old."] },
-    ],
+    grammarSlug: "a1-family",
     speaking: { topicSlug: "family-and-friends", questionCodes: ["GENERAL_FAMILY_FRIENDS_B_001", "GENERAL_FAMILY_FRIENDS_B_002", "GENERAL_FAMILY_FRIENDS_B_005"] },
     pronunciation: { topicSlug: "family-and-friends", words: ["mother", "brother", "three"] },
   }),
@@ -141,11 +131,7 @@ export const a1DailyCommunicationUnits: CatalogUnit[] = [
       { en: "in the morning", vi: "vào buổi sáng", example: "I read in the morning." },
       { en: "go to bed", vi: "đi ngủ", example: "I go to bed at ten." },
     ],
-    patterns: [
-      { pattern: "I get up at ___.", vi: "Mình thức dậy lúc ___.", examples: ["I get up at half past six."] },
-      { pattern: "I usually ___ in the morning.", vi: "Buổi sáng mình thường ___.", examples: ["I usually cook in the morning."] },
-      { pattern: "Before bed, I ___.", vi: "Trước khi ngủ, mình ___.", examples: ["Before bed, I read a book."] },
-    ],
+    grammarSlug: "a1-daily-routine",
     speaking: { topicSlug: "daily-routine", questionCodes: ["GENERAL_DAILY_ROUTINE_B_001", "GENERAL_DAILY_ROUTINE_B_002", "GENERAL_DAILY_ROUTINE_B_005"] },
     pronunciation: { topicSlug: "daily-routine", words: ["usually", "breakfast", "work"] },
   }),
@@ -163,11 +149,7 @@ export const a1DailyCommunicationUnits: CatalogUnit[] = [
       { en: "dinner", vi: "bữa tối", example: "We have dinner at seven." },
       { en: "delicious", vi: "ngon", example: "This soup is delicious." },
     ],
-    patterns: [
-      { pattern: "I like / I don't like ___.", vi: "Mình thích / không thích ___.", examples: ["I like fish. I don't like spicy food."] },
-      { pattern: "I'd like ___, please.", vi: "Cho mình ___ nhé.", examples: ["I'd like an iced coffee, please."] },
-      { pattern: "I usually drink ___ with ___.", vi: "Mình thường uống ___ khi ăn ___.", examples: ["I usually drink tea with lunch."] },
-    ],
+    grammarSlug: "a1-food-drink",
     speaking: { topicSlug: "food-and-cooking", questionCodes: ["GENERAL_FOOD_COOKING_B_001", "GENERAL_FOOD_COOKING_B_002", "GENERAL_FOOD_COOKING_B_005"] },
     pronunciation: { topicSlug: "food-and-cooking", words: ["water", "coffee", "would"] },
     roleplay: "ordering-at-a-cafe-v1",
@@ -186,11 +168,7 @@ export const a1DailyCommunicationUnits: CatalogUnit[] = [
       { en: "sport", vi: "thể thao", example: "Football is my favourite sport." },
       { en: "enjoy", vi: "thích, tận hưởng", example: "I enjoy cooking." },
     ],
-    patterns: [
-      { pattern: "In my free time, I ___.", vi: "Lúc rảnh, mình ___.", examples: ["In my free time, I play the guitar."] },
-      { pattern: "I like + V-ing.", vi: "Mình thích làm gì đó (động từ thêm -ing).", examples: ["I like dancing.", "I like reading."] },
-      { pattern: "I want to try ___.", vi: "Mình muốn thử ___.", examples: ["I want to try yoga."] },
-    ],
+    grammarSlug: "a1-free-time",
     speaking: { topicSlug: "hobbies", questionCodes: ["GENERAL_HOBBIES_B_001", "GENERAL_HOBBIES_B_003", "GENERAL_HOBBIES_B_005"] },
     pronunciation: { topicSlug: "hobbies", words: ["weekend", "music", "enjoy"] },
   }),

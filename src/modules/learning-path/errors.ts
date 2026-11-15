@@ -1,6 +1,6 @@
 export type RoadmapErrorCode =
   | "UNAUTHENTICATED" | "INVALID_INPUT" | "INVALID_ACTIVITY_TYPE" | "NOT_FOUND" | "NO_CONTENT"
-  | "SOURCE_UNAVAILABLE" | "ROADMAP_NOT_ACTIVE" | "CONFLICT_REVISION" | "REQUEST_CONFLICT";
+  | "SOURCE_UNAVAILABLE" | "ROADMAP_NOT_ACTIVE" | "CONFLICT_REVISION" | "REQUEST_CONFLICT" | "VOCAB_PRACTICE_REQUIRED";
 
 const defaults: Record<RoadmapErrorCode, { status: number; message: string }> = {
   UNAUTHENTICATED: { status: 401, message: "Bạn cần đăng nhập để tiếp tục." },
@@ -12,6 +12,7 @@ const defaults: Record<RoadmapErrorCode, { status: number; message: string }> = 
   ROADMAP_NOT_ACTIVE: { status: 409, message: "Lộ trình này không còn được sử dụng." },
   CONFLICT_REVISION: { status: 409, message: "Lộ trình vừa được cập nhật ở nơi khác. Hãy tải lại và thử lại." },
   REQUEST_CONFLICT: { status: 409, message: "Yêu cầu bị trùng với một yêu cầu khác. Hãy thử lại." },
+  VOCAB_PRACTICE_REQUIRED: { status: 400, message: "Hãy luyện đúng hết các từ trước khi hoàn thành phần từ vựng." },
 };
 
 export class RoadmapError extends Error {

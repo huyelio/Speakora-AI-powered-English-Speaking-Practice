@@ -1,4 +1,4 @@
-import type { CatalogUnit } from "./types";
+import { isLibraryGrammar, type CatalogUnit, type LegacyGrammarActivity } from "./types";
 
 export type CatalogProblem = { unitId: string; problem: string };
 
@@ -25,7 +25,10 @@ export function validateUnit(unit: CatalogUnit): string[] {
     ids.add(activity.id);
     if (!positiveInt(activity.version) || !positiveInt(activity.estimatedMinutes)) problems.push(`${activity.id} needs a positive version and duration`);
     if (activity.type === "VOCAB" && activity.preview.words.length === 0) problems.push(`${activity.id} has no words`);
-    if (activity.type === "GRAMMAR_TIP" && activity.preview.patterns.length === 0) problems.push(`${activity.id} has no patterns`);
+    if (activity.type === "GRAMMAR_TIP") {
+      const empty = isLibraryGrammar(activity) ? !activity.source.slug.trim() : (activity as LegacyGrammarActivity).preview.patterns.length === 0;
+      if (empty) problems.push(`${activity.id} has no grammar lesson`);
+    }
     if (activity.type === "SPEAKING") {
       const codes = activity.source.questionCodes;
       if (!activity.source.topicSlug || codes.length < 1 || codes.length > 20 || new Set(codes).size !== codes.length) {

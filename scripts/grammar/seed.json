@@ -1,0 +1,281 @@
+[
+  {
+    "slug": "a1-greetings",
+    "title": "Chào hỏi và hỏi thăm",
+    "cefrLevel": "A1",
+    "topicSlug": "social-situations",
+    "explanation": "Dùng khi gặp ai đó: chào, hỏi thăm sức khỏe và đáp lại. Câu ngắn, nói tự nhiên là đủ.",
+    "patterns": [
+      { "form": null, "pattern": "Hello, I'm ___.", "meaningVi": "Chào, mình là ___.", "examples": [
+        { "en": "Hello, I'm Nam.", "vi": "Chào, mình là Nam." },
+        { "en": "Hi, I'm Linh.", "vi": "Chào, mình là Linh." }
+      ] },
+      { "form": "QUESTION", "pattern": "How are you? — I'm fine, thanks.", "meaningVi": "Bạn khỏe không? — Mình khỏe, cảm ơn.", "examples": [
+        { "en": "How are you? — I'm fine, thanks. And you?", "vi": "Bạn khỏe không? — Mình khỏe, cảm ơn. Còn bạn?" }
+      ] },
+      { "form": null, "pattern": "Nice to meet you.", "meaningVi": "Rất vui được gặp bạn.", "examples": [
+        { "en": "Nice to meet you, Mai.", "vi": "Rất vui được gặp bạn, Mai." },
+        { "en": "Nice to meet you, too.", "vi": "Mình cũng rất vui được gặp bạn." }
+      ] }
+    ],
+    "commonMistakes": [
+      { "wrong": "I'm fine, thank.", "correct": "I'm fine, thanks.", "noteVi": "Nói thanks hoặc thank you, không nói thank một mình." },
+      { "wrong": "Nice to meet you too much.", "correct": "Nice to meet you, too.", "noteVi": "Đáp lại chỉ cần thêm too." }
+    ],
+    "quiz": [
+      { "prompt": "How are you? — I'm ___, thanks.", "options": ["fine", "good morning", "goodbye"], "answerIndex": 0, "explainVi": "Trả lời hỏi thăm bằng I'm fine." },
+      { "prompt": "Nice to meet you. — Nice to meet you, ___.", "options": ["also", "too", "same"], "answerIndex": 1, "explainVi": null }
+    ],
+    "speakingPrompt": { "question": "Say hello to a new classmate and ask how they are.", "sample": { "en": "Hi, I'm Minh. Nice to meet you. How are you today?", "vi": "Chào, mình là Minh. Rất vui được gặp bạn. Hôm nay bạn khỏe không?" } }
+  },
+  {
+    "slug": "a1-introduce-yourself",
+    "title": "Giới thiệu bản thân",
+    "cefrLevel": "A1",
+    "topicSlug": "social-situations",
+    "explanation": "Dùng để nói tên, quê, nơi đang sống, công việc và sở thích. Nối hai ý bằng and.",
+    "patterns": [
+      { "form": "AFFIRMATIVE", "pattern": "My name is ___.", "meaningVi": "Tên mình là ___.", "examples": [
+        { "en": "My name is Tuan.", "vi": "Tên mình là Tuấn." }
+      ] },
+      { "form": "AFFIRMATIVE", "pattern": "I'm from ___. I live in ___.", "meaningVi": "Mình đến từ ___. Mình sống ở ___.", "examples": [
+        { "en": "I'm from Nghe An. I live in Hanoi.", "vi": "Mình đến từ Nghệ An. Mình sống ở Hà Nội." }
+      ] },
+      { "form": "AFFIRMATIVE", "pattern": "I'm a ___ and I like ___.", "meaningVi": "Mình là ___ và mình thích ___.", "examples": [
+        { "en": "I'm a student and I like football.", "vi": "Mình là sinh viên và mình thích bóng đá." }
+      ] }
+    ],
+    "commonMistakes": [
+      { "wrong": "I'm student.", "correct": "I'm a student.", "noteVi": "Nói nghề nghiệp cần a/an trước danh từ." },
+      { "wrong": "I live at Hanoi.", "correct": "I live in Hanoi.", "noteVi": "Thành phố, đất nước đi với in." }
+    ],
+    "quiz": [
+      { "prompt": "I'm ___ engineer.", "options": ["a", "an", "the"], "answerIndex": 1, "explainVi": "engineer bắt đầu bằng nguyên âm nên dùng an." },
+      { "prompt": "I live ___ Da Nang.", "options": ["at", "on", "in"], "answerIndex": 2, "explainVi": null }
+    ],
+    "speakingPrompt": { "question": "Introduce yourself in three sentences.", "sample": { "en": "My name is Hoa. I'm from Hue, but I live in Da Nang. I'm a nurse and I like reading.", "vi": "Mình tên Hoa. Mình đến từ Huế nhưng sống ở Đà Nẵng. Mình là y tá và thích đọc sách." } }
+  },
+  {
+    "slug": "a1-family",
+    "title": "Nói về gia đình",
+    "cefrLevel": "A1",
+    "topicSlug": "family-and-friends",
+    "explanation": "Dùng have để nói gia đình có bao nhiêu người, This is để giới thiệu, và be + years old để nói tuổi.",
+    "patterns": [
+      { "form": "AFFIRMATIVE", "pattern": "I have ___ brother(s)/sister(s).", "meaningVi": "Mình có ___ anh/em trai, chị/em gái.", "examples": [
+        { "en": "I have two sisters.", "vi": "Mình có hai chị em gái." },
+        { "en": "I have one brother.", "vi": "Mình có một anh trai." }
+      ] },
+      { "form": null, "pattern": "This is my ___.", "meaningVi": "Đây là ___ của mình.", "examples": [
+        { "en": "This is my father.", "vi": "Đây là bố mình." }
+      ] },
+      { "form": "AFFIRMATIVE", "pattern": "He/She is ___ years old.", "meaningVi": "Anh ấy/Cô ấy ___ tuổi.", "examples": [
+        { "en": "She is eight years old.", "vi": "Em ấy tám tuổi." }
+      ] }
+    ],
+    "commonMistakes": [
+      { "wrong": "She has eight years old.", "correct": "She is eight years old.", "noteVi": "Nói tuổi dùng be, không dùng have." },
+      { "wrong": "I have two sister.", "correct": "I have two sisters.", "noteVi": "Từ hai trở lên, danh từ thêm -s." }
+    ],
+    "quiz": [
+      { "prompt": "My brother ___ twelve years old.", "options": ["has", "is", "have"], "answerIndex": 1, "explainVi": null },
+      { "prompt": "I have three ___.", "options": ["brother", "brothers"], "answerIndex": 1, "explainVi": null }
+    ],
+    "speakingPrompt": { "question": "Tell me about your family.", "sample": { "en": "I have a small family. I live with my parents and my sister. She is ten years old.", "vi": "Gia đình mình nhỏ. Mình sống với bố mẹ và em gái. Em ấy mười tuổi." } }
+  },
+  {
+    "slug": "a1-daily-routine",
+    "title": "Kể thói quen hằng ngày",
+    "cefrLevel": "A1",
+    "topicSlug": "daily-routine",
+    "explanation": "Dùng thì hiện tại đơn để kể việc làm mỗi ngày. Thêm giờ với at và từ chỉ tần suất như usually.",
+    "patterns": [
+      { "form": "AFFIRMATIVE", "pattern": "I get up at ___.", "meaningVi": "Mình thức dậy lúc ___.", "examples": [
+        { "en": "I get up at half past six.", "vi": "Mình dậy lúc sáu rưỡi." }
+      ] },
+      { "form": "AFFIRMATIVE", "pattern": "I usually ___ in the morning.", "meaningVi": "Buổi sáng mình thường ___.", "examples": [
+        { "en": "I usually cook in the morning.", "vi": "Buổi sáng mình thường nấu ăn." }
+      ] },
+      { "form": null, "pattern": "Before bed, I ___.", "meaningVi": "Trước khi ngủ, mình ___.", "examples": [
+        { "en": "Before bed, I read a book.", "vi": "Trước khi ngủ, mình đọc sách." }
+      ] }
+    ],
+    "commonMistakes": [
+      { "wrong": "I get up in 6 o'clock.", "correct": "I get up at 6 o'clock.", "noteVi": "Giờ cụ thể đi với at." },
+      { "wrong": "I go to school usually.", "correct": "I usually go to school.", "noteVi": "usually đứng trước động từ chính." }
+    ],
+    "quiz": [
+      { "prompt": "I have breakfast ___ seven.", "options": ["in", "at", "on"], "answerIndex": 1, "explainVi": null },
+      { "prompt": "Choose the right order:", "options": ["I usually walk to work.", "I walk usually to work.", "Usually I to work walk."], "answerIndex": 0, "explainVi": null }
+    ],
+    "speakingPrompt": { "question": "What do you usually do in the morning?", "sample": { "en": "I get up at six. I usually have breakfast at home and then I go to work by bus.", "vi": "Mình dậy lúc sáu giờ. Mình thường ăn sáng ở nhà rồi đi làm bằng xe buýt." } }
+  },
+  {
+    "slug": "a1-food-drink",
+    "title": "Nói về đồ ăn và gọi món",
+    "cefrLevel": "A1",
+    "topicSlug": "food-and-cooking",
+    "explanation": "Dùng like / don't like để nói món mình thích. Khi gọi món, I'd like ___, please lịch sự hơn I want.",
+    "patterns": [
+      { "form": "AFFIRMATIVE", "pattern": "I like ___.", "meaningVi": "Mình thích ___.", "examples": [
+        { "en": "I like fish.", "vi": "Mình thích cá." }
+      ] },
+      { "form": "NEGATIVE", "pattern": "I don't like ___.", "meaningVi": "Mình không thích ___.", "examples": [
+        { "en": "I don't like spicy food.", "vi": "Mình không thích đồ cay." }
+      ] },
+      { "form": null, "pattern": "I'd like ___, please.", "meaningVi": "Cho mình ___ nhé.", "examples": [
+        { "en": "I'd like an iced coffee, please.", "vi": "Cho mình một ly cà phê đá nhé." },
+        { "en": "I'd like some water, please.", "vi": "Cho mình xin ít nước nhé." }
+      ] }
+    ],
+    "commonMistakes": [
+      { "wrong": "I not like tea.", "correct": "I don't like tea.", "noteVi": "Phủ định cần don't." },
+      { "wrong": "I'd like a coffee, please me.", "correct": "I'd like a coffee, please.", "noteVi": "please đứng cuối câu, không thêm me." }
+    ],
+    "quiz": [
+      { "prompt": "I ___ like onions.", "options": ["not", "don't", "doesn't"], "answerIndex": 1, "explainVi": null },
+      { "prompt": "Ordering politely: ___ a green tea, please.", "options": ["I'd like", "Give", "I want"], "answerIndex": 0, "explainVi": "I'd like nghe lịch sự hơn khi gọi món." }
+    ],
+    "speakingPrompt": { "question": "You are at a café. Order a drink and something to eat.", "sample": { "en": "Hi. I'd like a milk tea and a sandwich, please.", "vi": "Chào bạn. Cho mình một trà sữa và một bánh mì kẹp nhé." } }
+  },
+  {
+    "slug": "a1-free-time",
+    "title": "Nói về sở thích",
+    "cefrLevel": "A1",
+    "topicSlug": "hobbies",
+    "explanation": "Dùng In my free time để kể việc làm lúc rảnh. Sau like/enjoy, động từ thêm -ing. Muốn thử gì thì dùng want to + động từ.",
+    "patterns": [
+      { "form": "AFFIRMATIVE", "pattern": "In my free time, I ___.", "meaningVi": "Lúc rảnh, mình ___.", "examples": [
+        { "en": "In my free time, I play the guitar.", "vi": "Lúc rảnh, mình chơi đàn guitar." }
+      ] },
+      { "form": "AFFIRMATIVE", "pattern": "I like / enjoy + V-ing.", "meaningVi": "Mình thích làm gì đó.", "examples": [
+        { "en": "I like dancing.", "vi": "Mình thích nhảy." },
+        { "en": "I enjoy cooking.", "vi": "Mình thích nấu ăn." }
+      ] },
+      { "form": "AFFIRMATIVE", "pattern": "I want to try ___.", "meaningVi": "Mình muốn thử ___.", "examples": [
+        { "en": "I want to try yoga.", "vi": "Mình muốn thử tập yoga." }
+      ] }
+    ],
+    "commonMistakes": [
+      { "wrong": "I enjoy to read.", "correct": "I enjoy reading.", "noteVi": "Sau enjoy dùng V-ing." },
+      { "wrong": "I want try surfing.", "correct": "I want to try surfing.", "noteVi": "Sau want cần to." }
+    ],
+    "quiz": [
+      { "prompt": "I enjoy ___ films.", "options": ["watch", "watching", "to watching"], "answerIndex": 1, "explainVi": null },
+      { "prompt": "I want ___ swimming.", "options": ["try", "to try", "trying"], "answerIndex": 1, "explainVi": null }
+    ],
+    "speakingPrompt": { "question": "What do you do in your free time?", "sample": { "en": "In my free time, I listen to music and play badminton. I want to try painting.", "vi": "Lúc rảnh mình nghe nhạc và chơi cầu lông. Mình muốn thử vẽ tranh." } }
+  },
+  {
+    "slug": "a1-verb-to-be",
+    "title": "Động từ to be: am, is, are",
+    "cefrLevel": "A1",
+    "explanation": "to be nghĩa là là, thì, ở. I đi với am; he, she, it đi với is; you, we, they đi với are. Khi nói thường rút gọn: I'm, she's, they're.",
+    "patterns": [
+      { "form": "AFFIRMATIVE", "pattern": "I am / He is / They are ___.", "meaningVi": "Mình là / Anh ấy là / Họ là ___.", "examples": [
+        { "en": "I'm a teacher.", "vi": "Mình là giáo viên." },
+        { "en": "They are at home.", "vi": "Họ đang ở nhà." }
+      ] },
+      { "form": "NEGATIVE", "pattern": "S + am not / isn't / aren't ___.", "meaningVi": "Ai đó không phải / không ở ___.", "examples": [
+        { "en": "She isn't tired.", "vi": "Cô ấy không mệt." }
+      ] },
+      { "form": "QUESTION", "pattern": "Am I / Is he / Are you ___?", "meaningVi": "Có phải ___ không?", "examples": [
+        { "en": "Are you a student? — Yes, I am.", "vi": "Bạn là sinh viên à? — Đúng vậy." }
+      ] }
+    ],
+    "commonMistakes": [
+      { "wrong": "She are my friend.", "correct": "She is my friend.", "noteVi": "she đi với is." },
+      { "wrong": "I tired.", "correct": "I'm tired.", "noteVi": "Tiếng Anh cần động từ be trước tính từ." }
+    ],
+    "quiz": [
+      { "prompt": "We ___ from Vietnam.", "options": ["am", "is", "are"], "answerIndex": 2, "explainVi": null },
+      { "prompt": "My phone ___ new.", "options": ["is", "are", "am"], "answerIndex": 0, "explainVi": null },
+      { "prompt": "___ you hungry?", "options": ["Is", "Are", "Do"], "answerIndex": 1, "explainVi": null }
+    ],
+    "speakingPrompt": { "question": "Describe one friend: who is he or she, and what is he or she like?", "sample": { "en": "This is Lan. She's my best friend. She's funny and she's very kind.", "vi": "Đây là Lan. Cô ấy là bạn thân nhất của mình. Cô ấy vui tính và rất tốt bụng." } }
+  },
+  {
+    "slug": "a1-present-simple",
+    "title": "Thì hiện tại đơn",
+    "cefrLevel": "A1",
+    "topicSlug": "daily-routine",
+    "explanation": "Nói về thói quen, sở thích và sự thật. Với he, she, it thì động từ thêm -s/-es. Phủ định và câu hỏi dùng do/does.",
+    "patterns": [
+      { "form": "AFFIRMATIVE", "pattern": "I/You/We/They + V; He/She + V-s", "meaningVi": "Ai đó làm gì (thường xuyên).", "examples": [
+        { "en": "I drink coffee every morning.", "vi": "Mình uống cà phê mỗi sáng." },
+        { "en": "My mom works in a bank.", "vi": "Mẹ mình làm ở ngân hàng." }
+      ] },
+      { "form": "NEGATIVE", "pattern": "S + don't/doesn't + V", "meaningVi": "Ai đó không làm gì.", "examples": [
+        { "en": "He doesn't like milk.", "vi": "Anh ấy không thích sữa." }
+      ] },
+      { "form": "QUESTION", "pattern": "Do/Does + S + V?", "meaningVi": "Ai đó có làm gì không?", "examples": [
+        { "en": "Do you play sports? — Yes, I do.", "vi": "Bạn có chơi thể thao không? — Có." }
+      ] }
+    ],
+    "commonMistakes": [
+      { "wrong": "She like tea.", "correct": "She likes tea.", "noteVi": "Với he/she/it, động từ thêm -s." },
+      { "wrong": "He doesn't likes it.", "correct": "He doesn't like it.", "noteVi": "Sau doesn't, động từ giữ nguyên." },
+      { "wrong": "Does she works here?", "correct": "Does she work here?", "noteVi": "Trong câu hỏi với does, động từ không thêm -s." }
+    ],
+    "quiz": [
+      { "prompt": "My brother ___ football on Sundays.", "options": ["play", "plays", "playing"], "answerIndex": 1, "explainVi": null },
+      { "prompt": "They ___ live in the city.", "options": ["doesn't", "don't", "not"], "answerIndex": 1, "explainVi": null },
+      { "prompt": "___ your sister speak English?", "options": ["Do", "Does", "Is"], "answerIndex": 1, "explainVi": "sister là she nên dùng Does." }
+    ],
+    "speakingPrompt": { "question": "What does a family member do every day?", "sample": { "en": "My father gets up early. He drinks tea and reads the news. He doesn't watch TV in the morning.", "vi": "Bố mình dậy sớm. Bố uống trà và đọc tin tức. Bố không xem TV vào buổi sáng." } }
+  },
+  {
+    "slug": "a1-can-cant",
+    "title": "Can / can't: nói về khả năng",
+    "cefrLevel": "A1",
+    "topicSlug": "hobbies",
+    "explanation": "can + động từ nguyên mẫu để nói mình làm được việc gì. can't là không làm được. can giống nhau với mọi ngôi, không thêm -s.",
+    "patterns": [
+      { "form": "AFFIRMATIVE", "pattern": "S + can + V", "meaningVi": "Ai đó có thể làm gì.", "examples": [
+        { "en": "I can swim.", "vi": "Mình biết bơi." }
+      ] },
+      { "form": "NEGATIVE", "pattern": "S + can't + V", "meaningVi": "Ai đó không thể làm gì.", "examples": [
+        { "en": "She can't drive.", "vi": "Cô ấy không biết lái xe." }
+      ] },
+      { "form": "QUESTION", "pattern": "Can + S + V?", "meaningVi": "Ai đó có thể làm gì không?", "examples": [
+        { "en": "Can you cook? — Yes, I can.", "vi": "Bạn biết nấu ăn không? — Có." }
+      ] }
+    ],
+    "commonMistakes": [
+      { "wrong": "He cans play the piano.", "correct": "He can play the piano.", "noteVi": "can không thêm -s." },
+      { "wrong": "I can to speak English.", "correct": "I can speak English.", "noteVi": "Sau can không có to." }
+    ],
+    "quiz": [
+      { "prompt": "My sister ___ sing very well.", "options": ["can", "cans", "can to"], "answerIndex": 0, "explainVi": null },
+      { "prompt": "___ you ride a bike?", "options": ["Do", "Can", "Are"], "answerIndex": 1, "explainVi": null }
+    ],
+    "speakingPrompt": { "question": "Name two things you can do and one thing you can't do.", "sample": { "en": "I can cook and I can play chess, but I can't swim.", "vi": "Mình biết nấu ăn và chơi cờ vua, nhưng mình không biết bơi." } }
+  },
+  {
+    "slug": "a1-there-is-are",
+    "title": "There is / There are",
+    "cefrLevel": "A1",
+    "explanation": "Dùng để nói ở đâu đó có cái gì. There is + một vật; there are + nhiều vật. Hỏi: Is there / Are there ___?",
+    "patterns": [
+      { "form": "AFFIRMATIVE", "pattern": "There is a/an ___. / There are ___s.", "meaningVi": "Có một ___. / Có nhiều ___.", "examples": [
+        { "en": "There is a park near my house.", "vi": "Gần nhà mình có một công viên." },
+        { "en": "There are two beds in my room.", "vi": "Phòng mình có hai cái giường." }
+      ] },
+      { "form": "NEGATIVE", "pattern": "There isn't a ___. / There aren't any ___s.", "meaningVi": "Không có ___.", "examples": [
+        { "en": "There aren't any shops on my street.", "vi": "Đường nhà mình không có cửa hàng nào." }
+      ] },
+      { "form": "QUESTION", "pattern": "Is there a ___? / Are there any ___s?", "meaningVi": "Có ___ không?", "examples": [
+        { "en": "Is there a bank near here?", "vi": "Gần đây có ngân hàng không?" }
+      ] }
+    ],
+    "commonMistakes": [
+      { "wrong": "There is three chairs.", "correct": "There are three chairs.", "noteVi": "Nhiều vật dùng there are." },
+      { "wrong": "It has a school near my house.", "correct": "There is a school near my house.", "noteVi": "Nói ở đâu có gì thì dùng there is, không dùng it has." }
+    ],
+    "quiz": [
+      { "prompt": "There ___ a cat in the garden.", "options": ["is", "are"], "answerIndex": 0, "explainVi": null },
+      { "prompt": "___ there any eggs in the fridge?", "options": ["Is", "Are", "Do"], "answerIndex": 1, "explainVi": null }
+    ],
+    "speakingPrompt": { "question": "Describe your neighbourhood.", "sample": { "en": "There is a small market and there are two cafés. There isn't a cinema, but there is a big park.", "vi": "Khu mình có một chợ nhỏ và hai quán cà phê. Không có rạp chiếu phim nhưng có một công viên lớn." } }
+  }
+]

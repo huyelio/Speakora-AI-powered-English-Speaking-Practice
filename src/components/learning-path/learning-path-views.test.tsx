@@ -9,12 +9,13 @@ import { defaultT } from "../../i18n/translate";
 import { catalogUnits } from "../../modules/learning-path/catalog";
 import { buildOverview, mapSteps } from "../../modules/learning-path/overview";
 import type { Completion, LaunchState } from "../../modules/learning-path/step-status";
+import { catalogVersionOf, snapshotUnits } from "../../modules/learning-path/test-fixtures";
 import type { StoredStep } from "../../modules/learning-path/types";
 import { CurrentStepCard } from "./current-step-card";
 import { RoadmapOverview } from "./roadmap-overview";
 import { StepDetail } from "./step-detail";
 
-const steps: StoredStep[] = catalogUnits.slice(0, 3).map((unit, index) => ({
+const steps: StoredStep[] = snapshotUnits.slice(0, 3).map((unit, index) => ({
   id: `00000000-0000-4000-8000-00000000000${index + 1}`, roadmap_id: "r1", unit_id: unit.id, unit_version: 1,
   order_index: index + 1, selection_reason: "GOAL_MATCH", snapshot: unit,
 }));
@@ -24,7 +25,7 @@ const graded: LaunchState = {
   sessionStatus: "COMPLETED", hasAssessment: true, recommendationTags: ["GRAMMAR"], createdAt: "2026-11-04T00:00:00Z",
 };
 const done = (activityId: string, completionSource: Completion["completionSource"] = "ACKNOWLEDGED"): Completion =>
-  ({ activityId, activityVersion: 1, completionSource, completedAt: "2026-11-04T00:00:00Z" });
+  ({ activityId, activityVersion: catalogVersionOf(activityId), completionSource, completedAt: "2026-11-04T00:00:00Z" });
 const stepOneDone = [done("A1_GREETINGS_VOCAB"), done("A1_GREETINGS_GRAMMAR"), done("A1_GREETINGS_SPEAKING", "SOURCE_SESSION")];
 
 describe("learning path views", () => {
@@ -33,7 +34,7 @@ describe("learning path views", () => {
     const html = renderToStaticMarkup(<RoadmapOverview overview={overview} />);
     expect(html).toContain("Bước 2: Giới thiệu bản thân");
     expect(html).toContain("Đã xong 1/3 bước");
-    expect(html).toContain("Gợi ý ôn: xem mẫu câu của Bước 1");
+    expect(html).toContain("Gợi ý ôn: học bài ngữ pháp của Bước 1");
     expect(html).toContain(`href="/learning-path/steps/${steps[1].id}#A1_INTRO_GRAMMAR"`);
     expect(html.match(/lp-today-card/g)).toHaveLength(1);
     expect(html).not.toMatch(/Đạt A1|Thông thạo/);
@@ -66,6 +67,57 @@ describe("learning path views", () => {
     expect(html).toContain("Xem phản hồi");
     expect(html).toContain("Bước này thuộc lộ trình cũ");
     expect(html).not.toMatch(/Luyện lại|Mình đã học xong/);
+  });
+
+  it("keeps the current step on the earliest unfinished step when a later one was started", () => {
+    const five: StoredStep[] = snapshotUnits.slice(0, 5).map((unit, index) => ({
+      id: `00000000-0000-4000-8000-00000000001${index + 1}`, roadmap_id: "r1", unit_id: unit.id, unit_version: 1,
+      order_index: index + 1, selection_reason: "GOAL_MATCH", snapshot: unit,
+    }));
+    const stepTwoDone = [done("A1_INTRO_VOCAB"), done("A1_INTRO_GRAMMAR"), done("A1_INTRO_SPEAKING", "SOURCE_SESSION")];
+    // Steps 1-2 done, step 3 untouched, step 5's vocabulary done ahead.
+    const overview = buildOverview({ roadmap, steps: five, launches: [], completions: [...stepOneDone, ...stepTwoDone, done("A1_FOOD_VOCAB")] });
+    expect(overview.currentStepId).toBe(five[2].id);
+    expect(overview.steps[4].status).toBe("IN_PROGRESS");
+    const html = renderToStaticMarkup(<RoadmapOverview overview={overview} />);
+    expect(html).toContain("Bước 3: Nói về gia đình");
+    expect(html).toContain("--walked:0.6");
+    expect(html).toContain("Đã xong 2/5 bước");
+  });
+
+  it("asks for a vocabulary practice instead of a one-click confirmation", () => {
+    const [step] = mapSteps([steps[0]], true, [], []);
+    const html = renderToStaticMarkup(<StepDetail step={step} t={defaultT} />);
+    expect(html).toContain("Luyện 8 từ này");
+    expect(html).toContain('aria-label="Nghe cách đọc hello"');
+    expect(html.match(/Mình đã học xong/g)).toHaveLength(1); // the grammar lesson only
+  });
+
+  it("opens only the task to do now; finished and later tasks fold to one line that says what is inside", () => {
+    const [step] = mapSteps([steps[0]], true, [done("A1_GREETINGS_VOCAB")], []);
+    const html = renderToStaticMarkup(<StepDetail step={step} t={defaultT} />);
+    expect(html).toMatch(/id="A1_GREETINGS_VOCAB-body" class="lp-activity-body" hidden=""/);
+    expect(html).toMatch(/id="A1_GREETINGS_GRAMMAR-body" class="lp-activity-body">/);
+    expect(html).toMatch(/id="A1_GREETINGS_SPEAKING-body" class="lp-activity-body" hidden=""/);
+    expect(html).toContain("Làm tiếp · 4 phút");
+    expect(html).toContain("8 từ");
+    expect(html).toContain("3 câu");
+    expect(html).toContain("Đã xong 1/3.");
+  });
+
+  it("shows the step's snapshotted grammar lesson with step audio, and still renders an old roadmap's patterns", () => {
+    const [step] = mapSteps([steps[0]], true, [], []);
+    const html = renderToStaticMarkup(<StepDetail step={step} t={defaultT} />);
+    expect(html).toContain("Hello, I&#x27;m Nam.");
+    expect(html).toContain("Nghe: Hello, I&#x27;m Nam.");
+
+    const legacyUnit = { ...catalogUnits[0], activities: catalogUnits[0].activities.map((activity) => activity.type === "GRAMMAR_TIP"
+      ? { ...activity, version: 1, source: { kind: "INLINE" as const }, preview: { patterns: [{ pattern: "Nice to meet you.", vi: "Rất vui được gặp bạn.", examples: ["Nice to meet you, too."] }] } }
+      : activity) };
+    const [legacy] = mapSteps([{ ...steps[0], snapshot: legacyUnit }], true, [], []);
+    const legacyHtml = renderToStaticMarkup(<StepDetail step={legacy} t={defaultT} />);
+    expect(legacyHtml).toContain("lp-patterns");
+    expect(legacyHtml).toContain("Nice to meet you, too.");
   });
 
   it("reuses the today card on the home page, and offers a CTA without a roadmap", () => {

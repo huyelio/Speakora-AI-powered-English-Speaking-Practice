@@ -5,6 +5,7 @@ export type Tone = "success" | "warning" | "danger" | "info" | "muted";
 /** Admin display labels, rendered with t.dynamic. */
 export const statusLabels: Record<string, string> = {
   ACTIVE: msg("Đang dùng"),
+  PUBLISHED: msg("Đã xuất bản"),
   DRAFT: msg("Nháp"),
   REVIEW: msg("Chờ duyệt"),
   ARCHIVED: msg("Đã ẩn"),
@@ -12,6 +13,7 @@ export const statusLabels: Record<string, string> = {
 
 export const statusTones: Record<string, Tone> = {
   ACTIVE: "success",
+  PUBLISHED: "success",
   DRAFT: "muted",
   REVIEW: "warning",
   ARCHIVED: "danger",

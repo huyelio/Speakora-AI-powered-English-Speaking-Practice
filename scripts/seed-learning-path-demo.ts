@@ -13,6 +13,8 @@ import { fileURLToPath } from "node:url";
 import type { GeneralAssessmentOutput } from "../src/modules/assessment/general-schema";
 import { catalogUnits, catalogVersion } from "../src/modules/learning-path/catalog";
 import { selectRoadmapUnits } from "../src/modules/learning-path/select-units";
+import { itemFromDb, toSnapshot } from "../src/modules/grammar/types";
+import { buildStepSnapshots, grammarAvailable, grammarSlugs } from "../src/modules/learning-path/snapshot";
 import { findUserIdByEmail } from "./admin-grant";
 
 export const defaultDemoEmail = "demo.learningpath@speakora.local";
@@ -113,19 +115,23 @@ async function main() {
     return;
   }
 
-  // Same selection and RPC as the confirm API, so the seeded roadmap is exactly what a learner would get.
-  const selection = selectRoadmapUnits(catalogUnits, { goalCode: "DAILY_COMMUNICATION", contentLevel: "A1" }, () => true);
-  if (selection.state !== "READY") throw new Error("The catalog has no A1 roadmap.");
+  // Same selection, snapshots and RPC as the confirm API, so the seeded roadmap is exactly what a learner would get.
+  // Grammar lessons must be PUBLISHED first (npm run grammar:seed -- --publish).
+  const lessonRows = check(await db.from("grammar_items").select("*").in("slug", grammarSlugs(catalogUnits)).eq("status", "PUBLISHED"), "grammar lessons") as Record<string, unknown>[];
+  const lessons = new Map(lessonRows.map((row) => { const lesson = toSnapshot(itemFromDb(row)); return [lesson.slug, lesson] as const; }));
+  const selection = selectRoadmapUnits(catalogUnits, { goalCode: "DAILY_COMMUNICATION", contentLevel: "A1" }, () => true, (unit) => grammarAvailable(unit, lessons));
+  if (selection.state !== "READY") throw new Error("The catalog has no A1 roadmap. Run npm run grammar:seed -- --publish first.");
   const confirmed = check(await db.rpc("confirm_learner_roadmap", {
     p_user_id: userId, p_request_id: randomUUID(), p_request_hash: "seed", p_goal_code: "DAILY_COMMUNICATION", p_content_level: "A1",
     p_minutes: 15, p_catalog_version: catalogVersion, p_expected_revision: null,
-    p_steps: selection.units.map(({ unit, orderIndex, reason }) => ({ unit_id: unit.id, unit_version: unit.version, order_index: orderIndex, selection_reason: reason, snapshot: unit })),
+    p_steps: buildStepSnapshots(selection.units, lessons),
   }), "confirm roadmap") as { roadmap_id: string };
   const steps = check(await db.from("learner_roadmap_steps").select("id,unit_id").eq("roadmap_id", confirmed.roadmap_id), "steps") as { id: string; unit_id: string }[];
   const stepId = (unitId: string) => steps.find((step) => step.unit_id === unitId)!.id;
 
   check(await db.from("roadmap_activity_progress").insert(["A1_GREETINGS_VOCAB", "A1_GREETINGS_GRAMMAR", "A1_INTRO_VOCAB"].map((activityId) => ({
-    user_id: userId, activity_id: activityId, activity_version: 1, activity_type: activityId.endsWith("VOCAB") ? "VOCAB" : "GRAMMAR_TIP",
+    user_id: userId, activity_id: activityId, activity_type: activityId.endsWith("VOCAB") ? "VOCAB" : "GRAMMAR_TIP",
+    activity_version: catalogUnits.flatMap((unit) => unit.activities).find((activity) => activity.id === activityId)!.version,
     completion_source: "ACKNOWLEDGED", completed_at: new Date(Date.now() - 86_400_000).toISOString(),
   }))), "acknowledgements");
 

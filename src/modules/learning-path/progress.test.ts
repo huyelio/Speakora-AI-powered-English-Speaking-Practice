@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { catalogUnits } from "./catalog";
 import type { CatalogUnit } from "./catalog/types";
+import { catalogVersionOf } from "./test-fixtures";
 import { deriveReviewSuggestions } from "./review";
 import {
   currentStepIndex, deriveActivityView, derivePageState, deriveStepStatus,
@@ -9,7 +10,7 @@ import {
 
 const [greetings] = catalogUnits as CatalogUnit[];
 const id = (unit: CatalogUnit, type: string) => unit.activities.find((activity) => activity.type === type)!.id;
-const done = (activityId: string, at = "2026-11-04T03:00:00Z", activityVersion = 1): Completion =>
+const done = (activityId: string, at = "2026-11-04T03:00:00Z", activityVersion = catalogVersionOf(activityId)): Completion =>
   ({ activityId, activityVersion, completionSource: activityId.endsWith("SPEAKING") ? "SOURCE_SESSION" : "ACKNOWLEDGED", completedAt: at });
 let launchSeq = 0;
 const launch = (unit: CatalogUnit, patch: Partial<LaunchState> = {}): LaunchState => ({
@@ -49,7 +50,10 @@ describe("activity and step status", () => {
   });
 
   it("picks the current step and the page state (TC-17)", () => {
-    expect(currentStepIndex(["COMPLETED", "NOT_STARTED", "IN_PROGRESS"])).toBe(2);
+    // Work done ahead on a later step never skips an unfinished earlier step.
+    expect(currentStepIndex(["COMPLETED", "NOT_STARTED", "IN_PROGRESS"])).toBe(1);
+    expect(currentStepIndex(["COMPLETED", "COMPLETED", "NOT_STARTED", "NOT_STARTED", "IN_PROGRESS"])).toBe(2);
+    expect(currentStepIndex(["COMPLETED", "IN_PROGRESS", "COMPLETED"])).toBe(1);
     expect(currentStepIndex(["COMPLETED", "NOT_STARTED"])).toBe(1);
     expect(currentStepIndex(["COMPLETED"])).toBeNull();
     expect(derivePageState(false, [])).toBe("EMPTY");

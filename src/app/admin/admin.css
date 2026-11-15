@@ -259,3 +259,12 @@ a.admin-nav-item:hover { background: var(--color-surface-raised); }
   .admin-topbar, .admin-main { padding-left: var(--space-4); padding-right: var(--space-4); }
   .admin-kpis, .admin-dash-grid { grid-template-columns: 1fr; }
 }
+
+/* Grammar form: repeatable groups, character counters and the learner preview. */
+.admin-fieldset { display: grid; gap: var(--space-3); margin: 0; padding: var(--space-4); border: var(--line-soft); border-radius: var(--radius-sm); }
+.admin-fieldset legend { padding: 0 6px; font-weight: 600; color: var(--color-foreground); }
+.admin-fieldset-item { display: grid; gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px dashed var(--color-border); }
+.admin-label-row { display: flex; justify-content: space-between; gap: var(--space-2); }
+.admin-counter { color: var(--color-muted-foreground); font-size: 12px; font-weight: 400; }
+.admin-counter[data-full] { color: var(--color-destructive); }
+.admin-grammar-preview { max-width: 760px; }

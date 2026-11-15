@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { catalogUnits } from "./catalog";
+import { fixtureLessonRows, fixtureLessons, snapshotUnits } from "./test-fixtures";
 
 const { getSupabaseAdminClient } = vi.hoisted(() => ({ getSupabaseAdminClient: vi.fn() }));
 vi.mock("server-only", () => ({}));
@@ -36,14 +37,15 @@ const allQuestions = { data: catalogUnits.flatMap((unit) => unit.activities.flat
   ? activity.source.questionCodes.map((code) => ({ code, topics: { slug: activity.source.topicSlug } })) : [])), error: null };
 const stepRow = (unitIndex: number, status = "ACTIVE") => ({
   id: `step-${unitIndex}`, roadmap_id: "roadmap-1", unit_id: catalogUnits[unitIndex].id, unit_version: 1, order_index: unitIndex + 1,
-  selection_reason: "GOAL_MATCH", snapshot: catalogUnits[unitIndex], learner_roadmaps: { user_id: user, status },
+  selection_reason: "GOAL_MATCH", snapshot: snapshotUnits[unitIndex], learner_roadmaps: { user_id: user, status },
 });
+const allLessons = { data: fixtureLessonRows, error: null };
 
 describe("learning path repository", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("previews without writing and reports NO_CONTENT with real alternatives", async () => {
-    const { calls, rpc } = fakeDb({ questions: [allQuestions, allQuestions] });
+    const { calls, rpc } = fakeDb({ questions: [allQuestions, allQuestions], grammar_items: [allLessons, allLessons] });
     expect((await previewRoadmap({ goalCode: "DAILY_COMMUNICATION", contentLevel: "A1", minutesPerDay: 15 })).steps).toHaveLength(6);
     const none = await previewRoadmap({ goalCode: "DAILY_COMMUNICATION", contentLevel: "B1", minutesPerDay: 15 });
     expect(none).toMatchObject({ pageState: "NO_CONTENT", steps: [], availableChoices: [{ goalCode: "DAILY_COMMUNICATION", contentLevel: "A1" }] });
@@ -53,14 +55,23 @@ describe("learning path repository", () => {
 
   it("drops a unit whose speaking question is missing from the bank (TC-18)", async () => {
     const withoutOne = { data: (allQuestions.data as { code: string }[]).filter((row) => row.code !== "GENERAL_HOBBIES_B_005"), error: null };
-    fakeDb({ questions: [withoutOne] });
+    fakeDb({ questions: [withoutOne], grammar_items: [allLessons] });
     const preview = await previewRoadmap({ goalCode: "DAILY_COMMUNICATION", contentLevel: "A1", minutesPerDay: 15 });
     expect(preview.steps.map((step) => step.unitId)).not.toContain("UNIT_A1_FREE_TIME");
     expect(preview.gaps).toContainEqual({ unitId: "UNIT_A1_FREE_TIME", problem: "speaking source unavailable" });
   });
 
+  it("drops a unit whose grammar lesson is not PUBLISHED", async () => {
+    const withoutOne = { data: fixtureLessonRows.filter((row) => row.slug !== "a1-food-drink"), error: null };
+    const { calls } = fakeDb({ questions: [allQuestions], grammar_items: [withoutOne] });
+    const preview = await previewRoadmap({ goalCode: "DAILY_COMMUNICATION", contentLevel: "A1", minutesPerDay: 15 });
+    expect(preview.steps.map((step) => step.unitId)).not.toContain("UNIT_A1_FOOD");
+    expect(preview.gaps).toContainEqual({ unitId: "UNIT_A1_FOOD", problem: "grammar source unavailable" });
+    expect(calls).toContainEqual({ table: "grammar_items", method: "eq", args: ["status", "PUBLISHED"] });
+  });
+
   it("confirms the recomputed snapshots with a stable request hash and maps RPC conflicts", async () => {
-    const { rpc } = fakeDb({ questions: [allQuestions, allQuestions] },
+    const { rpc } = fakeDb({ questions: [allQuestions, allQuestions], grammar_items: [allLessons, allLessons] },
       { confirm_learner_roadmap: { data: { roadmap_id: "r1", revision: 1, replayed: false }, error: null } });
     const input = { goalCode: "DAILY_COMMUNICATION", contentLevel: "A1", minutesPerDay: 15, requestId: "req-1", expectedRevision: null } as const;
     expect(await confirmRoadmap(user, input)).toEqual({ roadmapId: "r1", revision: 1, replayed: false });
@@ -69,14 +80,20 @@ describe("learning path repository", () => {
     expect(first.p_request_hash).toBe(second.p_request_hash);
     expect((first.p_steps as { unit_id: string; snapshot: unknown }[]).map((step) => step.unit_id)).toHaveLength(6);
     expect(first).toMatchObject({ p_user_id: user, p_catalog_version: expect.any(String) });
+    // Each step stores the published lesson it was confirmed with, version included.
+    const greetings = (first.p_steps as { unit_id: string; snapshot: { activities: { type: string; preview?: { lesson?: unknown } }[] } }[])
+      .find((step) => step.unit_id === "UNIT_A1_GREETINGS")!;
+    expect(greetings.snapshot.activities.find((activity) => activity.type === "GRAMMAR_TIP")!.preview!.lesson)
+      .toEqual(fixtureLessons.get("a1-greetings"));
 
-    fakeDb({ questions: [allQuestions] }, { confirm_learner_roadmap: { data: null, error: { message: "CONFLICT_REVISION" } } });
+    fakeDb({ questions: [allQuestions], grammar_items: [allLessons] }, { confirm_learner_roadmap: { data: null, error: { message: "CONFLICT_REVISION" } } });
     await expect(confirmRoadmap(user, input)).rejects.toMatchObject({ code: "CONFLICT_REVISION", status: 409 });
   });
 
   it("acknowledges only VOCAB and GRAMMAR_TIP of the learner's ACTIVE roadmap (TC-05, TC-35)", async () => {
+    const passed = Object.fromEntries(catalogUnits[0].activities.find((activity) => activity.type === "VOCAB")!.preview.words.map((word) => [word.en, word.en]));
     let db = fakeDb({ learner_roadmap_steps: [{ data: stepRow(0), error: null }] });
-    expect(await acknowledgeActivity(user, "step-0", "A1_GREETINGS_VOCAB")).toEqual({ status: "DONE" });
+    expect(await acknowledgeActivity(user, "step-0", "A1_GREETINGS_VOCAB", passed)).toEqual({ status: "DONE" });
     expect(db.calls).toContainEqual({ table: "learner_roadmap_steps", method: "eq", args: ["learner_roadmaps.user_id", user] });
     const upsert = db.calls.find((call) => call.method === "upsert")!;
     expect(upsert.args[0]).toMatchObject({ user_id: user, activity_id: "A1_GREETINGS_VOCAB", activity_version: 1, completion_source: "ACKNOWLEDGED" });
@@ -89,9 +106,30 @@ describe("learning path repository", () => {
       [null, "A1_GREETINGS_VOCAB", "NOT_FOUND"],
     ] as const) {
       db = fakeDb({ learner_roadmap_steps: [{ data: row, error: null }] });
-      await expect(acknowledgeActivity(user, "step-0", activityId)).rejects.toMatchObject({ code });
+      await expect(acknowledgeActivity(user, "step-0", activityId, passed)).rejects.toMatchObject({ code });
       expect(db.calls.some((call) => call.method === "upsert")).toBe(false);
     }
+  });
+
+  it("completes VOCAB only after a passed practice, and GRAMMAR_TIP with the button alone", async () => {
+    const words = catalogUnits[0].activities.find((activity) => activity.type === "VOCAB")!.preview.words.map((word) => word.en);
+    const sheet = (choose: (word: string) => string) => Object.fromEntries(words.map((word) => [word, choose(word)]));
+    for (const answers of [undefined, sheet((word) => word === words[0] ? words[1] : word), Object.fromEntries(Object.entries(sheet((word) => word)).slice(1))]) {
+      const db = fakeDb({ learner_roadmap_steps: [{ data: stepRow(0), error: null }] });
+      await expect(acknowledgeActivity(user, "step-0", "A1_GREETINGS_VOCAB", answers)).rejects.toMatchObject({ code: "VOCAB_PRACTICE_REQUIRED", status: 400 });
+      expect(db.calls.some((call) => call.method === "upsert")).toBe(false);
+    }
+    const db = fakeDb({
+      learner_roadmap_steps: [{ data: stepRow(0), error: null }],
+      grammar_progress: [{ data: null, error: null }, { data: { learned_at: "2026-11-15T00:00:00Z" }, error: null }],
+    });
+    expect(await acknowledgeActivity(user, "step-0", "A1_GREETINGS_GRAMMAR")).toEqual({ status: "DONE" });
+    const upserts = db.calls.filter((call) => call.method === "upsert");
+    expect(upserts).toHaveLength(2);
+    expect(upserts[0]).toMatchObject({ table: "roadmap_activity_progress", args: [{ activity_id: "A1_GREETINGS_GRAMMAR", activity_version: 2, completion_source: "ACKNOWLEDGED" }, expect.anything()] });
+    // The snapshot's lesson is marked learned in the library too, once.
+    const lesson = fixtureLessons.get("a1-greetings")!;
+    expect(upserts[1]).toMatchObject({ table: "grammar_progress", args: [{ user_id: user, grammar_item_id: lesson.itemId, item_version: lesson.version }, { ignoreDuplicates: true }] });
   });
 
   it("launches through the owner-checked step and returns the practice URL", async () => {

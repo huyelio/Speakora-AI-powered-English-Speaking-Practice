@@ -4,7 +4,7 @@ import { browserT } from "../../i18n/translate";
 export const TTS_CLIENT_TIMEOUT_MS = 15_000;
 export const TTS_RETRY_LABEL = msg("Thử nghe lại");
 
-export type TtsKind = "vocabulary" | "pronunciation" | "question" | "conversation";
+export type TtsKind = "vocabulary" | "pronunciation" | "question" | "conversation" | "grammar" | "grammar-step";
 
 export function ttsUrl(kind: TtsKind, sessionId: string, itemId: string): string {
   const params = new URLSearchParams({ kind, session: sessionId, item: itemId });
