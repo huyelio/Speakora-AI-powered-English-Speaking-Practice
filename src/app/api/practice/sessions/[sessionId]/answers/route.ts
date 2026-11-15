@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdminClient } from "../../../../../../lib/supabase/server";
 import { validateAudio } from "../../../../../../modules/audio/validation";
 import { resolveSessionPrincipal } from "../../../../../../modules/practice/auth";
+import { expiredGuestResponse } from "../../../../../../modules/guest/cookie";
 import {
   authorizeSession,
   findRegisteredAnswer,
@@ -35,7 +36,7 @@ export async function POST(
   try {
     const principal = await resolveSessionPrincipal(request);
     if (!principal) {
-      return NextResponse.json({ error: "Bạn cần đăng nhập để tiếp tục." }, { status: 401 });
+      return expiredGuestResponse(request) ?? NextResponse.json({ error: "Bạn cần đăng nhập để tiếp tục." }, { status: 401 });
     }
     // Receive the upload while the ownership lookup is in flight; the form is
     // only used after authorization succeeds.

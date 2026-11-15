@@ -20,7 +20,12 @@ export default async function SignInPage({ searchParams }: AuthPageProps) {
       layout="welcome"
       description=""
       eyebrow={t("CHÀO MỪNG TRỞ LẠI")}
-      footer={<>{t("Chưa có tài khoản?")} <Link href={`/auth/sign-up?next=${encodeURIComponent(returnPath)}`}>{t("Bắt đầu miễn phí")}</Link></>}
+      footer={<>
+        {t("Chưa có tài khoản?")} <Link href={`/auth/sign-up?next=${encodeURIComponent(returnPath)}`}>{t("Bắt đầu miễn phí")}</Link>
+        <span className="auth-trial">
+          {t("Hoặc dùng thử không cần tài khoản:")} <Link href="/quick-check">{t("Kiểm tra trình độ nói (3 câu)")}</Link> · <Link href="/demo/speech">{t("Thi thử IELTS Speaking")}</Link>
+        </span>
+      </>}
       title={t("Đăng nhập để tiếp tục luyện nói")}
     >
       <AuthForm action={signIn} submitLabel={t("Đăng nhập")}>

@@ -1,13 +1,14 @@
 import { msg } from "../../i18n/translate";
 
 export type Crumb = { label: string; href: string | null };
-export const ADMIN_SECTIONS = ["questions", "topics", "vocabulary", "jobs", "learners", "audit"] as const;
+export const ADMIN_SECTIONS = ["questions", "topics", "vocabulary", "grammar", "jobs", "learners", "audit"] as const;
 export type AdminSection = "dashboard" | (typeof ADMIN_SECTIONS)[number];
 
 const sectionLabels: Record<string, string> = {
   questions: msg("Câu hỏi"),
   topics: msg("Chủ đề"),
   vocabulary: msg("Từ vựng"),
+  grammar: msg("Ngữ pháp"),
   jobs: msg("Job xử lý"),
   learners: msg("Người học"),
   audit: msg("Nhật ký thao tác"),
@@ -18,6 +19,7 @@ const childLabels: Record<string, Record<string, string>> = {
   questions: { new: msg("Thêm câu hỏi"), import: msg("Nhập CSV") },
   topics: { new: msg("Thêm chủ đề") },
   vocabulary: { new: msg("Thêm từ"), import: msg("Nhập JSONL") },
+  grammar: { new: msg("Thêm bài ngữ pháp") },
 };
 
 /** The path after /admin, so the same rules work under the local /dev-preview/admin harness. */

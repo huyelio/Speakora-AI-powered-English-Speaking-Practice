@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CircleUserRound, GraduationCap, House, MessagesSquare, Mic, Route, type LucideIcon } from "lucide-react";
+import { BookOpen, BookText, CircleUserRound, GraduationCap, House, MessagesSquare, Mic, Route, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
@@ -11,6 +11,7 @@ const icons: Record<NavSection, LucideIcon> = {
   home: House,
   "learning-path": Route,
   vocabulary: BookOpen,
+  grammar: BookText,
   speaking: Mic,
   conversation: MessagesSquare,
   ielts: GraduationCap,

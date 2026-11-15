@@ -83,12 +83,13 @@ export function deriveStepStatus(views: readonly ActivityView[]): StepStatus {
   return views.some((view) => view.status !== "NOT_STARTED") ? "IN_PROGRESS" : "NOT_STARTED";
 }
 
-/** The step being learned: the first one in progress, else the first not started. */
+/**
+ * The step being learned: the earliest one not completed. Work done ahead on a later step is kept (steps are not
+ * locked, spec LP-09) but never moves the current step past unfinished earlier ones.
+ */
 export function currentStepIndex(statuses: readonly StepStatus[]): number | null {
-  const inProgress = statuses.indexOf("IN_PROGRESS");
-  if (inProgress >= 0) return inProgress;
-  const next = statuses.indexOf("NOT_STARTED");
-  return next >= 0 ? next : null;
+  const index = statuses.findIndex((status) => status !== "COMPLETED");
+  return index >= 0 ? index : null;
 }
 
 export function derivePageState(hasRoadmap: boolean, statuses: readonly StepStatus[]): PageState {

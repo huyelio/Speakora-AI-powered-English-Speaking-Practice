@@ -17,14 +17,14 @@ The learning path is a coordination layer. It orders existing lessons into numbe
 
 ## Catalog
 
-Units live in the repo as typed constants, like the conversation scenarios. Each unit has exactly one required VOCAB, GRAMMAR_TIP and SPEAKING activity, plus optional PRONUNCIATION and ROLEPLAY. SPEAKING names a GENERAL topic slug and reviewed `questions.code` values; the server resolves them to IDs at launch. Changing what must be learned (words, patterns, question set) raises the activity `version`. A completion only counts for the same id and version. `catalogVersion` is saved on each roadmap.
+Units live in the repo as typed constants, like the conversation scenarios. Each unit has exactly one required VOCAB, GRAMMAR_TIP and SPEAKING activity, plus optional PRONUNCIATION and ROLEPLAY. SPEAKING names a GENERAL topic slug and reviewed `questions.code` values; the server resolves them to IDs at launch. GRAMMAR_TIP names a lesson of the [grammar library](grammar.md) by its never-changing slug (`source: { kind: "GRAMMAR_ITEM", slug }`). Changing what must be learned (words, lesson, question set) raises the activity `version`; the move from hard-coded patterns to library lessons raised every GRAMMAR_TIP to v2 (catalog `2026-11-15.1`). Later admin edits to a lesson do not. A completion only counts for the same id and version. `catalogVersion` is saved on each roadmap.
 
-The only branch is "Giao tiếp hằng ngày", A1, six units. `GENERAL_SOCIAL_SITUATIONS_B_006..008` were added to `raw_data/General English Topics.csv` for it. The authored vocabulary, patterns and the A1 fit of each question still need the team's content review.
+The only branch is "Giao tiếp hằng ngày", A1, six units. `GENERAL_SOCIAL_SITUATIONS_B_006..008` were added to `raw_data/General English Topics.csv` for it. The authored vocabulary, the grammar lessons (`a1-greetings` … `a1-free-time` in `scripts/grammar/seed.json`) and the A1 fit of each question still need the team's content review.
 
 ## Data
 
 - `learner_roadmaps`: goal, content level, minutes per day, `revision`, `catalog_version`; `ACTIVE` or `ARCHIVED`. A partial unique index allows one ACTIVE roadmap per user. `unique(user_id, request_id)` makes confirm idempotent.
-- `learner_roadmap_steps`: one row per assigned unit with a full **snapshot** of the unit. Pages render steps from the snapshot, never the live catalog.
+- `learner_roadmap_steps`: one row per assigned unit with a full **snapshot** of the unit. Pages render steps from the snapshot, never the live catalog. The GRAMMAR_TIP activity carries the PUBLISHED lesson it was confirmed with in `preview.lesson` (with the lesson `version`), built by `buildStepSnapshots` in `src/modules/learning-path/snapshot.ts`. Steps confirmed before 2026-11-15 keep `source: INLINE` with `preview.patterns`; the step page still renders them.
 - `roadmap_launches`: one row per roadmap speaking session. `practice_session_id` is unique; `question_codes` is the assigned set.
 - `roadmap_activity_progress`: DONE completions only. `unique(user_id, activity_id, activity_version)`. A partial unique index lets one source session complete at most one activity. A check allows `ACKNOWLEDGED` only for VOCAB and GRAMMAR_TIP, and requires a source session for SPEAKING.
 
@@ -32,9 +32,11 @@ All four tables have RLS on with no policies; only the service role reaches them
 
 ## Flows
 
-**Setup and adjust.** `POST /preview` runs the selection and writes nothing. Selection keeps published units at exactly the chosen level, for the goal or CORE, whose speaking questions are ACTIVE in the bank. It adds same-level prerequisites, drops units with a missing prerequisite or in a cycle (logged as content gaps), and sorts topologically with `orderIndex` then unit id as tie-breaks. Fewer than three units means `NO_CONTENT`. `POST /confirm` recomputes and calls `confirm_learner_roadmap`, which replays a known request id, requires `expectedRevision` to replace an ACTIVE roadmap, and archives it in the same transaction. `PATCH /settings` changes only the minutes and keeps the steps (`update_roadmap_minutes`). There are no preview tokens or draft rows.
+**Setup and adjust.** `POST /preview` runs the selection and writes nothing. Selection keeps published units at exactly the chosen level, for the goal or CORE, whose speaking questions are ACTIVE in the bank and whose grammar lesson is PUBLISHED (`loadSourceAvailability`; a missing lesson is the gap `grammar source unavailable`). Confirm snapshots exactly the lessons that check read. It adds same-level prerequisites, drops units with a missing prerequisite or in a cycle (logged as content gaps), and sorts topologically with `orderIndex` then unit id as tie-breaks. Fewer than three units means `NO_CONTENT`. `POST /confirm` recomputes and calls `confirm_learner_roadmap`, which replays a known request id, requires `expectedRevision` to replace an ACTIVE roadmap, and archives it in the same transaction. `PATCH /settings` changes only the minutes and keeps the steps (`update_roadmap_minutes`). There are no preview tokens or draft rows.
 
-**Knowledge.** `POST /activities/{id}/acknowledge` ("Đã học") accepts VOCAB and GRAMMAR_TIP of the learner's ACTIVE roadmap only. It upserts with `ignoreDuplicates`.
+**Knowledge.** `POST /activities/{id}/acknowledge` accepts VOCAB and GRAMMAR_TIP of the learner's ACTIVE roadmap only. It upserts with `ignoreDuplicates`.
+- GRAMMAR_TIP shows the snapshotted lesson (`StepGrammar`, audio through `/api/tts?kind=grammar-step`, read from the snapshot) and is done when the learner presses "Mình đã học xong". The quick check and the speaking prompt are optional. The same press also writes `grammar_progress` for the lesson, so it shows ✓ in `/grammar`; learning a lesson in the library never completes a roadmap activity.
+- VOCAB is done after the practice on the step page (`vocab-practice.tsx`, rules in `vocab-practice.ts`). There is one question per word: the Vietnamese meaning or the spoken word (browser speech synthesis), with four English options from the same step. Missed words come back at the end. The request carries `answers` (word → chosen word), and the server records the completion only when every snapshot word is answered correctly; otherwise it returns `VOCAB_PRACTICE_REQUIRED`. This stops a bare click, but it is not anti-cheat: the words are on the page. The source stays `ACKNOWLEDGED`.
 
 **Speaking.** `POST /activities/{id}/launch` calls `create_roadmap_practice_session`:
 1. It locks the roadmap row and replays a known request id.
@@ -54,7 +56,7 @@ The sync is idempotent. The worker is not changed. Free practice never completes
 
 **Reads.** `getLearningPathOverview` is read-only. It loads the roadmap, steps, completions and `list_roadmap_launch_states`, then derives everything in `buildOverview`:
 - **Step status.** COMPLETED means every required activity is done ("Hoàn thành bước học", never a level claim).
-- **Current step.** The first step in progress, else the first not started.
+- **Current step.** The earliest step that is not completed. Steps are not locked, so work done ahead on a later step is saved and shows on that step's node, but it never moves the current step, the walked part of the road or the today card.
 - **Reviews.** The skill tags (VOCABULARY, GRAMMAR, FLUENCY, COHERENCE) of the latest graded launched session map through the unit's `reviewMap`. Topic tags never suggest a review. A newer graded session without the tag clears the suggestion.
 - **Hôm nay học gì?** The current step's required activities as a checklist, with one button to the next one not done (speaking that is being assessed is skipped) and at most one review hint. The next step is only suggested once the current one is completed. Nothing is stored. The daily minutes are a setting shown to the learner; they no longer trim the list (changed 2026-11-08 after a usability review: a mixed list across steps was confusing).
 

@@ -15,6 +15,7 @@ import {
   type WorkerDatabase,
   type WorkerFailureDatabase,
 } from "./processors";
+import { isGuestSessionExpired, runGuestCleanup, supabaseGuestCleanupDatabase } from "./guest-cleanup";
 
 const { url, secretKey } = getSupabaseConfiguration();
 const db = createClient(url, secretKey, { auth: { autoRefreshToken: false, persistSession: false } });
@@ -22,6 +23,8 @@ const provider = new OpenAIProvider();
 const pronunciationProvider = new AzurePronunciationProvider();
 const workerId = `worker-${randomUUID()}`;
 const pollMs = Number(process.env.WORKER_POLL_MS || 1500);
+const guestCleanupMs = 10 * 60 * 1000;
+let lastGuestCleanup = 0;
 let stopping = false;
 
 process.on("SIGINT", () => { stopping = true; });
@@ -173,6 +176,7 @@ const workerDatabase: WorkerDatabase = {
       ...(session.session_kind === "QUICK_CHECK" ? { sessionKind: "QUICK_CHECK" as const } : {}),
     };
   },
+  isGuestSessionExpired: (sessionId) => isGuestSessionExpired(db, sessionId),
   async getTranscriptPairs(sessionId) {
     const { data, error } = await db
       .from("session_questions")
@@ -263,6 +267,15 @@ const handleJobFailure = createJobFailureHandler({ db: failureDatabase });
 async function main(): Promise<void> {
   console.log(`[worker] ${workerId} started`);
   while (!stopping) {
+    if (Date.now() - lastGuestCleanup >= guestCleanupMs) {
+      lastGuestCleanup = Date.now();
+      try {
+        const report = await runGuestCleanup(supabaseGuestCleanupDatabase(db));
+        if (report.purged || report.legacy || report.failed) console.log("[worker] guest cleanup", report);
+      } catch (error) {
+        console.error("[worker] guest cleanup failed", error);
+      }
+    }
     try {
       const job = await claim();
       if (!job) {

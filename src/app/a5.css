@@ -161,7 +161,6 @@
 .ps-card { border: var(--line); background: var(--color-surface-solid); }
 :is(.ps-review, .ps-transcript-card, .ps-companion-guide ol, .ps-conversation-bubble) { border: 1.5px solid var(--color-border-strong); }
 .ps-question-prompt { font-family: var(--font-display); color: var(--color-foreground); }
-.general-result .general-summary { border: var(--line); }
 
 /* ── Profile, history, auth and onboarding: A5 outlines (CSS only) ── */
 :is(.dashboard-card, .profile-stats > div, .skill-card, .english-skills-radar-card, .history-list > a, .auth-card, .onboarding-card) {

@@ -27,7 +27,7 @@ export function AcknowledgeButton({ stepId, activityId }: { stepId: string; acti
 
   return (
     <div className="lp-activity-actions">
-      <button className="a5-btn a5-btn-teal" type="button" disabled={pending} onClick={() => void acknowledge()}>
+      <button className="a5-btn" type="button" disabled={pending} onClick={() => void acknowledge()}>
         <Check aria-hidden="true" size={18} />{pending ? t("Đang lưu…") : t("Mình đã học xong")}
       </button>
       {error && <p className="lp-error" role="alert">{error}</p>}

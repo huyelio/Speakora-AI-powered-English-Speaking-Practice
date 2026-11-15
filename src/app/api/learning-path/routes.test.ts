@@ -56,6 +56,9 @@ describe("learning path API", () => {
       confirm(body({ ...settingsBody, requestId: "nope" })),
       settings(body({ minutesPerDay: 10, expectedRevision: 0 })),
       launch(body({ stepId, requestId, repeat: "yes" }), params("A1_GREETINGS_SPEAKING")),
+      acknowledge(body({ stepId, answers: ["hello"] }), params("A1_GREETINGS_VOCAB")),
+      acknowledge(body({ stepId, answers: { hello: 1 } }), params("A1_GREETINGS_VOCAB")),
+      acknowledge(body({ stepId, answers: {} }), params("A1_GREETINGS_VOCAB")),
       preview(new Request("http://localhost", { method: "POST", body: "{" })),
     ])) {
       expect(response.status).toBe(400);
@@ -76,8 +79,10 @@ describe("learning path API", () => {
     expect(mocks.launchSpeaking).toHaveBeenCalledWith(user, { stepId, requestId, repeat: true, activityId: "A1_GREETINGS_SPEAKING" });
 
     mocks.acknowledgeActivity.mockResolvedValue({ status: "DONE" });
-    await acknowledge(body({ stepId }), params("A1_GREETINGS_VOCAB"));
-    expect(mocks.acknowledgeActivity).toHaveBeenCalledWith(user, stepId, "A1_GREETINGS_VOCAB");
+    await acknowledge(body({ stepId }), params("A1_GREETINGS_GRAMMAR"));
+    expect(mocks.acknowledgeActivity).toHaveBeenCalledWith(user, stepId, "A1_GREETINGS_GRAMMAR", undefined);
+    await acknowledge(body({ stepId, answers: { hello: "hello" } }), params("A1_GREETINGS_VOCAB"));
+    expect(mocks.acknowledgeActivity).toHaveBeenCalledWith(user, stepId, "A1_GREETINGS_VOCAB", { hello: "hello" });
 
     mocks.syncCompletions.mockResolvedValue({ updated: 1 });
     expect(await (await sync()).json()).toEqual({ updated: 1 });

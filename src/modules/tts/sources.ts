@@ -1,12 +1,14 @@
 import "server-only";
 import { getSupabaseAdminClient } from "../../lib/supabase/server";
 import { conversationStore } from "../conversation/repository";
+import { publishedSentence } from "../grammar/repository";
+import { stepGrammarSentence } from "../learning-path/repository";
 import { findConversationScenario } from "../conversation/scenario";
 import type { SessionPrincipal } from "../practice/auth";
 import { authorizeSession, questionBelongsToSession } from "../practice/repository";
 import { questionSpeech, rolePlaySpeech, wordSpeech, type SpeechRequest } from "./voices";
 
-export const ttsKinds = ["vocabulary", "pronunciation", "question", "conversation"] as const;
+export const ttsKinds = ["vocabulary", "pronunciation", "question", "conversation", "grammar", "grammar-step"] as const;
 export type TtsKind = (typeof ttsKinds)[number];
 
 /** `cacheable` is true only for fixed bank text that every learner hears identically. */
@@ -38,6 +40,13 @@ export async function resolveSpeech(kind: TtsKind, principal: SessionPrincipal, 
     return typeof prompt === "string" && prompt.trim() ? { ...questionSpeech(prompt), cacheable: true } : null;
   }
   if (principal.kind !== "user") return null;
+  // Grammar: `session` is the lesson (library) or the learner's roadmap step (snapshot), `item` the sentence id.
+  if (kind === "grammar" || kind === "grammar-step") {
+    const text = kind === "grammar"
+      ? await publishedSentence(sessionId, itemId)
+      : await stepGrammarSentence(principal.userId, sessionId, itemId);
+    return text ? { ...questionSpeech(text), cacheable: true } : null;
+  }
   if (kind === "vocabulary" || kind === "pronunciation") {
     const word = await ownedWord(kind === "vocabulary" ? "vocabulary_session_items" : "pronunciation_session_items", principal.userId, sessionId, itemId);
     return word ? { ...wordSpeech(word), cacheable: true } : null;

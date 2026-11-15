@@ -29,7 +29,7 @@ type SessionRow = {
   status: string;
   mode: PracticeMode;
   user_id: string | null;
-  guest_token_hash: string | null;
+  guest_session_id: string | null;
   question_count: number;
   topic_id: string | null;
   difficulty_level: string | null;
@@ -69,6 +69,28 @@ export class QuickCheckUnavailableError extends Error {
   }
 }
 
+/** The database refused a guest: expired or purging (401), out of its three sessions (429), or not a Quick Check. */
+export class GuestSessionError extends Error {
+  constructor(readonly code: "GUEST_EXPIRED" | "GUEST_LIMIT" | "GUEST_NOT_ALLOWED") {
+    super(code);
+    this.name = "GuestSessionError";
+  }
+}
+
+function sessionRpcError(error: { message?: string }): Error {
+  const code = error.message?.trim();
+  return code === "GUEST_EXPIRED" || code === "GUEST_LIMIT" || code === "GUEST_NOT_ALLOWED"
+    ? new GuestSessionError(code)
+    : Object.assign(new Error(error.message ?? "Practice session RPC failed."), error);
+}
+
+/** RPC owner arguments: exactly one of a user and a guest session. */
+function ownerArgs(owner: SessionPrincipal) {
+  return owner.kind === "user"
+    ? { p_user_id: owner.userId, p_guest_session_id: null }
+    : { p_user_id: null, p_guest_session_id: owner.guestSessionId };
+}
+
 export type RegisteredAnswer = {
   id: string;
   status: string;
@@ -90,29 +112,29 @@ export type PracticeAnswerRegistration = {
   idempotencyKey: string;
 };
 
-export async function createPracticeSession(tokenHash: string | null, userId: string | null) {
+export async function createPracticeSession(owner: SessionPrincipal) {
   const db = getSupabaseAdminClient();
   const { data: candidates, error: candidateError } = await db.from("questions").select("id,code,group_id,topic_id,question_types!inner(code),practice_modes!inner(code,is_active)").eq("status","ACTIVE").eq("practice_modes.code","IELTS").eq("practice_modes.is_active",true).in("question_types.code",["IELTS_PART_1","IELTS_PART_2_CUE_CARD","IELTS_PART_3"]);
   if(candidateError) throw candidateError;
   const selected=selectIeltsSessionQuestions((candidates||[]).map((row:any):IeltsQuestionCandidate=>({id:row.id,code:row.code,groupId:row.group_id,topicId:row.topic_id,questionType:(Array.isArray(row.question_types)?row.question_types[0]:row.question_types).code})));
   const { data, error } = await db.rpc("create_ielts_practice_session", {
-    p_token_hash: tokenHash,
+    p_token_hash: null,
     p_question_ids: selected.map((question) => question.id),
-    p_user_id: userId,
+    ...ownerArgs(owner),
   });
-  if (error) throw error;
+  if (error) throw sessionRpcError(error);
   const rows = data as RpcRow[];
   if (!rows?.length) throw new Error("Unable to create practice session.");
   return { sessionId: rows[0].session_id, questions: rows.map(mapQuestion) };
 }
 
 export async function createGeneralPracticeSession(
-  userId: string,
+  owner: SessionPrincipal,
   topicId: string,
   questionCount: number = DEFAULT_PRACTICE_QUESTION_COUNT,
   sessionKind?: "QUICK_CHECK",
 ) {
-  const { candidates, recentQuestionIds } = await getGeneralQuestionCandidates(userId, topicId);
+  const { candidates, recentQuestionIds } = await getGeneralQuestionCandidates(owner.kind === "user" ? owner.userId : null, topicId);
   let selected;
   try {
     selected = sessionKind === "QUICK_CHECK"
@@ -123,12 +145,12 @@ export async function createGeneralPracticeSession(
     throw new InsufficientTopicQuestionsError(topicId, questionCount, candidates.length);
   }
   const { data, error } = await getSupabaseAdminClient().rpc("create_general_practice_session", {
-    p_user_id: userId,
+    ...ownerArgs(owner),
     p_topic_id: topicId,
     p_question_ids: selected.map((question) => question.id),
     ...(sessionKind ? { p_session_kind: sessionKind } : {}),
   });
-  if (error) throw error;
+  if (error) throw sessionRpcError(error);
 
   const rows = data as RpcRow[];
   if (!rows?.length) throw new Error("Unable to create General practice session.");
@@ -152,7 +174,7 @@ export async function authorizeSession(
 ): Promise<AuthorizedSession | null> {
   const { data, error } = await getSupabaseAdminClient()
     .from("practice_sessions")
-    .select("id,status,mode,user_id,guest_token_hash,question_count,topic_id,difficulty_level,session_kind")
+    .select("id,status,mode,user_id,guest_session_id,question_count,topic_id,difficulty_level,session_kind")
     .eq("id", sessionId)
     .maybeSingle();
   if (error) throw error;
@@ -163,7 +185,7 @@ export async function authorizeSession(
     status: session.status,
     mode: session.mode,
     userId: session.user_id,
-    guestTokenHash: session.guest_token_hash,
+    guestSessionId: session.guest_session_id,
     questionCount: session.question_count,
     topicId: session.topic_id,
     difficulty: session.difficulty_level,

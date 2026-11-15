@@ -6,8 +6,12 @@ const mocks = vi.hoisted(() => ({
   authorizeSession: vi.fn(),
   questionBelongsToSession: vi.fn(),
   maybeSingle: vi.fn(),
+  publishedSentence: vi.fn(),
+  stepGrammarSentence: vi.fn(),
 }));
 vi.mock("../conversation/repository", () => ({ conversationStore: { load: mocks.load } }));
+vi.mock("../grammar/repository", () => ({ publishedSentence: mocks.publishedSentence }));
+vi.mock("../learning-path/repository", () => ({ stepGrammarSentence: mocks.stepGrammarSentence }));
 vi.mock("../practice/repository", () => ({ authorizeSession: mocks.authorizeSession, questionBelongsToSession: mocks.questionBelongsToSession }));
 vi.mock("../../lib/supabase/server", () => {
   const query = { select: () => query, eq: () => query, maybeSingle: mocks.maybeSingle };
@@ -18,7 +22,7 @@ import { airplaneScenario } from "../conversation/scenario";
 import { resolveSpeech } from "./sources";
 
 const user = { kind: "user", userId: "user-1" } as const;
-const guest = { kind: "guest", token: "raw-guest-token" } as const;
+const guest = { kind: "guest", guestSessionId: "guest-1" } as const;
 const sessionId = "11111111-1111-4111-8111-111111111111";
 const itemId = "22222222-2222-4222-8222-222222222222";
 
@@ -55,5 +59,17 @@ describe("resolveSpeech", () => {
   it("never speaks a learner's own message", async () => {
     mocks.load.mockResolvedValue({ scenario: airplaneScenario, messages: [{ id: itemId, role: "user", content: "private learner text" }] });
     expect(await resolveSpeech("conversation", user, sessionId, itemId)).toBeNull();
+  });
+  it("speaks grammar sentences from a published lesson or the learner's own step snapshot, cached, never for guests", async () => {
+    mocks.publishedSentence.mockResolvedValue("She drinks tea.");
+    expect(await resolveSpeech("grammar", user, sessionId, itemId)).toMatchObject({ text: "She drinks tea.", cacheable: true });
+    expect(mocks.publishedSentence).toHaveBeenCalledWith(sessionId, itemId);
+    mocks.publishedSentence.mockResolvedValue(null); // draft, hidden or unknown
+    expect(await resolveSpeech("grammar", user, sessionId, itemId)).toBeNull();
+
+    mocks.stepGrammarSentence.mockResolvedValue("I get up at six.");
+    expect(await resolveSpeech("grammar-step", user, sessionId, itemId)).toMatchObject({ text: "I get up at six.", cacheable: true });
+    expect(mocks.stepGrammarSentence).toHaveBeenCalledWith("user-1", sessionId, itemId);
+    expect(await resolveSpeech("grammar", guest, sessionId, itemId)).toBeNull();
   });
 });

@@ -3,31 +3,34 @@ import Link from "next/link";
 import React from "react";
 import type { Translate } from "../../i18n/translate";
 import { scenarioCards } from "../../modules/conversation/catalog";
+import { isLibraryGrammar, type LegacyGrammarActivity } from "../../modules/learning-path/catalog/types";
 import type { ActivityDto, StepDto } from "../../modules/learning-path/types";
 import { topicDisplayName } from "../../modules/topics/display-name";
 import { AcknowledgeButton, SpeakingLaunch } from "./activity-actions";
+import { ActivityFold } from "./activity-fold";
 import { activityTaskLabels, assessmentStatusLabels, stepStatusLabels } from "./labels";
+import { StepGrammar } from "./step-grammar";
+import { VocabPractice } from "./vocab-practice";
 import "./learning-path.css";
 
 function RequiredBody({ view, step, t }: { view: ActivityDto; step: StepDto; t: Translate }) {
   const { activity } = view;
   if (activity.type === "VOCAB") {
-    return (
-      <>
-        <ul className="lp-words">
-          {activity.preview.words.map((word) => (
-            <li key={word.en}><strong lang="en">{word.en}</strong><span>{word.vi}</span><em lang="en">{word.example}</em></li>
-          ))}
-        </ul>
-        {view.canAcknowledge && <AcknowledgeButton stepId={step.id} activityId={activity.id} />}
-      </>
-    );
+    // Keyed by status so the practice starts fresh once the server reports the activity as done.
+    return <VocabPractice key={view.status} stepId={step.id} activityId={activity.id} words={activity.preview.words} canPractice={view.canAcknowledge} />;
+  }
+  if (activity.type === "GRAMMAR_TIP" && isLibraryGrammar(activity)) {
+    const lesson = activity.preview?.lesson;
+    return lesson
+      ? <StepGrammar lesson={lesson} stepId={step.id} activityId={activity.id} canAcknowledge={view.canAcknowledge} />
+      : <p className="lp-error">{t("Bài ngữ pháp của bước này chưa sẵn sàng.")}</p>;
   }
   if (activity.type === "GRAMMAR_TIP") {
+    // Roadmaps confirmed before 2026-11-15 kept the hard-coded patterns.
     return (
       <>
         <ul className="lp-patterns">
-          {activity.preview.patterns.map((pattern) => (
+          {(activity as LegacyGrammarActivity).preview.patterns.map((pattern) => (
             <li key={pattern.pattern}>
               <strong lang="en">{pattern.pattern}</strong>
               <span>{pattern.vi}</span>
@@ -66,10 +69,29 @@ function RequiredBody({ view, step, t }: { view: ActivityDto; step: StepDto; t: 
   );
 }
 
-/** One step: the required activities numbered in order, then the optional extras in one small block. */
+/** What the folded line says about a task, so a closed task still tells the learner what is inside. */
+function taskSummary(view: ActivityDto, t: Translate): string {
+  const { activity } = view;
+  if (activity.type === "VOCAB") return t("{0} từ", activity.preview.words.length);
+  if (activity.type === "GRAMMAR_TIP") {
+    return isLibraryGrammar(activity)
+      ? activity.preview?.lesson?.title ?? ""
+      : t("{0} mẫu câu", (activity as LegacyGrammarActivity).preview.patterns.length);
+  }
+  if (activity.type === "SPEAKING") return t("{0} câu", activity.source.questionCodes.length);
+  return "";
+}
+
+/**
+ * One step as a to-do list: the task to do now is open, finished and later tasks fold to one line (tap to open).
+ * The optional extras follow in one small block.
+ */
 export function StepDetail({ step, t }: { step: StepDto; t: Translate }) {
   const required = step.activities.filter((view) => view.activity.required);
   const optional = step.activities.filter((view) => !view.activity.required);
+  const doneCount = required.filter((view) => view.status === "DONE").length;
+  // The task to do now: the first unfinished one in order. When all are done, everything stays folded.
+  const currentId = required.find((view) => view.status !== "DONE")?.activity.id ?? null;
 
   return (
     <div className="lp-step-detail">
@@ -80,20 +102,30 @@ export function StepDetail({ step, t }: { step: StepDto; t: Translate }) {
         <p>{t.dynamic(step.objective)}</p>
       </header>
       {!step.roadmapActive && <p className="a5-panel lp-muted">{t("Bước này thuộc lộ trình cũ. Bạn vẫn xem được tiến độ đã lưu.")}</p>}
-      <p className="lp-muted">{t("Làm lần lượt {0} việc dưới đây để hoàn thành bước này.", required.length)}</p>
+      <p className="lp-muted">{t("Làm lần lượt {0} việc dưới đây để hoàn thành bước này.", required.length)} <strong>{t("Đã xong {0}/{1}.", doneCount, required.length)}</strong></p>
 
-      <ol className="lp-activities">
+      <ol className="a5-panel lp-activities">
         {required.map((view, index) => {
           const done = view.status === "DONE";
+          const current = view.activity.id === currentId;
           return (
-            <li key={view.activity.id} id={view.activity.id} className={`a5-panel lp-activity${done ? " is-done" : ""}`}>
-              <div className="lp-activity-head">
-                <span className="lp-check" aria-hidden="true">{done ? <Check size={16} /> : index + 1}</span>
-                <h2>{t.dynamic(activityTaskLabels[view.activity.type])}</h2>
-                <span className="lp-activity-meta">{done ? t("Xong") : t("{0} phút", view.activity.estimatedMinutes)}</span>
-              </div>
+            // Keyed by "is current" so finishing a task (router refresh) folds it and opens the next one.
+            <ActivityFold key={`${view.activity.id}-${current}`} id={view.activity.id} defaultOpen={current}
+              className={`lp-activity${done ? " is-done" : ""}${current ? " is-current" : ""}`}
+              head={(
+                <>
+                  <span className="lp-check" aria-hidden="true">{done ? <Check size={16} /> : index + 1}</span>
+                  <span className="lp-activity-title">
+                    <span className="lp-activity-name">{t.dynamic(activityTaskLabels[view.activity.type])}</span>
+                    <small>{taskSummary(view, t)}</small>
+                  </span>
+                  <span className="lp-activity-meta">
+                    {done ? t("Xong") : current ? t("Làm tiếp · {0} phút", view.activity.estimatedMinutes) : t("{0} phút", view.activity.estimatedMinutes)}
+                  </span>
+                </>
+              )}>
               <RequiredBody view={view} step={step} t={t} />
-            </li>
+            </ActivityFold>
           );
         })}
       </ol>

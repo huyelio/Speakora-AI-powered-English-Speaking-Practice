@@ -18,6 +18,8 @@
     "db:schema": "node --env-file=.env scripts/export-supabase-schema.mjs",
     "admin:grant": "tsx --env-file=.env scripts/admin-grant.ts",
     "learning-path:check": "tsx --env-file=.env scripts/learning-path-check.ts",
+    "grammar:seed": "tsx --env-file=.env scripts/grammar/seed.ts",
+    "guest:purge": "tsx --env-file=.env scripts/guest-purge.ts",
     "learning-path:seed-demo": "tsx --env-file=.env scripts/seed-learning-path-demo.ts",
     "worker": "tsx --env-file=.env src/worker/index.ts",
     "tts:prebuild": "tsx --env-file=.env scripts/tts-prebuild.ts",

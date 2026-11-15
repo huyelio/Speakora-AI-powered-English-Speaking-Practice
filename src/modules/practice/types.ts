@@ -75,7 +75,6 @@ export type ClientPracticeSession = {
   questions: SessionQuestion[];
   currentQuestionIndex: number;
   topic: { slug: string; name: string } | null;
-  sessionToken?: string;
 };
 
 export type GeneralResultExperience = {
@@ -99,7 +98,7 @@ export type AuthorizedSession = {
   status: string;
   mode: PracticeMode;
   userId: string | null;
-  guestTokenHash: string | null;
+  guestSessionId: string | null;
   questionCount: number;
   topicId: string | null;
   difficulty: string | null;

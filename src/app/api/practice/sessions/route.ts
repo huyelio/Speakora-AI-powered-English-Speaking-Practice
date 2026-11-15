@@ -1,5 +1,14 @@
 import { NextResponse } from "next/server";
-import { createGuestCredentials, resolveSessionPrincipal } from "../../../../modules/practice/auth";
+import { getRequestUser } from "../../../../lib/supabase/auth-server";
+import {
+  GUEST_COOKIE,
+  GUEST_EXPIRED_MESSAGE,
+  GUEST_LIMIT_MESSAGE,
+  guestCookieOptions,
+  readGuestToken,
+} from "../../../../modules/guest/cookie";
+import { createGuestSession, findActiveGuestSession } from "../../../../modules/guest/session";
+import type { SessionPrincipal } from "../../../../modules/practice/auth";
 import {
   DEFAULT_PRACTICE_QUESTION_COUNT,
   IELTS_PRACTICE_QUESTION_COUNT,
@@ -8,6 +17,7 @@ import {
 import {
   createGeneralPracticeSession,
   createPracticeSession,
+  GuestSessionError,
   InsufficientTopicQuestionsError,
   QuickCheckUnavailableError,
 } from "../../../../modules/practice/repository";
@@ -16,6 +26,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const noStore = { "Cache-Control": "no-store" };
 
 type GeneralSessionBody = {
   sessionKind?: "QUICK_CHECK";
@@ -48,6 +59,25 @@ function readGeneralBody(value: unknown): GeneralSessionBody | null {
   return { mode: "GENERAL", topicId: value.topicId, questionCount, ...(quickCheck ? { sessionKind: "QUICK_CHECK" as const } : {}) };
 }
 
+/**
+ * The owner of a new session: the signed-in user, else the guest session from the cookie. A guest without a valid
+ * cookie (none, expired or purged) gets a new 24-hour guest session; `token` is then set as the cookie.
+ */
+async function sessionOwner(request: Request): Promise<{ owner: SessionPrincipal; token?: string }> {
+  const user = await getRequestUser();
+  if (user) return { owner: { kind: "user", userId: user.id } };
+  const existing = await findActiveGuestSession(readGuestToken(request));
+  if (existing) return { owner: { kind: "guest", guestSessionId: existing } };
+  const created = await createGuestSession();
+  return { owner: { kind: "guest", guestSessionId: created.id }, token: created.token };
+}
+
+function created(body: Record<string, unknown>, token?: string) {
+  const response = NextResponse.json(body, { status: 201, headers: noStore });
+  if (token) response.cookies.set(GUEST_COOKIE, token, guestCookieOptions());
+  return response;
+}
+
 export async function POST(request: Request) {
   try {
     const body: unknown = await request.json().catch(() => null);
@@ -59,64 +89,38 @@ export async function POST(request: Request) {
 
     if (isRecord(body) && body.mode === "IELTS") {
       if (body.questionCount !== IELTS_PRACTICE_QUESTION_COUNT) {
-        return NextResponse.json(
-          { error: "Phiên IELTS phải có 5 câu hỏi." },
-          { status: 400 },
-        );
+        return NextResponse.json({ error: "Phiên IELTS phải có 5 câu hỏi." }, { status: 400 });
       }
-      const principal = await resolveSessionPrincipal(request);
-      if (principal?.kind === "user") {
-        const result = await createPracticeSession(null, principal.userId);
-        return NextResponse.json(
-          {
-            ...result,
-            mode: "IELTS",
-            status: "IN_PROGRESS",
-          },
-          { status: 201, headers: { "Cache-Control": "no-store" } },
-        );
-      }
-
-      const credentials = createGuestCredentials();
-      const result = await createPracticeSession(credentials.hash, null);
-      return NextResponse.json(
-        {
-          ...result,
-          mode: "IELTS",
-          sessionToken: credentials.token,
-          status: "IN_PROGRESS",
-        },
-        { status: 201, headers: { "Cache-Control": "no-store" } },
-      );
+      const { owner, token } = await sessionOwner(request);
+      const result = await createPracticeSession(owner);
+      return created({ ...result, mode: "IELTS", status: "IN_PROGRESS" }, token);
     }
 
     const generalBody = readGeneralBody(body);
     if (!generalBody) {
-      return NextResponse.json(
-        { error: "Thông tin chủ đề hoặc số câu hỏi chưa hợp lệ." },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Thông tin chủ đề hoặc số câu hỏi chưa hợp lệ." }, { status: 400 });
     }
 
-    const principal = await resolveSessionPrincipal(request);
-    if (!principal || principal.kind !== "user") {
+    // Guests may take the Quick Check (UC-08); topic practice needs an account.
+    if (generalBody.sessionKind !== "QUICK_CHECK" && !await getRequestUser()) {
       return NextResponse.json({ error: "Bạn cần đăng nhập để tiếp tục." }, { status: 401 });
     }
-
+    const { owner, token } = await sessionOwner(request);
     const result = generalBody.sessionKind === "QUICK_CHECK"
-      ? await createGeneralPracticeSession(principal.userId, generalBody.topicId, 3, "QUICK_CHECK")
-      : await createGeneralPracticeSession(
-      principal.userId,
-      generalBody.topicId,
-      generalBody.questionCount,
-    );
-    return NextResponse.json(
+      ? await createGeneralPracticeSession(owner, generalBody.topicId, 3, "QUICK_CHECK")
+      : await createGeneralPracticeSession(owner, generalBody.topicId, generalBody.questionCount);
+    return created(
       { ...result, mode: "GENERAL", status: "IN_PROGRESS", ...(generalBody.sessionKind ? { sessionKind: generalBody.sessionKind } : {}) },
-      { status: 201, headers: { "Cache-Control": "no-store" } },
+      token,
     );
   } catch (error) {
     if (error instanceof InsufficientTopicQuestionsError || error instanceof QuickCheckUnavailableError) {
       return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    if (error instanceof GuestSessionError) {
+      return error.code === "GUEST_LIMIT"
+        ? NextResponse.json({ error: GUEST_LIMIT_MESSAGE, code: error.code }, { status: 429 })
+        : NextResponse.json({ error: error.code === "GUEST_EXPIRED" ? GUEST_EXPIRED_MESSAGE : "Bạn cần đăng nhập để tiếp tục.", code: error.code }, { status: 401 });
     }
     console.error("Create session failed", error);
     return NextResponse.json({ error: "Không thể tạo phiên luyện tập." }, { status: 500 });

@@ -25,7 +25,7 @@ it("uses an authoritative scalar XP total while zeroing a stale streak and recom
       status: "COMPLETED",
       mode: "GENERAL",
       userId: "user-1",
-      guestTokenHash: null,
+      guestSessionId: null,
       questionCount: 5,
       topicId: "travel-id",
       difficulty: "INTERMEDIATE",
@@ -59,7 +59,7 @@ it("uses today's snapshotted target after a prospective profile goal change", ()
   const experience = mapGeneralResultExperience({
     session: {
       id: "session-1", status: "COMPLETED", mode: "GENERAL", userId: "user-1",
-      guestTokenHash: null, questionCount: 5, topicId: null, difficulty: "INTERMEDIATE",
+      guestSessionId: null, questionCount: 5, topicId: null, difficulty: "INTERMEDIATE",
     },
     now: new Date("2026-08-21T12:00:00Z"),
     profile: { level: "INTERMEDIATE", timezone: "Asia/Ho_Chi_Minh" },

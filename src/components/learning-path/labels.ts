@@ -4,7 +4,7 @@ import type { ActivityStatus, AssessmentStatus, StepStatus } from "../../modules
 
 export const activityTypeLabels: Record<ActivityType, string> = {
   VOCAB: msg("Từ vựng"),
-  GRAMMAR_TIP: msg("Mẫu câu"),
+  GRAMMAR_TIP: msg("Ngữ pháp"),
   PRONUNCIATION: msg("Phát âm"),
   SPEAKING: msg("Luyện nói"),
   ROLEPLAY: msg("Hội thoại AI"),
@@ -13,7 +13,7 @@ export const activityTypeLabels: Record<ActivityType, string> = {
 /** What the learner does, used as the task name in checklists and buttons. */
 export const activityTaskLabels: Record<ActivityType, string> = {
   VOCAB: msg("Học từ vựng"),
-  GRAMMAR_TIP: msg("Xem mẫu câu"),
+  GRAMMAR_TIP: msg("Học bài ngữ pháp"),
   PRONUNCIATION: msg("Luyện phát âm"),
   SPEAKING: msg("Luyện nói"),
   ROLEPLAY: msg("Hội thoại AI"),

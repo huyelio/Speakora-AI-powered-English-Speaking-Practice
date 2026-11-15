@@ -63,3 +63,6 @@
   [data-layout="welcome"] .auth-card { padding: 30px 24px; }
   [data-layout="welcome"] .auth-card-header { margin-bottom: 28px; }
 }
+
+/* Guest trial links under the sign-in card. */
+.auth-trial { display: block; margin-top: 10px; color: var(--color-muted-foreground); font-size: 14px; }

@@ -53,23 +53,32 @@ describe("createPracticeSession", () => {
   });
 
   it("passes the authenticated owner to the atomic IELTS RPC", async () => {
-    await createPracticeSession(null, "verified-user");
+    await createPracticeSession({ kind: "user", userId: "verified-user" });
 
     expect(rpc).toHaveBeenCalledWith("create_ielts_practice_session", {
       p_token_hash: null,
       p_question_ids: expect.arrayContaining(["q1", "q2", "q3", "q4", "q5"]),
       p_user_id: "verified-user",
+      p_guest_session_id: null,
     });
   });
 
-  it("preserves guest ownership in the atomic IELTS RPC", async () => {
-    await createPracticeSession("stored-hash", null);
+  it("passes the guest session as the owner, never a token", async () => {
+    await createPracticeSession({ kind: "guest", guestSessionId: "guest-1" });
 
     expect(rpc).toHaveBeenCalledWith("create_ielts_practice_session", {
-      p_token_hash: "stored-hash",
+      p_token_hash: null,
       p_question_ids: expect.arrayContaining(["q1", "q2", "q3", "q4", "q5"]),
       p_user_id: null,
+      p_guest_session_id: "guest-1",
     });
+  });
+
+  it("turns the database guest refusals into GuestSessionError", async () => {
+    for (const code of ["GUEST_EXPIRED", "GUEST_LIMIT", "GUEST_NOT_ALLOWED"] as const) {
+      rpc.mockResolvedValueOnce({ data: null, error: { message: code } });
+      await expect(createPracticeSession({ kind: "guest", guestSessionId: "guest-1" })).rejects.toMatchObject({ name: "GuestSessionError", code });
+    }
   });
 });
 
@@ -86,9 +95,9 @@ describe("createGeneralPracticeSession", () => {
       { ...candidate("q1", null), code: "GENERAL_TRAVEL_B_001" },
     ], recentQuestionIds: [] });
     rpc.mockResolvedValue({ data: [{ session_id: "check-1", session_question_id: "sq-1", sequence_no: 1, prompt_snapshot: { topic: { slug: "travel", name: "Travel" } } }], error: null });
-    const result = await createGeneralPracticeSession("user-1", "topic-1", 3, "QUICK_CHECK");
+    const result = await createGeneralPracticeSession({ kind: "user", userId: "user-1" }, "topic-1", 3, "QUICK_CHECK");
     expect(rpc).toHaveBeenCalledWith("create_general_practice_session", {
-      p_user_id: "user-1", p_topic_id: "topic-1", p_question_ids: ["q1", "q2", "q3"], p_session_kind: "QUICK_CHECK",
+      p_user_id: "user-1", p_guest_session_id: null, p_topic_id: "topic-1", p_question_ids: ["q1", "q2", "q3"], p_session_kind: "QUICK_CHECK",
     });
     expect(result.sessionId).toBe("check-1");
   });
@@ -125,11 +134,12 @@ describe("createGeneralPracticeSession", () => {
       error: null,
     });
 
-    const result = await createGeneralPracticeSession("user-1", "topic-1", 5);
+    const result = await createGeneralPracticeSession({ kind: "user", userId: "user-1" }, "topic-1", 5);
 
     expect(getGeneralQuestionCandidates).toHaveBeenCalledWith("user-1", "topic-1");
     expect(rpc).toHaveBeenCalledWith("create_general_practice_session", {
       p_user_id: "user-1",
+      p_guest_session_id: null,
       p_topic_id: "topic-1",
       p_question_ids: ["q3", "q4", "q5", "q6", "q1"],
     });
@@ -169,10 +179,11 @@ describe("createGeneralPracticeSession", () => {
       error: null,
     });
 
-    await createGeneralPracticeSession("user-1", "topic-1", 3);
+    await createGeneralPracticeSession({ kind: "user", userId: "user-1" }, "topic-1", 3);
 
     expect(rpc).toHaveBeenCalledWith("create_general_practice_session", {
       p_user_id: "user-1",
+      p_guest_session_id: null,
       p_topic_id: "topic-1",
       p_question_ids: ["q1", "q2", "q3"],
     });
@@ -184,7 +195,7 @@ describe("createGeneralPracticeSession", () => {
       recentQuestionIds: [],
     });
 
-    await expect(createGeneralPracticeSession("user-1", "topic-1", 5)).rejects.toBeInstanceOf(
+    await expect(createGeneralPracticeSession({ kind: "user", userId: "user-1" }, "topic-1", 5)).rejects.toBeInstanceOf(
       InsufficientTopicQuestionsError,
     );
     expect(rpc).not.toHaveBeenCalled();
@@ -197,7 +208,7 @@ it("recovers the first unanswered ordered question when durable answers contain 
     status: "IN_PROGRESS",
     mode: "GENERAL",
     userId: "user-1",
-    guestTokenHash: null,
+    guestSessionId: null,
     questionCount: 2,
     topicId: "topic-1",
     difficulty: "BEGINNER",
@@ -217,7 +228,7 @@ it("advances past an already answered later question after filling an earlier ho
     status: "IN_PROGRESS",
     mode: "GENERAL",
     userId: "user-1",
-    guestTokenHash: null,
+    guestSessionId: null,
     questionCount: 3,
     topicId: "topic-1",
     difficulty: "BEGINNER",

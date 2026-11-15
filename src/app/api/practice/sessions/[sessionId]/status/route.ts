@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { resolveSessionPrincipal } from "../../../../../../modules/practice/auth";
+import { expiredGuestResponse } from "../../../../../../modules/guest/cookie";
 import { authorizeSession, getSessionStatus } from "../../../../../../modules/practice/repository";
 
 export const runtime = "nodejs";
@@ -13,7 +14,7 @@ export async function GET(
     const { sessionId } = await params;
     const principal = await resolveSessionPrincipal(request);
     if (!principal) {
-      return NextResponse.json({ error: "Không tìm thấy phiên luyện tập." }, { status: 404 });
+      return expiredGuestResponse(request) ?? NextResponse.json({ error: "Không tìm thấy phiên luyện tập." }, { status: 404 });
     }
     // Read status alongside the ownership check; it is returned only once ownership is confirmed.
     const statusRead = getSessionStatus(sessionId);

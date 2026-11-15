@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { resolveSessionPrincipal } from "../../../../../../modules/practice/auth";
+import { expiredGuestResponse } from "../../../../../../modules/guest/cookie";
 import {
   authorizeSession,
   getAnswerReview,
@@ -18,6 +19,10 @@ export async function GET(
   try {
     const { sessionId } = await params;
     const principal = await resolveSessionPrincipal(request);
+    if (!principal) {
+      const expired = expiredGuestResponse(request);
+      if (expired) return expired;
+    }
     const session = principal ? await authorizeSession(sessionId, principal) : null;
     if (!session) {
       return NextResponse.json({ error: "Không tìm thấy phiên luyện tập." }, { status: 404 });

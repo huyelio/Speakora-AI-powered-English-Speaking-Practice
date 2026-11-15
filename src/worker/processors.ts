@@ -67,6 +67,16 @@ export interface WorkerDatabase {
   saveAssessment(record: AssessmentRecord): Promise<void>;
   markSessionCompleted(sessionId: string, completedAt: string): Promise<void>;
   completeSessionRewards(sessionId: string): Promise<{ awardedXp: number }>;
+  /** True when the session belongs to a guest session that is expired or being purged (NFR-06). */
+  isGuestSessionExpired(sessionId: string): Promise<boolean>;
+}
+
+/** A guest job whose 24-hour guest session ran out: no AI call, no write, and no retry. */
+export class GuestSessionExpiredError extends Error {
+  constructor() {
+    super("GUEST_EXPIRED");
+    this.name = "GuestSessionExpiredError";
+  }
 }
 
 export type JobFailureRecord = {
@@ -109,6 +119,11 @@ export function createJobFailureHandler(deps: JobFailureHandlerDependencies) {
       const errorMessage = (retryError instanceof Error ? retryError.message : String(retryError)).slice(0, 1000);
       await deps.db.markJobFailure({ jobId: job.id, status: "QUEUED", nextRetryAt, errorMessage });
     };
+
+    if (error instanceof GuestSessionExpiredError) {
+      await deps.db.markJobFailure({ jobId: job.id, status: "FAILED", nextRetryAt, errorMessage: "GUEST_EXPIRED" });
+      return;
+    }
 
     let published: boolean;
     try {
@@ -160,8 +175,14 @@ export function createJobProcessors(deps: JobProcessorDependencies) {
   const sttModel = deps.sttModel ?? process.env.OPENAI_STT_MODEL ?? "gpt-4o-mini-transcribe";
   const assessmentModel = deps.assessmentModel ?? process.env.OPENAI_ASSESSMENT_MODEL ?? "gpt-5.4-mini";
 
+  /** Checked before each AI call and again before each write, so an expired guest is never processed or saved. */
+  async function requireLiveOwner(sessionId: string): Promise<void> {
+    if (await deps.db.isGuestSessionExpired(sessionId)) throw new GuestSessionExpiredError();
+  }
+
   async function runStt(job: ProcessingJob): Promise<void> {
     if (!job.answer_id) throw new Error("STT job is missing an answer.");
+    await requireLiveOwner(job.session_id);
     const answer = await deps.db.getAnswer(job.answer_id);
     await deps.db.markAnswerTranscribing(answer.id);
     const file = await deps.db.downloadAudio(answer.storageBucket, answer.storagePath);
@@ -191,6 +212,7 @@ export function createJobProcessors(deps: JobProcessorDependencies) {
         // Pronunciation is supplemental in free speaking and must not block STT or assessment.
       }
     }
+    await requireLiveOwner(job.session_id);
     await deps.db.saveTranscript({
       answerId: answer.id,
       text,
@@ -208,6 +230,7 @@ export function createJobProcessors(deps: JobProcessorDependencies) {
   }
 
   async function runAssessment(job: ProcessingJob): Promise<void> {
+    await requireLiveOwner(job.session_id);
     const session = await deps.db.getSessionContext(job.session_id);
     const pairs = await deps.db.getTranscriptPairs(job.session_id);
     if (pairs.length !== session.questionCount) {
@@ -265,6 +288,7 @@ export function createJobProcessors(deps: JobProcessorDependencies) {
           };
         })();
 
+    await requireLiveOwner(job.session_id);
     await deps.db.saveAssessment({
       sessionId: job.session_id,
       ...assessment,

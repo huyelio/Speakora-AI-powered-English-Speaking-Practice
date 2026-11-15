@@ -1,6 +1,6 @@
 # Admin Area
 
-Status: Phases 1 and 2 implemented (2026-11-04/05): question bank, dashboard, audit log, processing jobs, topics, vocabulary and learner accounts with locking. See [phase 1](../plans/2026-11-04-admin.md) and [phase 2](../plans/2026-11-04-admin-phase-2.md).
+Status: Phases 1 and 2 implemented (2026-11-04/05): question bank, dashboard, audit log, processing jobs, topics, vocabulary and learner accounts with locking. Grammar lessons added 2026-11-15 ([plan](../plans/2026-11-15-grammar-library.md)). See [phase 1](../plans/2026-11-04-admin.md) and [phase 2](../plans/2026-11-04-admin-phase-2.md).
 
 ## Actors and roles
 
@@ -107,6 +107,16 @@ A trigger makes the table append-only. `actor_user_id` has no foreign key, so th
   - Unlike the CLI, the admin import accepts hidden General topics, so a new topic can be filled before it is shown.
   - The CLI still upserts and re-activates hidden words.
 - **Audit actions:** `VOCAB_CREATE`, `VOCAB_UPDATE`, `VOCAB_STATUS`, `VOCAB_IMPORT`.
+
+## Grammar
+
+`/admin/grammar` lists grammar lessons (filters: text in title or slug, topic, CEFR, status) and shows which roadmap steps use each slug (`grammarSlugUsage()` over the in-code catalog). See [Grammar library](grammar.md) for the lesson shape.
+
+- **Creating and editing.** `admin_save_grammar_item` handles both. The form enforces the length and count limits of `grammarLimits` (`src/modules/grammar/types.ts`) with live counters and a learner preview. Edits send the loaded `version`, which the RPC checks (`VERSION_CONFLICT`, 409) and raises. The slug never changes.
+- **Status.** `admin_set_grammar_status`: DRAFT→PUBLISHED, PUBLISHED→ARCHIVED, ARCHIVED→PUBLISHED, never back to DRAFT. Publishing, and saving a lesson that is not a draft, require an explanation and 1–4 patterns with at least one example each.
+- **Deleting.** `admin_delete_grammar_item` removes only a DRAFT nobody has learned (`IN_USE`, 409, otherwise).
+- **Roadmap notice.** Editing a lesson a step uses shows that edits apply to roadmaps confirmed later; hiding it warns that new learners will not get that step.
+- **Audit actions:** `GRAMMAR_CREATE`, `GRAMMAR_UPDATE`, `GRAMMAR_STATUS`, `GRAMMAR_DELETE` (entity type `grammar_item`).
 
 ## Learners and account locking
 

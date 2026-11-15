@@ -1,3 +1,4 @@
+import type { GrammarLessonSnapshot } from "../../grammar/types";
 import type { CefrLevel } from "../../profile/types";
 
 /** Roadmap goals that have published content. `CORE` units serve every goal. */
@@ -28,12 +29,28 @@ export type VocabActivity = ActivityBase & {
   preview: { words: { en: string; vi: string; example: string }[] };
   source: { kind: "INLINE"; vocabularyTopicSlug?: string };
 };
-export type GrammarTipActivity = ActivityBase & {
+/**
+ * A grammar lesson from the library (`grammar_items`), referenced by its never-changing slug. The catalog entry has
+ * no preview; confirming a roadmap snapshots the PUBLISHED lesson into `preview.lesson` (see `../snapshot.ts`).
+ */
+export type LibraryGrammarActivity = ActivityBase & {
+  type: "GRAMMAR_TIP";
+  required: true;
+  source: { kind: "GRAMMAR_ITEM"; slug: string };
+  preview?: { lesson: GrammarLessonSnapshot };
+};
+/** Read-only: steps of roadmaps confirmed before 2026-11-15 kept hard-coded patterns. */
+export type LegacyGrammarActivity = ActivityBase & {
   type: "GRAMMAR_TIP";
   required: true;
   preview: { patterns: { pattern: string; vi: string; examples: string[] }[] };
   source: { kind: "INLINE" };
 };
+export type GrammarTipActivity = LibraryGrammarActivity | LegacyGrammarActivity;
+
+export function isLibraryGrammar(activity: CatalogActivity): activity is LibraryGrammarActivity {
+  return activity.type === "GRAMMAR_TIP" && activity.source.kind === "GRAMMAR_ITEM";
+}
 export type SpeakingActivity = ActivityBase & {
   type: "SPEAKING";
   required: true;

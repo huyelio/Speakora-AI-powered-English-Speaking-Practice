@@ -2,7 +2,6 @@ import { expect, it } from "vitest";
 import type { ClientPracticeSession, SessionQuestion } from "../../modules/practice/types";
 import {
   AsyncRequestEpoch,
-  authHeadersFor,
   avatarStateFor,
   nextQuestionIndexFromUpload,
   recoverGuestSession,
@@ -24,29 +23,21 @@ const question: SessionQuestion = {
   promptItems: [],
 };
 
-it("uses bearer authorization only for guest sessions", () => {
-  expect(authHeadersFor("guest", "raw-guest-token")).toEqual({
-    Authorization: "Bearer raw-guest-token",
-  });
-  expect(authHeadersFor("user", "must-not-leak")).toBeUndefined();
-  expect(authHeadersFor("guest", undefined)).toBeUndefined();
+it("resumes a stored guest session, which holds no token (the guest cookie is HttpOnly)", () => {
+  const stored: ClientPracticeSession = {
+    sessionId: "session-1", mode: "GENERAL", sessionKind: "QUICK_CHECK", status: "IN_PROGRESS",
+    questions: [question], currentQuestionIndex: 1, topic: { slug: "daily-routine", name: "Daily Routine" },
+  };
+  expect(recoverGuestSession(JSON.stringify(stored))).toEqual(stored);
 });
 
-it("recovers the legacy IELTS guest payload with its bearer token", () => {
+it("does not resume a payload saved with a per-session bearer token before 2026-11-16", () => {
   expect(recoverGuestSession(JSON.stringify({
     sessionId: "session-1",
     token: "raw-guest-token",
     questions: [question],
     index: 1,
-  }))).toEqual({
-    sessionId: "session-1",
-    sessionToken: "raw-guest-token",
-    mode: "IELTS",
-    status: "IN_PROGRESS",
-    questions: [question],
-    currentQuestionIndex: 1,
-    topic: null,
-  });
+  }))).toBeNull();
 });
 
 it("rejects malformed guest recovery data", () => {
