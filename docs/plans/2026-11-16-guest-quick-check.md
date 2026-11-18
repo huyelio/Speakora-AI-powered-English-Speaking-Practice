@@ -1,6 +1,6 @@
 # Guest Quick Check (UC-08) and 24-hour guest sessions
 
-Status: approved and implemented 2026-11-16. The migration is not applied to Supabase yet; the browser checks under Verification are pending. Cleanup deletes rows through the table API filtered on `status = 'PURGING'` instead of a `purge_guest_session` function.
+Status: implemented 2026-11-16; migration applied 2026-11-18. Checked against the live project through the API on 2026-11-18: guest Quick Check 201 with an HttpOnly, SameSite=Lax, 24-hour cookie and no token in the body; only the SHA-256 stored; the session owned by the guest session; 404 without the cookie; topic practice refused (401); the cookie reused; the fourth session refused (429 `GUEST_LIMIT`); after moving the guest session into the past, 401 `GUEST_EXPIRED` on status and result; `npm run guest:purge` removed it and the 9 legacy guest sessions (0 kept for retry). Not checked: recording the three answers in a browser and the worker's 10-minute pass. Cleanup deletes rows through the table API filtered on `status = 'PURGING'` instead of a `purge_guest_session` function.
 
 ## Context
 
