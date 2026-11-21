@@ -1,6 +1,5 @@
 import { notFound, redirect } from "next/navigation";
 import React from "react";
-import { ProgressSync } from "../../../../../components/learning-path/progress-sync";
 import { StepDetail } from "../../../../../components/learning-path/step-detail";
 import { getT } from "../../../../../i18n/server";
 import { getRequestUser } from "../../../../../lib/supabase/auth-server";
@@ -20,9 +19,9 @@ export default async function LearningPathStepPage({ params }: { params: Promise
     if (error instanceof RoadmapError && error.code === "NOT_FOUND") notFound();
     throw error;
   });
+  // ProgressSync runs inside the step's tasks (step-tasks.tsx), so the speaking rewards it records are celebrated.
   return (
     <div className="lp-page">
-      {step.roadmapActive && <ProgressSync />}
       <StepDetail step={step} t={await getT()} />
     </div>
   );

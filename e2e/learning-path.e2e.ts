@@ -62,12 +62,19 @@ test("a new learner creates the A1 path, learns step 1 and opens its bound speak
     const word = words.find((entry) => entry.vi === meaning)!;
     await vocab.getByRole("button", { name: word.en, exact: true }).click();
   }
-  await expect(vocab.locator(".lp-activity-meta")).toHaveText("Xong");
+  // Each finished task is celebrated with its XP; the overlay moves on to the next task.
+  const reward = page.getByRole("dialog");
+  await expect(reward).toContainText("Xong: Học từ vựng!");
+  await expect(reward.getByLabel("+10 XP")).toBeVisible();
+  await reward.getByRole("button", { name: "Tiếp: Học bài ngữ pháp" }).click();
+  await expect(page.locator("#A1_GREETINGS_VOCAB-tab")).toContainText("Xong");
   // The step shows the library lesson snapshotted at confirm (needs npm run grammar:seed -- --publish).
   await expect(page.locator("#A1_GREETINGS_GRAMMAR .grammar-lesson")).toBeVisible();
   await page.locator("#A1_GREETINGS_GRAMMAR").getByRole("button", { name: "Mình đã học xong" }).click();
-  await expect(page.locator("#A1_GREETINGS_GRAMMAR .lp-activity-meta")).toHaveText("Xong");
-  await expect(page.locator(".a5-hub-head .a5-badge")).toContainText("Đang học");
+  await expect(reward.getByLabel("+10 XP")).toBeVisible();
+  await reward.getByRole("button", { name: "Tiếp: Luyện nói" }).click();
+  await expect(page.locator("#A1_GREETINGS_GRAMMAR-tab")).toContainText("Xong");
+  await expect(page.locator(".lp-side-head .lp-step-no")).toContainText("Đang học");
   await expect(page.locator("#A1_GREETINGS_SPEAKING")).toContainText("Bạn sẽ trả lời 3 câu");
 
   // The speaking button opens the session the server bound to this activity.
@@ -96,8 +103,9 @@ test("the seeded learner sees step 1 completed, the feedback and a review sugges
   await expect(page.getByText(/Đạt A1|Thông thạo/)).toHaveCount(0);
 
   await page.locator(".lp-step a").first().click();
-  // Every task of a finished step is folded; open the speaking one.
-  await page.locator("#A1_GREETINGS_SPEAKING .lp-activity-head").click();
+  // A finished step points at the next one; open the speaking task's tab.
+  await expect(page.getByRole("link", { name: "Sang Bước 2: Giới thiệu bản thân" })).toBeVisible();
+  await page.locator("#A1_GREETINGS_SPEAKING-tab").click();
   await expect(page.locator("#A1_GREETINGS_SPEAKING")).toContainText("Đã có phản hồi");
   await page.locator("#A1_GREETINGS_SPEAKING").getByRole("link", { name: "Xem phản hồi" }).click();
   await page.waitForURL(/\/practice\/[0-9a-f-]{36}$/);

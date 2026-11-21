@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, Trophy } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import type { Translate } from "../../i18n/translate";
@@ -7,9 +7,9 @@ import { isLibraryGrammar, type LegacyGrammarActivity } from "../../modules/lear
 import type { ActivityDto, StepDto } from "../../modules/learning-path/types";
 import { topicDisplayName } from "../../modules/topics/display-name";
 import { AcknowledgeButton, SpeakingLaunch } from "./activity-actions";
-import { ActivityFold } from "./activity-fold";
-import { activityTaskLabels, assessmentStatusLabels, stepStatusLabels } from "./labels";
+import { assessmentStatusLabels, stepStatusLabels } from "./labels";
 import { StepGrammar } from "./step-grammar";
+import { StepTasks } from "./step-tasks";
 import { VocabPractice } from "./vocab-practice";
 import "./learning-path.css";
 
@@ -46,6 +46,7 @@ function RequiredBody({ view, step, t }: { view: ActivityDto; step: StepDto; t: 
 
   // A launched session not yet submitted (also a repeat after DONE) is resumed, not replaced.
   const inProgress = view.latestSessionId !== null && view.assessmentStatus === null;
+  const othersLeft = step.activities.some((other) => other.activity.required && other.activity.id !== activity.id && other.status !== "DONE");
   const prompts = step.speakingPrompts ?? [];
   return (
     <>
@@ -53,7 +54,11 @@ function RequiredBody({ view, step, t }: { view: ActivityDto; step: StepDto; t: 
         t.dynamic(topicDisplayName(activity.source.topicSlug, activity.source.topicSlug)))}</p>
       {prompts.length > 0 && <ul className="lp-prompts">{prompts.map((prompt) => <li key={prompt} lang="en">{prompt}</li>)}</ul>}
       {view.assessmentStatus && <p className={`lp-assessment is-${view.assessmentStatus.toLowerCase()}`}>{t.dynamic(assessmentStatusLabels[view.assessmentStatus])}</p>}
-      {view.assessmentStatus === "WAITING_ASSESSMENT" && <p className="lp-muted">{t("Kết quả thường có sau ít phút. Bạn có thể học tiếp phần khác trong lúc chờ.")}</p>}
+      {view.assessmentStatus === "WAITING_ASSESSMENT" && (
+        <p className="lp-muted">{othersLeft
+          ? t("Kết quả thường có sau ít phút. Bạn có thể học tiếp phần khác trong lúc chờ.")
+          : t("Kết quả thường có sau ít phút. Bước sẽ hoàn thành khi có kết quả, bạn có thể quay lại sau.")}</p>
+      )}
       {view.assessmentStatus === "ASSESSMENT_FAILED" && <p className="lp-muted">{t("Mở phiên để thử chấm lại. Bước chưa hoàn thành khi chưa có kết quả.")}</p>}
       <div className="lp-activity-actions">
         {view.canLaunch && !view.latestSessionId && <SpeakingLaunch stepId={step.id} activityId={activity.id} label={t("Luyện nói")} />}
@@ -69,91 +74,75 @@ function RequiredBody({ view, step, t }: { view: ActivityDto; step: StepDto; t: 
   );
 }
 
-/** What the folded line says about a task, so a closed task still tells the learner what is inside. */
-function taskSummary(view: ActivityDto, t: Translate): string {
-  const { activity } = view;
-  if (activity.type === "VOCAB") return t("{0} từ", activity.preview.words.length);
-  if (activity.type === "GRAMMAR_TIP") {
-    return isLibraryGrammar(activity)
-      ? activity.preview?.lesson?.title ?? ""
-      : t("{0} mẫu câu", (activity as LegacyGrammarActivity).preview.patterns.length);
-  }
-  if (activity.type === "SPEAKING") return t("{0} câu", activity.source.questionCodes.length);
-  return "";
-}
-
 /**
- * One step as a to-do list: the task to do now is open, finished and later tasks fold to one line (tap to open).
- * The optional extras follow in one small block.
+ * One step: the step's name in a sidebar with its tasks (step-tasks.tsx lays the page out), a "step done" banner with
+ * the next step above the selected task, and the optional extras as links under the tasks. Task bodies are rendered
+ * here, on the server, and handed to the tabs.
  */
 export function StepDetail({ step, t }: { step: StepDto; t: Translate }) {
   const required = step.activities.filter((view) => view.activity.required);
   const optional = step.activities.filter((view) => !view.activity.required);
-  const doneCount = required.filter((view) => view.status === "DONE").length;
-  // The task to do now: the first unfinished one in order. When all are done, everything stays folded.
-  const currentId = required.find((view) => view.status !== "DONE")?.activity.id ?? null;
+  const completed = step.status === "COMPLETED";
+
+  // head, notices and extras are keyed: StepTasks (a client component) places them among siblings, and React warns
+  // about server-made elements there that have no key.
+  const head = (
+    <header key="head" className="lp-side-head">
+      <Link className="a5-text-link lp-back" href="/learning-path"><ArrowLeft aria-hidden="true" size={16} />{t("Lộ trình học")}</Link>
+      <span className="lp-step-no">{t("Bước {0}", step.orderIndex)} · {t.dynamic(stepStatusLabels[step.status])}</span>
+      <h1>{t.dynamic(step.title)}</h1>
+    </header>
+  );
+
+  const notices = (
+    <>
+      {!step.roadmapActive && <p key="archived" className="a5-panel lp-muted">{t("Bước này thuộc lộ trình cũ. Bạn vẫn xem được tiến độ đã lưu.")}</p>}
+      {completed && step.roadmapActive && (
+        <section key="done" className="lp-step-done" aria-labelledby="lp-step-done-title">
+          <span className="lp-step-done-icon" aria-hidden="true"><Trophy size={28} /></span>
+          <div>
+            <h2 id="lp-step-done-title">{t("Bạn đã hoàn thành bước này")}</h2>
+            <p>{step.nextStep ? t("Bước tiếp theo đang chờ bạn. Bạn vẫn có thể ôn lại các việc bên dưới.") : t("Đây là bước cuối của lộ trình. Bạn vẫn có thể ôn lại các việc bên dưới.")}</p>
+          </div>
+          <div className="lp-step-done-actions">
+            {step.nextStep ? (
+              <Link className="a5-btn" href={`/learning-path/steps/${step.nextStep.id}`}>
+                {t("Sang Bước {0}: {1}", step.nextStep.orderIndex, t.dynamic(step.nextStep.title))}<ArrowRight aria-hidden="true" size={20} />
+              </Link>
+            ) : null}
+            <Link className={step.nextStep ? "a5-btn a5-btn-ghost" : "a5-btn"} href="/learning-path">{t("Về lộ trình")}</Link>
+          </div>
+        </section>
+      )}
+    </>
+  );
+
+  const extras = optional.length > 0 && (
+    <section key="extras" className="lp-extras" aria-labelledby="lp-extras-title">
+      <h2 id="lp-extras-title">{t("Luyện thêm")} <small>{t("Không bắt buộc")}</small></h2>
+      <ul>
+        {optional.map(({ activity }) => (
+          <li key={activity.id} id={activity.id}>
+            {activity.type === "PRONUNCIATION" && (
+              <Link href={`/vocabulary/topics/${activity.source.topicSlug}`}>
+                {t("Phát âm: {0}", activity.preview.words.join(", "))}<ExternalLink aria-hidden="true" size={14} />
+              </Link>
+            )}
+            {activity.type === "ROLEPLAY" && (
+              <Link href={`/conversation/session?scenario=${encodeURIComponent(activity.source.scenarioKey)}`}>
+                {t("Hội thoại AI: {0}", t.dynamic(scenarioCards.find((card) => card.key === activity.source.scenarioKey)?.title ?? activity.source.scenarioKey))}<ExternalLink aria-hidden="true" size={14} />
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 
   return (
     <div className="lp-step-detail">
-      <Link className="a5-text-link lp-back" href="/learning-path"><ArrowLeft aria-hidden="true" size={16} />{t("Lộ trình học")}</Link>
-      <header className="a5-hub-head">
-        <span className="a5-badge">{t("Bước {0}", step.orderIndex)} · {t.dynamic(stepStatusLabels[step.status])}</span>
-        <h1>{t.dynamic(step.title)}</h1>
-        <p>{t.dynamic(step.objective)}</p>
-      </header>
-      {!step.roadmapActive && <p className="a5-panel lp-muted">{t("Bước này thuộc lộ trình cũ. Bạn vẫn xem được tiến độ đã lưu.")}</p>}
-      <p className="lp-muted">{t("Làm lần lượt {0} việc dưới đây để hoàn thành bước này.", required.length)} <strong>{t("Đã xong {0}/{1}.", doneCount, required.length)}</strong></p>
-
-      <ol className="a5-panel lp-activities">
-        {required.map((view, index) => {
-          const done = view.status === "DONE";
-          const current = view.activity.id === currentId;
-          return (
-            // Keyed by "is current" so finishing a task (router refresh) folds it and opens the next one.
-            <ActivityFold key={`${view.activity.id}-${current}`} id={view.activity.id} defaultOpen={current}
-              className={`lp-activity${done ? " is-done" : ""}${current ? " is-current" : ""}`}
-              head={(
-                <>
-                  <span className="lp-check" aria-hidden="true">{done ? <Check size={16} /> : index + 1}</span>
-                  <span className="lp-activity-title">
-                    <span className="lp-activity-name">{t.dynamic(activityTaskLabels[view.activity.type])}</span>
-                    <small>{taskSummary(view, t)}</small>
-                  </span>
-                  <span className="lp-activity-meta">
-                    {done ? t("Xong") : current ? t("Làm tiếp · {0} phút", view.activity.estimatedMinutes) : t("{0} phút", view.activity.estimatedMinutes)}
-                  </span>
-                </>
-              )}>
-              <RequiredBody view={view} step={step} t={t} />
-            </ActivityFold>
-          );
-        })}
-      </ol>
-
-      {optional.length > 0 && (
-        <section className="a5-panel lp-extras" aria-labelledby="lp-extras-title">
-          <h2 id="lp-extras-title">{t("Luyện thêm")}</h2>
-          <p className="lp-muted">{t("Không bắt buộc và không tính vào tiến độ.")}</p>
-          <ul>
-            {optional.map(({ activity }) => (
-              <li key={activity.id} id={activity.id}>
-                {activity.type === "PRONUNCIATION" && (
-                  <>
-                    <span>{t("Phát âm: {0}", activity.preview.words.join(", "))}</span>
-                    <Link className="a5-text-link" href={`/vocabulary/topics/${activity.source.topicSlug}`}>{t("Mở")}<ExternalLink aria-hidden="true" size={14} /></Link>
-                  </>
-                )}
-                {activity.type === "ROLEPLAY" && (
-                  <>
-                    <span>{t("Hội thoại AI: {0}", t.dynamic(scenarioCards.find((card) => card.key === activity.source.scenarioKey)?.title ?? activity.source.scenarioKey))}</span>
-                    <Link className="a5-text-link" href={`/conversation/session?scenario=${encodeURIComponent(activity.source.scenarioKey)}`}>{t("Mở")}<ExternalLink aria-hidden="true" size={14} /></Link>
-                  </>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <StepTasks step={step} head={head} notices={notices} extras={extras}
+        panels={Object.fromEntries(required.map((view) => [view.activity.id, <RequiredBody key={view.activity.id} view={view} step={step} t={t} />]))} />
     </div>
   );
 }

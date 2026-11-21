@@ -4,12 +4,15 @@ import { ArrowRight, Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useRef, useState } from "react";
 import { useT } from "../../i18n/client";
+import type { RoadmapReward } from "../../modules/learning-path/types";
 import { roadmapApi } from "./api";
+import { useCelebrate } from "./celebration";
 
 /** "Mình đã học xong" for VOCAB / GRAMMAR_TIP. It records participation only, not mastery. */
 export function AcknowledgeButton({ stepId, activityId }: { stepId: string; activityId: string }) {
   const t = useT();
   const router = useRouter();
+  const celebrate = useCelebrate();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
@@ -17,7 +20,8 @@ export function AcknowledgeButton({ stepId, activityId }: { stepId: string; acti
     setPending(true);
     setError("");
     try {
-      await roadmapApi(`/activities/${activityId}/acknowledge`, { stepId });
+      const result = await roadmapApi<{ reward?: RoadmapReward }>(`/activities/${activityId}/acknowledge`, { stepId });
+      if (result.reward) celebrate?.(result.reward);
       router.refresh();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : t("Không thể lưu tiến độ. Vui lòng thử lại."));

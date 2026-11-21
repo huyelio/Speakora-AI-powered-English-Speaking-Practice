@@ -1,11 +1,17 @@
 import "server-only";
 
 import { getSupabaseAdminClient } from "../../lib/supabase/server";
+import { msg } from "../../i18n/translate";
 import { getAssessment } from "../practice/repository";
-import type { PracticeMode, PracticeResult } from "../practice/types";
+import type { QuickCheckCefr } from "../assessment/quick-check-schema";
+import type { PracticeResult } from "../practice/types";
 import { englishSkillAxes } from "./english-skills-visualization";
 
-export type EnglishSkillKey = "listening" | "speaking" | "reading" | "writing";
+/**
+ * The speaking criteria the AI assessment levels on CEFR. Pronunciation is left out: only Azure measures it, and learners
+ * are never shown Azure's numeric scores (docs/architecture/practice-session-flow.md).
+ */
+export type EnglishSkillKey = "fluency" | "vocabulary" | "grammar";
 
 export type EnglishSkill =
   | {
@@ -17,9 +23,8 @@ export type EnglishSkill =
       key: EnglishSkillKey;
       label: string;
       status: "ASSESSED";
-      value: string;
-      scale: "CEFR" | "IELTS band estimate";
-      source: "Quick Speaking Check" | "IELTS Speaking";
+      value: QuickCheckCefr;
+      source: string;
       assessedAt: string;
       sessionId: string;
     };
@@ -28,69 +33,69 @@ type AssessedSkill = Extract<EnglishSkill, { status: "ASSESSED" }>;
 
 type AssessmentSessionRow = {
   id: string;
-  mode: PracticeMode;
-  session_kind: "QUICK_CHECK" | null;
+  mode: "GENERAL" | "IELTS";
   completed_at: string;
 };
+
+/** How many recent speaking sessions are searched for a value of each skill. */
+const RECENT_SESSIONS = 5;
 
 export function unassessedEnglishSkills(): EnglishSkill[] {
   return englishSkillAxes.map(({ key, label }) => ({ key, label, status: "NOT_ASSESSED" }));
 }
 
-function speakingResult(session: AssessmentSessionRow, result: PracticeResult): AssessedSkill | null {
-  if (result.mode === "IELTS") {
-    return {
-      key: "speaking",
-      label: "Speaking",
-      status: "ASSESSED",
-      value: result.estimatedBand.toFixed(1),
-      scale: "IELTS band estimate",
-      source: "IELTS Speaking",
-      assessedAt: session.completed_at,
-      sessionId: session.id,
-    };
+/** What one graded speaking session says about each skill: the AI's per-criterion CEFR. */
+function skillsFrom(session: AssessmentSessionRow, result: PracticeResult): AssessedSkill[] {
+  const base = {
+    status: "ASSESSED" as const,
+    source: result.mode === "IELTS" ? msg("Luyện thi IELTS") : msg("Luyện nói"),
+    assessedAt: session.completed_at,
+    sessionId: session.id,
+  };
+  const label = (key: EnglishSkillKey) => englishSkillAxes.find((axis) => axis.key === key)!.label;
+  const skills: AssessedSkill[] = [];
+  const levels = [
+    ["fluency", result.criteria?.fluencyCoherence.level],
+    ["vocabulary", result.criteria?.lexicalResource.level],
+    ["grammar", result.criteria?.grammaticalRangeAccuracy.level],
+  ] as const;
+  for (const [key, level] of levels) {
+    if (level) skills.push({ ...base, key, label: label(key), value: level });
   }
-  if (result.quickCheck) {
-    return {
-      key: "speaking",
-      label: "Speaking",
-      status: "ASSESSED",
-      value: result.quickCheck.estimatedCefr,
-      scale: "CEFR",
-      source: "Quick Speaking Check",
-      assessedAt: session.completed_at,
-      sessionId: session.id,
-    };
-  }
-  return null;
+  return skills;
 }
 
+/**
+ * Each skill from the most recent graded speaking session (General or IELTS, not Quick Check) that measured it.
+ * Sessions graded before per-criterion levels existed (2026-11-19) give none.
+ */
 export async function getEnglishSkills(userId: string): Promise<EnglishSkill[]> {
   const { data, error } = await getSupabaseAdminClient()
     .from("practice_sessions")
-    .select("id,mode,session_kind,completed_at")
+    .select("id,mode,completed_at")
     .eq("user_id", userId)
     .eq("status", "COMPLETED")
-    .or("mode.eq.IELTS,session_kind.eq.QUICK_CHECK")
+    .in("mode", ["GENERAL", "IELTS"])
+    .or("session_kind.is.null,session_kind.neq.QUICK_CHECK")
     .order("completed_at", { ascending: false })
     .order("id", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
+    .limit(RECENT_SESSIONS);
   if (error) throw new Error("Unable to load English skills.");
-  if (!data) return unassessedEnglishSkills();
 
-  const session = data as AssessmentSessionRow;
-  if ((session.mode !== "IELTS" && session.mode !== "GENERAL") || !session.completed_at) {
-    throw new Error("Unable to load English skills.");
-  }
-
+  const sessions = (data ?? []) as AssessmentSessionRow[];
+  let results: (PracticeResult | null)[];
   try {
-    const sessionKind = session.session_kind === "QUICK_CHECK" ? "QUICK_CHECK" : undefined;
-    const result = await getAssessment(session.id, session.mode, sessionKind);
-    const speaking = result ? speakingResult(session, result) : null;
-    return unassessedEnglishSkills().map((skill) => skill.key === "speaking" && speaking ? speaking : skill);
+    results = await Promise.all(sessions.map((session) => getAssessment(session.id, session.mode)));
   } catch {
     throw new Error("Unable to load English skills.");
   }
+
+  // Newest first, so the first value found for a skill is its latest.
+  const latest = new Map<EnglishSkillKey, AssessedSkill>();
+  sessions.forEach((session, index) => {
+    const result = results[index];
+    if (!result) return;
+    for (const skill of skillsFrom(session, result)) if (!latest.has(skill.key)) latest.set(skill.key, skill);
+  });
+  return unassessedEnglishSkills().map((skill) => latest.get(skill.key) ?? skill);
 }

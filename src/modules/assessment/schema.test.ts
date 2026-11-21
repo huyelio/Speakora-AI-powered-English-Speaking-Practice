@@ -28,6 +28,19 @@ describe("parseAssessmentOutput", () => {
     expect(parseAssessmentOutput(valid, "It is very good. Some people prefers city life.")).toEqual(valid);
   });
 
+  it("reads results saved before per-criterion levels, but requires a valid CEFR level from new model output", () => {
+    const leveled = { ...valid, criteria: {
+      fluency_coherence: { ...valid.criteria.fluency_coherence, level: "B2" },
+      lexical_resource: { ...valid.criteria.lexical_resource, level: "B1" },
+      grammatical_range_accuracy: { ...valid.criteria.grammatical_range_accuracy, level: "B1" },
+    } };
+    expect(parseAssessmentOutput(leveled, undefined, { requireLevels: true })).toEqual(leveled);
+    expect(parseAssessmentOutput(valid)).toEqual(valid);
+    expect(() => parseAssessmentOutput(valid, undefined, { requireLevels: true })).toThrow("Invalid assessment output.");
+    const wrong = { ...leveled, criteria: { ...leveled.criteria, fluency_coherence: { ...leveled.criteria.fluency_coherence, level: "D1" } } };
+    expect(() => parseAssessmentOutput(wrong)).toThrow("Invalid assessment output.");
+  });
+
   it("rejects criterion evidence that was not copied from the transcript", () => {
     expect(() => parseAssessmentOutput(valid, "This transcript contains no quoted examples.")).toThrow(
       "not found in transcript",

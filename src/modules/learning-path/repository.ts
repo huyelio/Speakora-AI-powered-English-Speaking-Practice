@@ -11,7 +11,8 @@ import { buildOverview, mapSteps } from "./overview";
 import { availableChoices, selectRoadmapUnits } from "./select-units";
 import type { Completion, LaunchState } from "./step-status";
 import { vocabPracticePassed, type VocabAnswers } from "./vocab-practice";
-import type { LearningPathOverview, RoadmapPreview, RoadmapSettings, RoadmapSummary, StepDto, StoredStep } from "./types";
+import type { LearningPathOverview, RoadmapPreview, RoadmapReward, RoadmapSettings, RoadmapSummary, StepDto, StoredStep } from "./types";
+import { levelFromXp } from "../progress/rules";
 
 const db = () => getSupabaseAdminClient();
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -135,16 +136,27 @@ export async function acknowledgeActivity(userId: string, stepId: string, activi
   if (activity.type !== "VOCAB" && activity.type !== "GRAMMAR_TIP") throw new RoadmapError("INVALID_ACTIVITY_TYPE");
   if (!active) throw new RoadmapError("ROADMAP_NOT_ACTIVE");
   if (activity.type === "VOCAB" && !vocabPracticePassed(activity.preview.words, answers)) throw new RoadmapError("VOCAB_PRACTICE_REQUIRED");
-  const { error } = await db().from("roadmap_activity_progress").upsert({
-    user_id: userId, activity_id: activity.id, activity_version: activity.version, activity_type: activity.type,
-    completion_source: "ACKNOWLEDGED",
-  }, { onConflict: "user_id,activity_id,activity_version", ignoreDuplicates: true });
-  if (error) throw new Error("Unable to save progress.");
+  // The completion and its XP are written in one transaction; the RPC checks ownership and the ACTIVE roadmap again.
+  const { data, error } = await db().rpc("complete_roadmap_activity", { p_user_id: userId, p_step_id: step.id, p_activity_id: activity.id });
+  if (error) throw fromRpcError(error);
   // A lesson learned in the roadmap also counts in the library (not the other way round).
   if (isLibraryGrammar(activity) && activity.preview?.lesson) {
     await recordLearned(userId, activity.preview.lesson.itemId, activity.preview.lesson.version);
   }
-  return { status: "DONE" as const };
+  const totals = data as RewardTotals & RewardRow;
+  return { status: "DONE" as const, reward: toReward({ ...totals, step_id: step.id, activity_id: activity.id }, totals) };
+}
+
+type RewardTotals = { total_xp: number; level: number };
+type RewardRow = { step_id: string; activity_id: string; activity_xp: number; step_xp: number; step_completed: boolean };
+
+function toReward(row: RewardRow, totals: RewardTotals): RoadmapReward {
+  const awarded = row.activity_xp + row.step_xp;
+  const totalXp = Number(totals.total_xp);
+  return {
+    stepId: row.step_id, activityId: row.activity_id, activityXp: row.activity_xp, stepXp: row.step_xp,
+    stepCompleted: row.step_completed, totalXp, level: Number(totals.level), previousLevel: levelFromXp(totalXp - awarded),
+  };
 }
 
 /** One sentence of the step's snapshotted grammar lesson, for TTS. Null when the step is not the learner's. */
@@ -170,11 +182,23 @@ export async function launchSpeaking(userId: string, input: { stepId: string; ac
   return { launchId: row.launch_id, sessionId: row.session_id, nextUrl: `/practice/${row.session_id}`, replayed: row.replayed, resumed: row.resumed };
 }
 
-/** Records SPEAKING completions that meet spec §7.5; the database checks every condition. */
-export async function syncCompletions(userId: string) {
+/**
+ * Records SPEAKING completions that meet spec §7.5 (the database checks every condition) and returns the XP each one
+ * granted. With several at once, the level-up is shown on the last reward only.
+ */
+export async function syncCompletions(userId: string): Promise<{ updated: number; rewards: RoadmapReward[] }> {
   const { data, error } = await db().rpc("sync_roadmap_completions", { p_user_id: userId });
   if (error) throw fromRpcError(error);
-  return { updated: Number(data ?? 0) };
+  const result = data as (RewardTotals & { updated: number; rewards: RewardRow[] }) | null;
+  if (!result) return { updated: 0, rewards: [] };
+  const rewards = result.rewards.map((row) => toReward(row, result));
+  const awarded = rewards.reduce((sum, reward) => sum + reward.activityXp + reward.stepXp, 0);
+  const before = levelFromXp(Number(result.total_xp) - awarded);
+  const last = rewards.length - 1;
+  return {
+    updated: Number(result.updated),
+    rewards: rewards.map((reward, index) => ({ ...reward, level: index === last ? reward.level : before, previousLevel: before })),
+  };
 }
 
 async function loadProgress(userId: string): Promise<{ completions: Completion[]; launches: LaunchState[] }> {
@@ -216,9 +240,23 @@ async function speakingPrompts(step: StoredStep): Promise<string[]> {
   return speaking.source.questionCodes.flatMap((code) => byCode.get(code) ?? []);
 }
 
+/** The step after this one in the same roadmap, for the step page's next-step link. */
+async function nextStepOf(step: StoredStep): Promise<StepDto["nextStep"]> {
+  const { data, error } = await db()
+    .from("learner_roadmap_steps")
+    .select("id,order_index,snapshot")
+    .eq("roadmap_id", step.roadmap_id)
+    .eq("order_index", step.order_index + 1)
+    .maybeSingle();
+  if (error || !data) return null;
+  const row = data as Pick<StoredStep, "id" | "order_index" | "snapshot">;
+  return { id: row.id, orderIndex: row.order_index, title: row.snapshot.title };
+}
+
 export async function getLearningPathStep(userId: string, stepId: string): Promise<StepDto> {
   const [{ step, active }, progress] = await Promise.all([ownedStep(userId, stepId), loadProgress(userId)]);
-  return { ...mapSteps([step], active, progress.completions, progress.launches)[0], speakingPrompts: await speakingPrompts(step) };
+  const [prompts, nextStep] = await Promise.all([speakingPrompts(step), nextStepOf(step)]);
+  return { ...mapSteps([step], active, progress.completions, progress.launches)[0], speakingPrompts: prompts, nextStep };
 }
 
 /** The roadmap step a practice session was launched from, for the "Quay lại lộ trình" link; null for free practice. */

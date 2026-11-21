@@ -35,6 +35,19 @@ describe("parseGeneralAssessmentOutput", () => {
     expect(() => parseGeneralAssessmentOutput({ ...valid, evidence: [] })).toThrow("unexpected property");
   });
 
+  it("reads results saved before per-criterion levels, but requires a valid CEFR level from new model output", () => {
+    const leveled = { ...valid, criteria: {
+      fluency_coherence: { ...valid.criteria.fluency_coherence, level: "B1" },
+      lexical_resource: { ...valid.criteria.lexical_resource, level: "A2" },
+      grammatical_range_accuracy: { ...valid.criteria.grammatical_range_accuracy, level: "B1" },
+    } };
+    expect(parseGeneralAssessmentOutput(leveled, undefined, { requireLevels: true })).toEqual(leveled);
+    expect(parseGeneralAssessmentOutput(valid)).toEqual(valid);
+    expect(() => parseGeneralAssessmentOutput(valid, undefined, { requireLevels: true })).toThrow("Invalid General assessment output.");
+    const band = { ...leveled, criteria: { ...leveled.criteria, lexical_resource: { ...leveled.criteria.lexical_resource, level: "6.5" } } };
+    expect(() => parseGeneralAssessmentOutput(band)).toThrow("Invalid General assessment output.");
+  });
+
   it("rejects criterion evidence absent from the transcripts", () => {
     expect(() => parseGeneralAssessmentOutput(valid, "Unrelated transcript.")).toThrow("not found in transcript");
   });

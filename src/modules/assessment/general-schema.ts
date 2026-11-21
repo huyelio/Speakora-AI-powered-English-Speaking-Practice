@@ -1,4 +1,5 @@
-import type { CriterionFeedback } from "./schema";
+import { quickCheckCefrLevels } from "./quick-check-schema";
+import { isCriterionLevel, type CriterionFeedback } from "./schema";
 
 export const generalRecommendationTags = [
   "FLUENCY",
@@ -57,8 +58,9 @@ const criterionSchema = {
         },
       ],
     },
+    level: { type: "string", enum: quickCheckCefrLevels },
   },
-  required: ["summary", "example"],
+  required: ["summary", "example", "level"],
 } as const;
 
 export const generalAssessmentJsonSchema = {
@@ -118,9 +120,11 @@ function assertExactKeys(value: Record<string, unknown>, allowed: readonly strin
   if (missing) throw new Error(`Invalid General assessment output: missing property ${missing}.`);
 }
 
-function parseCriterion(value: unknown, transcriptEvidence?: string): CriterionFeedback {
+function parseCriterion(value: unknown, transcriptEvidence: string | undefined, requireLevels: boolean): CriterionFeedback {
   if (!isRecord(value)) throw new Error("Invalid General assessment output.");
-  assertExactKeys(value, ["summary", "example"]);
+  const { level, ...feedback } = value;
+  assertExactKeys(feedback, ["summary", "example"]);
+  if ((requireLevels || level !== undefined) && !isCriterionLevel(level)) throw new Error("Invalid General assessment output.");
   if (typeof value.summary !== "string" || !value.summary.trim() || value.summary.length > 240) {
     throw new Error("Invalid General assessment output.");
   }
@@ -144,9 +148,11 @@ function isStringList(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
 
+/** `requireLevels` is set for new model output; stored results from before per-criterion levels are read without it. */
 export function parseGeneralAssessmentOutput(
   value: unknown,
   transcriptEvidence?: string,
+  { requireLevels = false }: { requireLevels?: boolean } = {},
 ): GeneralAssessmentOutput {
   if (!isRecord(value)) throw new Error("Invalid General assessment output.");
   assertExactKeys(value, outputKeys);
@@ -154,9 +160,9 @@ export function parseGeneralAssessmentOutput(
   assertExactKeys(value.criteria, criterionKeys);
 
   const criteria = {
-    fluency_coherence: parseCriterion(value.criteria.fluency_coherence, transcriptEvidence),
-    lexical_resource: parseCriterion(value.criteria.lexical_resource, transcriptEvidence),
-    grammatical_range_accuracy: parseCriterion(value.criteria.grammatical_range_accuracy, transcriptEvidence),
+    fluency_coherence: parseCriterion(value.criteria.fluency_coherence, transcriptEvidence, requireLevels),
+    lexical_resource: parseCriterion(value.criteria.lexical_resource, transcriptEvidence, requireLevels),
+    grammatical_range_accuracy: parseCriterion(value.criteria.grammatical_range_accuracy, transcriptEvidence, requireLevels),
   };
   const tags = value.recommendation_tags;
   if (

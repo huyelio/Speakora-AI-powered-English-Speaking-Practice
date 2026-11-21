@@ -11,6 +11,7 @@ import { buildOverview, mapSteps } from "../../modules/learning-path/overview";
 import type { Completion, LaunchState } from "../../modules/learning-path/step-status";
 import { catalogVersionOf, snapshotUnits } from "../../modules/learning-path/test-fixtures";
 import type { StoredStep } from "../../modules/learning-path/types";
+import { CelebrationOverlay } from "./celebration";
 import { CurrentStepCard } from "./current-step-card";
 import { RoadmapOverview } from "./roadmap-overview";
 import { StepDetail } from "./step-detail";
@@ -52,7 +53,7 @@ describe("learning path views", () => {
   it("numbers the required tasks, previews the questions and groups the optional extras", () => {
     const [step] = mapSteps([steps[1]], true, [done("A1_INTRO_VOCAB")], []);
     const html = renderToStaticMarkup(<StepDetail step={{ ...step, speakingPrompts: ["Where do you live?"] }} t={defaultT} />);
-    expect(html).toContain("Làm lần lượt 3 việc");
+    expect(html.match(/role="tab"/g)).toHaveLength(3);
     expect(html.match(/Mình đã học xong/g)).toHaveLength(1);
     expect(html).toContain("chủ đề Giao tiếp xã hội");
     expect(html).toContain("Where do you live?");
@@ -93,16 +94,66 @@ describe("learning path views", () => {
     expect(html.match(/Mình đã học xong/g)).toHaveLength(1); // the grammar lesson only
   });
 
-  it("opens only the task to do now; finished and later tasks fold to one line that says what is inside", () => {
+  it("shows one task at a time, opening the first unfinished one, with a tab that marks what is done", () => {
     const [step] = mapSteps([steps[0]], true, [done("A1_GREETINGS_VOCAB")], []);
     const html = renderToStaticMarkup(<StepDetail step={step} t={defaultT} />);
-    expect(html).toMatch(/id="A1_GREETINGS_VOCAB-body" class="lp-activity-body" hidden=""/);
-    expect(html).toMatch(/id="A1_GREETINGS_GRAMMAR-body" class="lp-activity-body">/);
-    expect(html).toMatch(/id="A1_GREETINGS_SPEAKING-body" class="lp-activity-body" hidden=""/);
-    expect(html).toContain("Làm tiếp · 4 phút");
-    expect(html).toContain("8 từ");
-    expect(html).toContain("3 câu");
-    expect(html).toContain("Đã xong 1/3.");
+    expect(html).toMatch(/<section id="A1_GREETINGS_VOCAB" role="tabpanel"[^>]*hidden=""/);
+    expect(html).toMatch(/<section id="A1_GREETINGS_GRAMMAR" role="tabpanel"[^>]*class="a5-panel lp-task">/);
+    expect(html).toMatch(/<section id="A1_GREETINGS_SPEAKING" role="tabpanel"[^>]*hidden=""/);
+    expect(html).toMatch(/id="A1_GREETINGS_GRAMMAR-tab" aria-selected="true"/);
+    expect(html).toMatch(/id="A1_GREETINGS_VOCAB-tab"[^>]*class="lp-task-tab is-done"/);
+    expect(html).toMatch(/id="A1_GREETINGS_SPEAKING-tab"[^>]*class="lp-task-tab is-todo"/);
+    // Tabs carry only the task name: no minutes, no description of the step.
+    expect(html).not.toMatch(/\d+ phút/);
+    expect(html).not.toContain(step.objective);
+    expect(html).toContain("Đã xong 1/3 việc");
+    // The finished task offers the next one; a task never says "Làm tiếp" before it was started.
+    expect(html).toContain("Tiếp: Học bài ngữ pháp");
+    expect(html).not.toContain("Làm tiếp");
+  });
+
+  it("says what comes next once a step is complete", () => {
+    const [step] = mapSteps([steps[0]], true, stepOneDone, [graded]);
+    const next = { id: steps[1].id, orderIndex: 2, title: "Giới thiệu bản thân" };
+    const html = renderToStaticMarkup(<StepDetail step={{ ...step, nextStep: next }} t={defaultT} />);
+    expect(html).toContain("Bạn đã hoàn thành bước này");
+    expect(html).toContain(`href="/learning-path/steps/${steps[1].id}"`);
+    expect(html).toContain("Sang Bước 2: Giới thiệu bản thân");
+    expect(renderToStaticMarkup(<StepDetail step={{ ...step, nextStep: null }} t={defaultT} />)).toContain("Đây là bước cuối của lộ trình");
+    expect(renderToStaticMarkup(<StepDetail step={mapSteps([steps[0]], true, [], [])[0]} t={defaultT} />)).not.toContain("Bạn đã hoàn thành bước này");
+  });
+
+  it("does not suggest other tasks while the last one, speaking, is being assessed", () => {
+    const waiting = { ...graded, sessionStatus: "PROCESSING" as const, hasAssessment: false };
+    const [last] = mapSteps([steps[0]], true, [done("A1_GREETINGS_VOCAB"), done("A1_GREETINGS_GRAMMAR")], [waiting]);
+    expect(renderToStaticMarkup(<StepDetail step={last} t={defaultT} />)).toContain("Bước sẽ hoàn thành khi có kết quả");
+    const [early] = mapSteps([steps[0]], true, [], [waiting]);
+    expect(renderToStaticMarkup(<StepDetail step={early} t={defaultT} />)).toContain("học tiếp phần khác");
+  });
+
+  it("celebrates a task with its XP, and a step with the bonus, a level-up and the next step", () => {
+    const reward = { stepId: steps[0].id, activityId: "A1_GREETINGS_VOCAB", activityXp: 10, stepXp: 0, stepCompleted: false, totalXp: 130, level: 1, previousLevel: 1 };
+    const task = renderToStaticMarkup(<CelebrationOverlay reward={reward} taskType="VOCAB" stepOrder={1}
+      nextTask={{ id: "A1_GREETINGS_GRAMMAR", type: "GRAMMAR_TIP" }} nextStep={null} onContinue={() => {}} />);
+    expect(task).toContain('role="dialog"');
+    expect(task).toContain("Xong: Học từ vựng!");
+    expect(task).toContain('aria-label="+10 XP"');
+    expect(task).toContain("Còn 120 XP để lên cấp 2");
+    expect(task).toContain("Tiếp: Học bài ngữ pháp");
+
+    const stepReward = { ...reward, activityId: "A1_GREETINGS_SPEAKING", stepXp: 30, stepCompleted: true, totalXp: 260, level: 2, previousLevel: 1 };
+    const step = renderToStaticMarkup(<CelebrationOverlay reward={stepReward} taskType="SPEAKING" stepOrder={1} nextTask={null}
+      nextStep={{ id: steps[1].id, orderIndex: 2, title: "Giới thiệu bản thân" }} onContinue={() => {}} />);
+    expect(step).toContain("Hoàn thành Bước 1!");
+    expect(step).toContain('aria-label="+40 XP"');
+    expect(step).toContain("10 XP việc học + 30 XP thưởng hoàn thành bước");
+    expect(step).toContain("Lên cấp 2!");
+    expect(step).toContain("Sang Bước 2: Giới thiệu bản thân");
+
+    const replay = renderToStaticMarkup(<CelebrationOverlay reward={{ ...reward, activityXp: 0 }} taskType="VOCAB" stepOrder={1}
+      nextTask={null} nextStep={null} onContinue={() => {}} />);
+    expect(replay).not.toContain("XP\"");
+    expect(replay).not.toContain("lp-celebrate-xp");
   });
 
   it("shows the step's snapshotted grammar lesson with step audio, and still renders an old roadmap's patterns", () => {

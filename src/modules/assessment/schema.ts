@@ -1,3 +1,5 @@
+import { quickCheckCefrLevels, type QuickCheckCefr } from "./quick-check-schema";
+
 export type AssessmentOutput = {
   estimated_band: number;
   overall_feedback: string;
@@ -14,7 +16,14 @@ export type AssessmentOutput = {
 export type CriterionFeedback = {
   summary: string;
   example: { original: string; corrected: string | null } | null;
+  /** CEFR estimate of this criterion from the transcripts. Absent in results saved before 2026-11-19. */
+  level?: QuickCheckCefr;
 };
+
+/** A criterion's level is required from the model but optional when reading results saved before it existed. */
+export function isCriterionLevel(value: unknown): value is QuickCheckCefr {
+  return quickCheckCefrLevels.includes(value as QuickCheckCefr);
+}
 
 const criterionSchema = {
   type: "object", additionalProperties: false,
@@ -33,8 +42,9 @@ const criterionSchema = {
         },
       ],
     },
+    level: { type: "string", enum: quickCheckCefrLevels },
   },
-  required: ["summary", "example"],
+  required: ["summary", "example", "level"],
 } as const;
 
 export const assessmentJsonSchema = {
@@ -66,7 +76,12 @@ function assertExactKeys(value: Record<string, unknown>, allowed: readonly strin
   if (unexpected) throw new Error(`Invalid assessment output: unexpected property ${unexpected}.`);
 }
 
-export function parseAssessmentOutput(value: unknown, transcriptEvidence?: string): AssessmentOutput {
+/** `requireLevels` is set for new model output; stored results from before per-criterion levels are read without it. */
+export function parseAssessmentOutput(
+  value: unknown,
+  transcriptEvidence?: string,
+  { requireLevels = false }: { requireLevels?: boolean } = {},
+): AssessmentOutput {
   if (!value || typeof value !== "object") throw new Error("Invalid assessment output.");
   const output = value as Record<string, unknown>;
   const criteria = output.criteria as Record<string, unknown> | undefined;
@@ -75,7 +90,8 @@ export function parseAssessmentOutput(value: unknown, transcriptEvidence?: strin
   const criterionValues = criteria ? [criteria.fluency_coherence, criteria.lexical_resource, criteria.grammatical_range_accuracy] : [];
   for (const criterion of criterionValues) {
     if (!criterion || typeof criterion !== "object") throw new Error("Invalid assessment output.");
-    const item=criterion as Record<string,unknown>; assertExactKeys(item,["summary","example"]);
+    const item=criterion as Record<string,unknown>; assertExactKeys(item,["summary","example","level"]);
+    if((requireLevels||item.level!==undefined)&&!isCriterionLevel(item.level))throw new Error("Invalid assessment output.");
     if(typeof item.summary!=="string"||!item.summary.trim()||item.summary.length>240)throw new Error("Invalid assessment output.");
     if(item.example!==null){
       if(!item.example||typeof item.example!=="object")throw new Error("Invalid assessment output.");

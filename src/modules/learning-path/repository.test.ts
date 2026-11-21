@@ -7,7 +7,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("../../lib/supabase/server", () => ({ getSupabaseAdminClient }));
 
 import { RoadmapError } from "./errors";
-import { acknowledgeActivity, confirmRoadmap, getLearningPathOverview, launchSpeaking, previewRoadmap } from "./repository";
+import { acknowledgeActivity, confirmRoadmap, getLearningPathOverview, launchSpeaking, previewRoadmap, syncCompletions } from "./repository";
 
 type Result = { data: unknown; error: unknown };
 type Call = { table: string; method: string; args: unknown[] };
@@ -40,6 +40,10 @@ const stepRow = (unitIndex: number, status = "ACTIVE") => ({
   selection_reason: "GOAL_MATCH", snapshot: snapshotUnits[unitIndex], learner_roadmaps: { user_id: user, status },
 });
 const allLessons = { data: fixtureLessonRows, error: null };
+/** What complete_roadmap_activity returns: +10 for the task by default, totals after the grant. */
+const completed = (overrides: Record<string, unknown> = {}) => ({
+  data: { activity_xp: 10, step_xp: 0, step_completed: false, total_xp: 260, level: 2, ...overrides }, error: null,
+});
 
 describe("learning path repository", () => {
   beforeEach(() => vi.clearAllMocks());
@@ -92,12 +96,14 @@ describe("learning path repository", () => {
 
   it("acknowledges only VOCAB and GRAMMAR_TIP of the learner's ACTIVE roadmap (TC-05, TC-35)", async () => {
     const passed = Object.fromEntries(catalogUnits[0].activities.find((activity) => activity.type === "VOCAB")!.preview.words.map((word) => [word.en, word.en]));
-    let db = fakeDb({ learner_roadmap_steps: [{ data: stepRow(0), error: null }] });
-    expect(await acknowledgeActivity(user, "step-0", "A1_GREETINGS_VOCAB", passed)).toEqual({ status: "DONE" });
+    let db = fakeDb({ learner_roadmap_steps: [{ data: stepRow(0), error: null }] }, { complete_roadmap_activity: completed() });
+    expect(await acknowledgeActivity(user, "step-0", "A1_GREETINGS_VOCAB", passed)).toEqual({
+      status: "DONE",
+      reward: { stepId: "step-0", activityId: "A1_GREETINGS_VOCAB", activityXp: 10, stepXp: 0, stepCompleted: false, totalXp: 260, level: 2, previousLevel: 2 },
+    });
     expect(db.calls).toContainEqual({ table: "learner_roadmap_steps", method: "eq", args: ["learner_roadmaps.user_id", user] });
-    const upsert = db.calls.find((call) => call.method === "upsert")!;
-    expect(upsert.args[0]).toMatchObject({ user_id: user, activity_id: "A1_GREETINGS_VOCAB", activity_version: 1, completion_source: "ACKNOWLEDGED" });
-    expect(upsert.args[1]).toEqual({ onConflict: "user_id,activity_id,activity_version", ignoreDuplicates: true });
+    expect(db.rpc).toHaveBeenCalledWith("complete_roadmap_activity", { p_user_id: user, p_step_id: "step-0", p_activity_id: "A1_GREETINGS_VOCAB" });
+    expect(db.calls.some((call) => call.method === "upsert")).toBe(false);
 
     for (const [row, activityId, code] of [
       [stepRow(0), "A1_GREETINGS_SPEAKING", "INVALID_ACTIVITY_TYPE"],
@@ -107,8 +113,23 @@ describe("learning path repository", () => {
     ] as const) {
       db = fakeDb({ learner_roadmap_steps: [{ data: row, error: null }] });
       await expect(acknowledgeActivity(user, "step-0", activityId, passed)).rejects.toMatchObject({ code });
-      expect(db.calls.some((call) => call.method === "upsert")).toBe(false);
+      expect(db.rpc).not.toHaveBeenCalled();
     }
+
+    // The RPC re-checks ownership; its error code is mapped like the others.
+    fakeDb({ learner_roadmap_steps: [{ data: stepRow(0), error: null }] }, { complete_roadmap_activity: { data: null, error: { message: "ROADMAP_NOT_ACTIVE" } } });
+    await expect(acknowledgeActivity(user, "step-0", "A1_GREETINGS_VOCAB", passed)).rejects.toMatchObject({ code: "ROADMAP_NOT_ACTIVE", status: 409 });
+  });
+
+  it("reports the step bonus and a level-up, and no XP on a replay", async () => {
+    const passed = Object.fromEntries(catalogUnits[0].activities.find((activity) => activity.type === "VOCAB")!.preview.words.map((word) => [word.en, word.en]));
+    fakeDb({ learner_roadmap_steps: [{ data: stepRow(0), error: null }] },
+      { complete_roadmap_activity: completed({ step_xp: 30, step_completed: true, total_xp: 270 }) });
+    expect((await acknowledgeActivity(user, "step-0", "A1_GREETINGS_VOCAB", passed)).reward)
+      .toMatchObject({ activityXp: 10, stepXp: 30, stepCompleted: true, level: 2, previousLevel: 1 });
+    fakeDb({ learner_roadmap_steps: [{ data: stepRow(0), error: null }] },
+      { complete_roadmap_activity: completed({ activity_xp: 0 }) });
+    expect((await acknowledgeActivity(user, "step-0", "A1_GREETINGS_VOCAB", passed)).reward).toMatchObject({ activityXp: 0, stepXp: 0, level: 2, previousLevel: 2 });
   });
 
   it("completes VOCAB only after a passed practice, and GRAMMAR_TIP with the button alone", async () => {
@@ -117,19 +138,35 @@ describe("learning path repository", () => {
     for (const answers of [undefined, sheet((word) => word === words[0] ? words[1] : word), Object.fromEntries(Object.entries(sheet((word) => word)).slice(1))]) {
       const db = fakeDb({ learner_roadmap_steps: [{ data: stepRow(0), error: null }] });
       await expect(acknowledgeActivity(user, "step-0", "A1_GREETINGS_VOCAB", answers)).rejects.toMatchObject({ code: "VOCAB_PRACTICE_REQUIRED", status: 400 });
-      expect(db.calls.some((call) => call.method === "upsert")).toBe(false);
+      expect(db.rpc).not.toHaveBeenCalled();
     }
     const db = fakeDb({
       learner_roadmap_steps: [{ data: stepRow(0), error: null }],
       grammar_progress: [{ data: null, error: null }, { data: { learned_at: "2026-11-15T00:00:00Z" }, error: null }],
-    });
-    expect(await acknowledgeActivity(user, "step-0", "A1_GREETINGS_GRAMMAR")).toEqual({ status: "DONE" });
-    const upserts = db.calls.filter((call) => call.method === "upsert");
-    expect(upserts).toHaveLength(2);
-    expect(upserts[0]).toMatchObject({ table: "roadmap_activity_progress", args: [{ activity_id: "A1_GREETINGS_GRAMMAR", activity_version: 2, completion_source: "ACKNOWLEDGED" }, expect.anything()] });
+    }, { complete_roadmap_activity: completed() });
+    expect(await acknowledgeActivity(user, "step-0", "A1_GREETINGS_GRAMMAR")).toMatchObject({ status: "DONE" });
+    expect(db.rpc).toHaveBeenCalledWith("complete_roadmap_activity", expect.objectContaining({ p_activity_id: "A1_GREETINGS_GRAMMAR" }));
     // The snapshot's lesson is marked learned in the library too, once.
     const lesson = fixtureLessons.get("a1-greetings")!;
-    expect(upserts[1]).toMatchObject({ table: "grammar_progress", args: [{ user_id: user, grammar_item_id: lesson.itemId, item_version: lesson.version }, { ignoreDuplicates: true }] });
+    const upserts = db.calls.filter((call) => call.method === "upsert");
+    expect(upserts).toHaveLength(1);
+    expect(upserts[0]).toMatchObject({ table: "grammar_progress", args: [{ user_id: user, grammar_item_id: lesson.itemId, item_version: lesson.version }, { ignoreDuplicates: true }] });
+  });
+
+  it("returns the speaking rewards of a sync, with a level-up only on the last one", async () => {
+    fakeDb({}, { sync_roadmap_completions: { data: {
+      updated: 2, total_xp: 500, level: 3,
+      rewards: [
+        { step_id: "step-0", activity_id: "A1_GREETINGS_SPEAKING", activity_xp: 10, step_xp: 30, step_completed: true },
+        { step_id: "step-1", activity_id: "A1_INTRO_SPEAKING", activity_xp: 10, step_xp: 0, step_completed: false },
+      ],
+    }, error: null } });
+    const result = await syncCompletions(user);
+    expect(result.updated).toBe(2);
+    expect(result.rewards.map((reward) => [reward.stepId, reward.activityXp + reward.stepXp, reward.previousLevel, reward.level]))
+      .toEqual([["step-0", 40, 2, 2], ["step-1", 10, 2, 3]]);
+    fakeDb({}, { sync_roadmap_completions: { data: { updated: 0, total_xp: 0, level: 1, rewards: [] }, error: null } });
+    expect(await syncCompletions(user)).toEqual({ updated: 0, rewards: [] });
   });
 
   it("launches through the owner-checked step and returns the practice URL", async () => {

@@ -163,9 +163,10 @@ async function main() {
   }), "assessment");
   const completedAt = new Date(Date.now() - 86_000_000).toISOString();
   check(await db.from("practice_sessions").update({ status: "COMPLETED", completed_at: completedAt }).eq("id", sessionId), "complete session");
-  const synced = check(await db.rpc("sync_roadmap_completions", { p_user_id: userId }), "sync");
+  // The sync also grants the speaking task's XP and, since step 1 is now complete, its step bonus.
+  const synced = check(await db.rpc("sync_roadmap_completions", { p_user_id: userId }), "sync") as { updated: number };
 
-  console.log(`Created ${args.email}: roadmap ${confirmed.roadmap_id}, graded session ${sessionId}, ${synced} speaking completion(s).`);
+  console.log(`Created ${args.email}: roadmap ${confirmed.roadmap_id}, graded session ${sessionId}, ${synced.updated} speaking completion(s).`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
