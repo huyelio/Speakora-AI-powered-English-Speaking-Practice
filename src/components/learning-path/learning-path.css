@@ -44,7 +44,7 @@
 .lp-checklist li.is-done a { color: var(--color-muted-foreground); }
 .lp-check-state { color: var(--color-muted-foreground); font-size: 14px; }
 .lp-check { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border: var(--line); border-radius: 50%; font-weight: 700; font-size: 14px; }
-.is-done > .lp-check, .is-done .lp-activity-head .lp-check { background: var(--a5-olive-ink); border-color: var(--a5-olive-ink); color: var(--a5-paper); }
+.is-done > .lp-check { background: var(--a5-olive-ink); border-color: var(--a5-olive-ink); color: var(--a5-paper); }
 .lp-today-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
 .lp-today-actions p { margin: 0; }
 .lp-review-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--a5-mustard-soft); color: var(--a5-brown); }
@@ -152,38 +152,122 @@ a.lp-node:hover { transform: translateY(-3px) rotate(-3deg); }
 @keyframes lp-rise { from { opacity: 0; transform: translateY(14px); } }
 
 /* ── Step detail ── */
-.lp-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 16px; }
-.lp-step-detail .a5-hub-head h1 { font-size: clamp(36px, 5vw, 64px); }
-/* Tasks: one panel, one row per task; only the task to do now is open (activity-fold.tsx). */
-.lp-activities { display: grid; margin: 20px 0 0; padding: 0; list-style: none; overflow: hidden; }
-.lp-activities.a5-panel { padding: 0; }
-.lp-activity { scroll-margin-top: 96px; border-top: 1.5px solid var(--a5-tan); }
-.lp-activity:first-child { border-top: 0; }
-.lp-activity.is-current { box-shadow: inset 5px 0 0 var(--color-primary); }
-.lp-activity-heading { margin: 0; font: inherit; }
-.lp-activity-head {
-  display: flex; align-items: center; gap: 14px; width: 100%; padding: 18px clamp(20px, 3vw, 32px);
-  border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+/* A sticky sidebar (step name, progress, tasks, extras) beside the selected task (step-tasks.tsx). */
+.lp-step-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 28px; align-items: start; }
+.lp-step-side { position: sticky; top: 96px; display: grid; gap: 16px; }
+.lp-step-main { display: grid; gap: 16px; min-width: 0; }
+.lp-side-head { display: grid; gap: 4px; }
+.lp-back { display: inline-flex; align-items: center; gap: 6px; justify-self: start; margin-bottom: 8px; }
+.lp-side-head h1 { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 800; color: var(--color-foreground); }
+.lp-side-progress { display: grid; gap: 6px; font-size: 14px; color: var(--color-foreground); }
+
+/* Tasks as a vertical list of tabs: ✓ done, ● started, ○ not started; the olive road joins the dots. */
+.lp-task-list { display: grid; gap: 6px; }
+.lp-task-tab {
+  position: relative; display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 8px 10px;
+  border: 2px solid transparent; border-radius: 14px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
-.lp-activity-head:hover { background: var(--color-surface-hover); }
-.lp-activity-title { display: grid; gap: 2px; min-width: 0; }
-.lp-activity-name { font: 700 21px/1.25 var(--font-display); color: var(--color-foreground); }
-.lp-activity-title small { color: var(--color-muted-foreground); font-size: 14px; }
-.lp-activity.is-done .lp-activity-name { color: var(--a5-olive-ink); }
-.lp-activity.is-current .lp-activity-meta { color: var(--color-primary); font-weight: 600; }
-.lp-fold-icon { flex: none; color: var(--color-muted-foreground); transition: transform 150ms ease; }
-.lp-activity.is-open .lp-fold-icon { transform: rotate(180deg); }
-.lp-activity-body { display: grid; gap: 14px; padding: 0 clamp(20px, 3vw, 32px) 24px; }
-.lp-activity-body[hidden] { display: none; }
-@media (prefers-reduced-motion: reduce) { .lp-fold-icon { transition: none; } }
+.lp-task-tab:not(:last-child)::after {
+  content: ""; position: absolute; left: 22px; top: 38px; bottom: -14px; z-index: 0; width: 4px; border-radius: 2px; background: var(--a5-tan);
+}
+.lp-task-tab.is-done:not(:last-child)::after { background: var(--a5-olive); }
+.lp-task-tab:hover { background: var(--color-surface-hover); }
+.lp-task-tab.is-selected { border-color: var(--a5-brown); background: var(--a5-cream); box-shadow: 0 3px 0 var(--a5-brown); }
+.lp-task-dot {
+  position: relative; z-index: 1; display: grid; flex: none; place-items: center; width: 28px; height: 28px;
+  border: 2px solid var(--a5-brown); border-radius: 50%; background: var(--color-surface-solid);
+}
+.is-done > .lp-task-dot { border-color: var(--a5-olive-ink); background: var(--a5-olive-ink); color: var(--a5-paper); animation: lp-pop 600ms cubic-bezier(.3, 1.6, .5, 1); }
+.is-doing > .lp-task-dot { background: var(--a5-mustard); }
+.is-doing > .lp-task-dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--a5-brown); }
+.is-todo > .lp-task-dot { border-style: dashed; border-color: var(--a5-brown-2); }
+.lp-task-tab-text { display: grid; min-width: 0; padding-top: 3px; }
+.lp-task-tab-text strong { font: 700 16px/1.25 var(--font-display); color: var(--color-foreground); }
+.lp-task-tab.is-done strong { color: var(--a5-olive-ink); }
+.lp-task-tab-text small { color: var(--color-muted-foreground); font-size: 13px; }
+
+.lp-task { display: grid; gap: 16px; scroll-margin-top: 96px; animation: lp-quiz-in .25s ease both; }
+.lp-task[hidden] { display: none; }
+.lp-task-body { display: grid; gap: 14px; }
+.lp-task-foot { display: flex; justify-content: flex-end; padding-top: 16px; border-top: 1.5px solid var(--a5-tan); }
+
+/* Below 860px the sidebar dissolves: head, the tasks as a row of pills, the task, then the extras. */
+@media (max-width: 860px) {
+  .lp-step-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .lp-step-side { display: contents; }
+  .lp-side-head { order: 1; }
+  .lp-task-list { order: 2; display: flex; gap: 8px; }
+  .lp-step-main { order: 3; }
+  .lp-step-side > .lp-extras { order: 4; }
+  .lp-side-progress { display: none; }
+  .lp-task-tab { flex: 1 1 0; align-items: center; gap: 8px; min-width: 0; padding: 6px 10px 6px 6px; border: 1.5px solid var(--a5-tan); border-radius: var(--radius-pill); background: var(--color-surface-solid); }
+  .lp-task-tab::after { display: none; }
+  .lp-task-tab-text { padding-top: 0; }
+  .lp-task-tab-text strong { overflow: hidden; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
+}
+
+/* A finished step: what comes next, above the tasks. */
+.lp-step-done {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 18px 22px;
+  border: var(--line); border-radius: 18px; background: var(--a5-olive-soft); box-shadow: 0 5px 0 var(--a5-olive-ink);
+}
+.lp-step-done h2 { margin: 0; font-size: 22px; color: var(--a5-olive-ink); }
+.lp-step-done p { margin: 2px 0 0; color: var(--color-foreground); }
+.lp-step-done-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--a5-olive-ink); color: var(--a5-paper); }
+.lp-step-done-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Beside the sidebar the column is narrow, so the buttons go on a row of their own under the text. */
+.lp-step-done-actions { grid-column: 2; }
+@media (max-width: 860px) { .lp-step-done-actions { grid-column: 1 / -1; } }
+
+/* Reward overlay (celebration.tsx). */
+.lp-celebrate {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px;
+  background: rgb(59 42 30 / 55%); animation: lp-fade 200ms ease both;
+}
+.lp-confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lp-celebrate-card {
+  position: relative; display: grid; justify-items: center; gap: 14px; width: min(480px, 100%); padding: 36px 28px 28px;
+  border: var(--line); border-radius: 28px; background: var(--a5-cream); box-shadow: 0 10px 0 var(--a5-brown), var(--shadow-lg);
+  text-align: center; animation: lp-card-in 520ms cubic-bezier(.3, 1.5, .5, 1) both;
+}
+.lp-celebrate.is-step .lp-celebrate-card { width: min(540px, 100%); }
+.lp-celebrate-badge {
+  display: grid; place-items: center; width: 104px; height: 104px; border: var(--line); border-radius: 50%;
+  background: var(--a5-olive-ink); color: var(--a5-paper); box-shadow: 0 6px 0 var(--a5-brown);
+  animation: lp-badge-in 700ms 120ms cubic-bezier(.3, 1.7, .5, 1) both;
+}
+.lp-celebrate.is-step .lp-celebrate-badge { width: 124px; height: 124px; background: var(--a5-mustard); color: var(--a5-brown); }
+.lp-celebrate h2 { margin: 0; font-size: clamp(28px, 4vw, 38px); color: var(--color-foreground); }
+.lp-celebrate-sub { margin: -6px 0 0; color: var(--color-muted-foreground); }
+.lp-celebrate-xp { display: grid; gap: 4px; justify-items: center; animation: lp-rise 500ms 300ms cubic-bezier(.2, .8, .2, 1) both; }
+.lp-celebrate-xp strong {
+  padding: 6px 22px; border: var(--line); border-radius: var(--radius-pill); background: var(--a5-mustard); color: var(--a5-brown);
+  font: 800 34px/1.1 var(--font-display); font-variant-numeric: tabular-nums;
+}
+.lp-celebrate-xp span { color: var(--color-muted-foreground); font-size: 14px; }
+.lp-celebrate-level { display: grid; gap: 6px; width: 100%; }
+.lp-celebrate-level p { display: flex; justify-content: space-between; gap: 12px; margin: 0; color: var(--color-muted-foreground); font-size: 14px; font-weight: 600; }
+.lp-level-up { display: inline-block; color: var(--color-primary); font-size: 16px; animation: lp-pop 600ms 900ms cubic-bezier(.3, 1.6, .5, 1) both; }
+.lp-celebrate-bar { height: 14px; overflow: hidden; border: 1.5px solid var(--a5-brown); border-radius: var(--radius-pill); background: var(--a5-paper); }
+.lp-celebrate-bar span { display: block; height: 100%; background: var(--a5-olive); transition: width 1000ms cubic-bezier(.2, .8, .2, 1); }
+.lp-celebrate-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+.lp-celebrate-mute {
+  position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 36px; height: 36px;
+  border: 1.5px solid var(--a5-tan); border-radius: 50%; background: var(--a5-paper); color: var(--a5-brown); cursor: pointer;
+}
+.lp-celebrate-mute:hover { border-color: var(--a5-brown); }
+@keyframes lp-fade { from { opacity: 0; } }
+@keyframes lp-card-in { from { opacity: 0; transform: translateY(40px) scale(.85); } }
+@keyframes lp-badge-in { 0% { transform: scale(0) rotate(-30deg); } 70% { transform: scale(1.15) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
+
 .lp-prompts { display: grid; gap: 6px; margin: 0; padding-left: 20px; color: var(--color-foreground); }
-.lp-extras { display: grid; gap: 8px; margin-top: 24px; }
-.lp-extras h2 { margin: 0; font-size: 20px; color: var(--color-foreground); }
-.lp-extras p { margin: 0; }
-.lp-extras ul { display: grid; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
-.lp-extras li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-top: 8px; border-top: 1.5px solid var(--a5-tan); }
-.lp-extras .a5-text-link { display: inline-flex; align-items: center; gap: 4px; }
-.lp-activity-meta { margin-left: auto; color: var(--color-muted-foreground); font-size: 14px; }
+.lp-extras { display: grid; gap: 8px; padding-top: 14px; border-top: 1.5px solid var(--a5-tan); }
+.lp-extras h2 { margin: 0; font-size: 16px; color: var(--color-foreground); }
+.lp-extras h2 small { margin-left: 4px; color: var(--color-muted-foreground); font: 500 13px/1 var(--font-body); }
+.lp-extras ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.lp-extras a { display: inline-flex; align-items: center; gap: 6px; color: var(--color-primary); font-size: 14px; font-weight: 600; }
+.lp-extras a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lp-extras a svg { flex: none; }
 .lp-activity-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .lp-activity-actions small { color: var(--color-muted-foreground); }
 .lp-words, .lp-patterns { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -240,4 +324,5 @@ a.lp-node:hover { transform: translateY(-3px) rotate(-3deg); }
   .lp-overview *, .lp-overview *::before, .lp-overview *::after { animation: none !important; transition: none !important; }
   .lp-toast { display: none; }
   .lp-quiz-card, .lp-quiz-bar span, .lp-quiz-option { animation: none; transition: none; }
+  .lp-step-layout *, .lp-step-layout *::before, .lp-step-layout *::after, .lp-celebrate, .lp-celebrate * { animation: none !important; transition: none !important; }
 }

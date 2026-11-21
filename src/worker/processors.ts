@@ -262,7 +262,7 @@ export function createJobProcessors(deps: JobProcessorDependencies) {
         })()
       : session.mode === "GENERAL"
       ? (() => {
-          const result = parseGeneralAssessmentOutput(providerOutput, evidence);
+          const result = parseGeneralAssessmentOutput(providerOutput, evidence, { requireLevels: true });
           return {
             assessmentMode: session.mode,
             estimatedBand: null,
@@ -270,12 +270,12 @@ export function createJobProcessors(deps: JobProcessorDependencies) {
             strengths: result.strengths,
             improvements: result.improvements,
             nextSteps: result.next_steps,
-            promptVersion: "general-session-v1",
+            promptVersion: "general-session-v2",
             rawOutput: result,
           };
         })()
       : (() => {
-          const result = parseAssessmentOutput(providerOutput, evidence);
+          const result = parseAssessmentOutput(providerOutput, evidence, { requireLevels: true });
           return {
             assessmentMode: session.mode,
             estimatedBand: result.estimated_band,
@@ -283,7 +283,7 @@ export function createJobProcessors(deps: JobProcessorDependencies) {
             strengths: result.strengths,
             improvements: result.improvements,
             nextSteps: result.next_steps,
-            promptVersion: "ielts-session-v3",
+            promptVersion: "ielts-session-v4",
             rawOutput: result,
           };
         })();

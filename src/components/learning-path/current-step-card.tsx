@@ -12,7 +12,8 @@ function taskLabel(view: ActivityDto, t: Translate) {
     : t.dynamic(activityTaskLabels[view.activity.type]);
 }
 
-function taskState(view: ActivityDto, t: Translate) {
+/** One task's state in a word or two; the step page and the today card use the same wording. */
+export function taskState(view: ActivityDto, t: Translate) {
   if (view.status === "DONE") return t("Xong");
   if (view.assessmentStatus === "WAITING_ASSESSMENT") return t("Đang chấm bài");
   if (view.assessmentStatus === "ASSESSMENT_FAILED") return t("Chấm bài lỗi, cần thử lại");

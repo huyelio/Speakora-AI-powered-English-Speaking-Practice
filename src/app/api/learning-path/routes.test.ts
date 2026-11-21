@@ -84,8 +84,9 @@ describe("learning path API", () => {
     await acknowledge(body({ stepId, answers: { hello: "hello" } }), params("A1_GREETINGS_VOCAB"));
     expect(mocks.acknowledgeActivity).toHaveBeenCalledWith(user, stepId, "A1_GREETINGS_VOCAB", { hello: "hello" });
 
-    mocks.syncCompletions.mockResolvedValue({ updated: 1 });
-    expect(await (await sync()).json()).toEqual({ updated: 1 });
+    const reward = { stepId, activityId: "A1_GREETINGS_SPEAKING", activityXp: 10, stepXp: 30, stepCompleted: true, totalXp: 40, level: 1, previousLevel: 1 };
+    mocks.syncCompletions.mockResolvedValue({ updated: 1, rewards: [reward] });
+    expect(await (await sync()).json()).toEqual({ updated: 1, rewards: [reward] });
     expect(mocks.syncCompletions).toHaveBeenCalledWith(user);
   });
 

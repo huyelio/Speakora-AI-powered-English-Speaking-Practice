@@ -30,7 +30,7 @@
 - Xây mới Quick Check v2, chuẩn hóa chấm 0–3, grader/rubric mới, hệ thống cấp CEFR.
 - Xây mới hệ thống flashcard, phát âm, luyện nói, hội thoại AI hoặc CMS lớn.
 - Tạo đề thi IELTS/TOEIC, quy đổi band/điểm thi.
-- Hệ thống bài tập ngữ pháp có **chấm điểm, lưu kết quả hoặc dùng kết quả để hoàn thành/mở khóa bước**, SRS hoàn chỉnh, gamification/thông báo nhắc lịch phức tạp. (Trang bài ngữ pháp được phép có 2–3 câu trắc nghiệm *tự kiểm tra*: đáp án do quản trị viên biên soạn, phản hồi đúng/sai hiển thị ngay trên trình duyệt, không gửi về máy chủ, không lưu, không ảnh hưởng lộ trình, XP hay CEFR. Cập nhật 2026-11-15.)
+- Hệ thống bài tập ngữ pháp có **chấm điểm, lưu kết quả hoặc dùng kết quả để hoàn thành/mở khóa bước**, SRS hoàn chỉnh, gamification/thông báo nhắc lịch phức tạp. (Trang bài ngữ pháp được phép có 2–3 câu trắc nghiệm *tự kiểm tra*: đáp án do quản trị viên biên soạn, phản hồi đúng/sai hiển thị ngay trên trình duyệt, không gửi về máy chủ, không lưu, không ảnh hưởng lộ trình, XP hay CEFR. Cập nhật 2026-11-15.) Ngoại lệ đơn giản (cập nhật 2026-11-19): mỗi việc bắt buộc hoàn thành trong lộ trình được +10 XP và hoàn thành bước được thêm +30 XP, mỗi mức chỉ một lần; XP này không đổi `contentLevel` (LP-08) và không tính vào mục tiêu ngày hay chuỗi ngày.
 - Kiểm tra vượt bước, cổng thi cuối chặng, chứng nhận thành thạo hoặc thuật toán ML thích ứng.
 - Lịch học cứng đặt sẵn nhiều tuần, bắt buộc học đúng ngày/giờ.
 

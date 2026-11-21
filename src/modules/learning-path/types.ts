@@ -43,6 +43,23 @@ export type StepDto = {
   activities: ActivityDto[];
   /** Prompts of the SPEAKING activity, read from the bank for the step page only, so learners see what they will answer. */
   speakingPrompts?: string[];
+  /** The following step of the same roadmap, for the step page's "Sang bước tiếp theo"; null on the last step. */
+  nextStep?: { id: string; orderIndex: number; title: string } | null;
+};
+
+/**
+ * XP granted by one roadmap completion: +10 for the task and +30 more when it finished the step. 0 on a replay.
+ * Totals are read after the grant, so `previousLevel < level` means this completion levelled the learner up.
+ */
+export type RoadmapReward = {
+  stepId: string;
+  activityId: string;
+  activityXp: number;
+  stepXp: number;
+  stepCompleted: boolean;
+  totalXp: number;
+  level: number;
+  previousLevel: number;
 };
 
 export type ReviewDto = {

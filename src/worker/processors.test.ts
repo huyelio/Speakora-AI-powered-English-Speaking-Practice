@@ -21,9 +21,9 @@ const assessmentJob: ProcessingJob = {
 const generalOutput = {
   overall_feedback: "Bạn trình bày rõ ràng.",
   criteria: {
-    fluency_coherence: { summary: "Mạch ý rõ.", example: null },
-    lexical_resource: { summary: "Từ phù hợp.", example: null },
-    grammatical_range_accuracy: { summary: "Câu khá chính xác.", example: null },
+    fluency_coherence: { summary: "Mạch ý rõ.", example: null, level: "B1" },
+    lexical_resource: { summary: "Từ phù hợp.", example: null, level: "A2" },
+    grammatical_range_accuracy: { summary: "Câu khá chính xác.", example: null, level: "B1" },
   },
   strengths: ["Rõ ý"],
   improvements: ["Thêm chi tiết"],
@@ -36,9 +36,9 @@ const ieltsOutput = {
   estimated_band: 6.5,
   overall_feedback: "Bạn trình bày khá rõ ràng.",
   criteria: {
-    fluency_coherence: { summary: "Mạch ý rõ.", example: null },
-    lexical_resource: { summary: "Từ phù hợp.", example: null },
-    grammatical_range_accuracy: { summary: "Câu khá chính xác.", example: null },
+    fluency_coherence: { summary: "Mạch ý rõ.", example: null, level: "B1" },
+    lexical_resource: { summary: "Từ phù hợp.", example: null, level: "A2" },
+    grammatical_range_accuracy: { summary: "Câu khá chính xác.", example: null, level: "B1" },
   },
   strengths: ["Rõ ý"],
   improvements: ["Thêm chi tiết"],
@@ -104,6 +104,19 @@ describe("createJobProcessors", () => {
     expect(events).toEqual(["assess:GENERAL", "save", "complete", "reward", "succeed"]);
   });
 
+  it("does not save a model output that lacks a per-criterion level", async () => {
+    const db = assessmentDatabase([]);
+    const { level: _level, ...lexicalWithoutLevel } = generalOutput.criteria.lexical_resource;
+    const provider = {
+      transcribe: vi.fn(),
+      assess: vi.fn(async () => ({ ...generalOutput, criteria: { ...generalOutput.criteria, lexical_resource: lexicalWithoutLevel } })),
+    };
+
+    await createJobProcessors({ db, provider, now: () => new Date("2026-08-21T12:00:00Z") }).runAssessment(assessmentJob).catch(() => undefined);
+
+    expect(db.saveAssessment).not.toHaveBeenCalled();
+  });
+
   it("passes compact stored audio evidence to the General GPT assessment", async () => {
     const db = assessmentDatabase([]);
     db.getTranscriptPairs = vi.fn().mockResolvedValue([{
@@ -166,7 +179,7 @@ describe("createJobProcessors", () => {
     expect(db.saveAssessment).toHaveBeenCalledWith(expect.objectContaining({
       assessmentMode: "IELTS",
       estimatedBand: 6.5,
-      promptVersion: "ielts-session-v3",
+      promptVersion: "ielts-session-v4",
       rawOutput: ieltsOutput,
     }));
   });

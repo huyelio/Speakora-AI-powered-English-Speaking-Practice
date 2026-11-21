@@ -74,6 +74,9 @@ describe.skipIf(!enabled)("learning path PostgreSQL transactions", () => {
       create table user_answers(id uuid primary key default gen_random_uuid(), session_question_id uuid unique, status text);
       create table transcripts(id uuid primary key default gen_random_uuid(), answer_id uuid unique);
       create table session_assessments(id uuid primary key default gen_random_uuid(), session_id uuid unique, assessment_mode text, raw_output jsonb);
+      create table public.xp_events(id uuid primary key default gen_random_uuid(), user_id uuid not null, amount integer not null,
+        event_type text not null constraint xp_events_event_type_check check (event_type in ('ANSWER','SESSION','DAILY_GOAL','FIRST_TOPIC','CONVERSATION')),
+        idempotency_key text not null unique, check ((event_type = 'ANSWER' and amount = 10) or event_type <> 'ANSWER'));
       insert into practice_modes values ('${mode}','GENERAL',true);
       insert into question_types values ('${type}','GENERAL_OPEN_TOPIC',true,15,60);
       insert into topics values ('${topics["social-situations"]}','${mode}','Social Situations','social-situations',true,'INTERMEDIATE'),
@@ -91,6 +94,7 @@ describe.skipIf(!enabled)("learning path PostgreSQL transactions", () => {
       .match(/create or replace function public\.create_general_practice_session[\s\S]*?\$\$;/)![0];
     sql(general);
     sql(readFileSync("supabase/migrations/202611050001_learning_path.sql", "utf8"));
+    sql(readFileSync("supabase/migrations/202611190001_roadmap_rewards.sql", "utf8"));
   }, 30000);
   afterAll(() => { if (enabled) spawnSync("docker", ["rm", "-f", name]); });
 
@@ -163,7 +167,7 @@ describe.skipIf(!enabled)("learning path PostgreSQL transactions", () => {
   it("syncs only a completed, graded, fully transcribed launched session, once (TC-07..11, TC-21, TC-22)", () => {
     const roadmapId = roadmapOf(user);
     const [, sessionId] = sql(`select id, practice_session_id from roadmap_launches where roadmap_id='${roadmapId}' and activity_id='A1_GREETINGS_SPEAKING' order by created_at limit 1`).split("|");
-    const sync = () => sql(`select sync_roadmap_completions('${user}')`);
+    const sync = () => sql(`select sync_roadmap_completions('${user}') ->> 'updated'`);
     expect(sync()).toBe("0");
 
     finish(sessionId, { transcribeAll: false });
@@ -192,14 +196,31 @@ describe.skipIf(!enabled)("learning path PostgreSQL transactions", () => {
     expect(progressCount(user)).toBe("1");
   });
 
+  it("rewards each completion once and the step when its last required task is done", () => {
+    const stepId = stepOf(roadmapOf(user), "UNIT_A1_GREETINGS");
+    const xp = () => sql(`select string_agg(event_type || ':' || amount, ',' order by created_at, event_type) from xp_events where user_id='${user}'`);
+    // The speaking completion synced above already gave its task XP; the step was not complete yet.
+    expect(xp()).toBe("ROADMAP_ACTIVITY:10");
+    const complete = (activityId: string, userId = user) => JSON.parse(sql(`select complete_roadmap_activity('${userId}','${stepId}','${activityId}')`));
+
+    expect(complete("A1_GREETINGS_VOCAB")).toMatchObject({ activity_xp: 10, step_xp: 0, step_completed: false, total_xp: 20, level: 1 });
+    expect(complete("A1_GREETINGS_GRAMMAR")).toMatchObject({ activity_xp: 10, step_xp: 30, step_completed: true, total_xp: 60 });
+    expect(complete("A1_GREETINGS_GRAMMAR")).toMatchObject({ activity_xp: 0, step_xp: 0, step_completed: false, total_xp: 60 });
+    expect(sql(`select count(*) from xp_events where user_id='${user}' and event_type='ROADMAP_STEP' and roadmap_step_id='${stepId}'`)).toBe("1");
+
+    expect(() => complete("A1_GREETINGS_VOCAB", other)).toThrow(/NOT_FOUND/);
+    expect(() => complete("A1_GREETINGS_SPEAKING")).toThrow(/INVALID_ACTIVITY_TYPE/);
+    expect(sql("select count(*) from xp_events")).toBe("4");
+  });
+
   it("ignores a graded session without a General assessment or with a different question set", () => {
     const roadmapId = roadmapOf(user);
     const [, sessionId] = sql(`select id, practice_session_id from roadmap_launches where roadmap_id='${roadmapId}' and activity_id='A1_FAMILY_SPEAKING' and user_id='${user}' order by created_at limit 1`).split("|");
     finish(sessionId, { assess: false });
-    expect(sql(`select sync_roadmap_completions('${user}')`)).toBe("0");
+    expect(sql(`select sync_roadmap_completions('${user}') ->> 'updated'`)).toBe("0");
     sql(`insert into session_assessments(session_id, assessment_mode, raw_output) values ('${sessionId}','GENERAL','{}');
       update roadmap_launches set question_codes = array['X','Y','Z'] where practice_session_id='${sessionId}'`);
-    expect(sql(`select sync_roadmap_completions('${user}')`)).toBe("0");
+    expect(sql(`select sync_roadmap_completions('${user}') ->> 'updated'`)).toBe("0");
   });
 
   it("archives on goal change, keeps completions and still reconciles the old roadmap's session (TC-15, TC-32)", () => {
@@ -214,7 +235,7 @@ describe.skipIf(!enabled)("learning path PostgreSQL transactions", () => {
 
     // The repeat session launched from the archived roadmap finishes later; its activity is already done, so nothing new.
     finish(pending);
-    expect(sql(`select sync_roadmap_completions('${user}')`)).toBe("0");
+    expect(sql(`select sync_roadmap_completions('${user}') ->> 'updated'`)).toBe("0");
     expect(sql(`select count(*) from list_roadmap_launch_states('${user}') where roadmap_id='${old}'`)).toBe("3");
   });
 });

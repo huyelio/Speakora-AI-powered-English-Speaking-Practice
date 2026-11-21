@@ -8,7 +8,9 @@ import {
   buildQuestion, buildRound, isCorrect,
   type PracticeQuestion, type PracticeWord, type VocabAnswers,
 } from "../../modules/learning-path/vocab-practice";
+import type { RoadmapReward } from "../../modules/learning-path/types";
 import { roadmapApi } from "./api";
+import { useCelebrate } from "./celebration";
 
 function canSpeak() {
   return typeof window !== "undefined" && "speechSynthesis" in window;
@@ -36,6 +38,7 @@ function SpeakButton({ text }: { text: string }) {
 export function VocabPractice({ stepId, activityId, words, canPractice }: { stepId: string; activityId: string; words: PracticeWord[]; canPractice: boolean }) {
   const t = useT();
   const router = useRouter();
+  const celebrate = useCelebrate();
   const [queue, setQueue] = useState<PracticeQuestion[] | null>(null);
   const [answers, setAnswers] = useState<VocabAnswers>({});
   const [choice, setChoice] = useState<string | null>(null);
@@ -63,7 +66,8 @@ export function VocabPractice({ stepId, activityId, words, canPractice }: { step
   async function save(sheet: VocabAnswers) {
     setSaving(true);
     try {
-      await roadmapApi(`/activities/${activityId}/acknowledge`, { stepId, answers: sheet });
+      const result = await roadmapApi<{ reward?: RoadmapReward }>(`/activities/${activityId}/acknowledge`, { stepId, answers: sheet });
+      if (result.reward) celebrate?.(result.reward);
       // This component stays mounted through the refresh, so leave the saving state here instead of waiting for it.
       setSaved(true);
       setSaving(false);

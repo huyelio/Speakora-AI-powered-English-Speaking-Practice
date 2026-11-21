@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { EnglishSkill } from "../../modules/profile/english-skills";
 import {
+  englishSkillAxes,
   normalizeEnglishSkillsForRadar,
   type EnglishSkillRadarDatum,
 } from "../../modules/profile/english-skills-visualization";
@@ -13,12 +14,11 @@ import { intlLocale } from "../../i18n/config";
 
 const center = 200;
 const radius = 108;
-const axisVectors = [
-  { x: 0, y: -1 },
-  { x: 1, y: 0 },
-  { x: 0, y: 1 },
-  { x: -1, y: 0 },
-] as const;
+/** One direction per skill, clockwise from the top. */
+const axisVectors = englishSkillAxes.map((_, index) => {
+  const angle = -Math.PI / 2 + (index * 2 * Math.PI) / englishSkillAxes.length;
+  return { x: Math.cos(angle), y: Math.sin(angle) };
+});
 
 function polygonPoints(scale: number) {
   return axisVectors
@@ -62,13 +62,13 @@ export function EnglishSkills({
           <p className="eyebrow">{t("Trình độ hiện tại")}</p>
           <h2 id="english-skills-heading">{t("Kỹ năng tiếng Anh")}</h2>
         </div>
-        <p>{t("Chỉ hiển thị kết quả từ những bài đánh giá bạn đã hoàn thành.")}</p>
+        <p>{t("Ước tính từ các bài luyện nói gần nhất đã được chấm.")}</p>
       </div>
 
       <div className="english-skills-radar-card">
         <figure
           className="english-skills-radar-figure"
-          aria-label={t("Biểu đồ radar trình độ bốn kỹ năng tiếng Anh")}
+          aria-label={t("Biểu đồ trình độ các kỹ năng nói")}
         >
           <div className="english-skills-radar-stage">
             <svg
@@ -118,21 +118,17 @@ export function EnglishSkills({
                 className={`english-skills-axis-label is-${skill.key}`}
                 data-skill-status={skill.status}
                 key={skill.key}
-                aria-label={
-                  skill.status === "ASSESSED" && skill.skill.status === "ASSESSED"
-                    ? `${skill.label}: ${skill.skill.value}, ${skill.skill.scale}`
-                    : undefined
-                }
+                aria-label={`${t.dynamic(skill.label)}: ${t.dynamic(skill.displayValue)}`}
               >
-                <strong>{skill.label}</strong>
-                <span>{skill.displayValue}</span>
+                <strong>{t.dynamic(skill.label)}</strong>
+                <span>{t.dynamic(skill.displayValue)}</span>
               </div>
             ))}
           </div>
           <figcaption>
             {unavailable
               ? t("Không thể tải dữ liệu đánh giá lúc này.")
-              : t("Not assessed nghĩa là kỹ năng chưa có bài đánh giá; vị trí ở tâm chỉ dùng để vẽ biểu đồ, không phải điểm 0.")}
+              : t("Trình độ theo thang CEFR (A1–C2). Kỹ năng chưa có đánh giá nằm ở tâm, không phải điểm 0.")}
           </figcaption>
         </figure>
 
@@ -148,14 +144,14 @@ export function EnglishSkills({
               return (
                 <article className="english-skills-evidence-item" key={datum.key}>
                   <div>
-                    <span>{datum.label}</span>
+                    <span>{t.dynamic(datum.label)}</span>
                     <p>
                       <strong>{datum.skill.value}</strong>
-                      <small>{datum.skill.scale}</small>
+                      <small>CEFR</small>
                     </p>
                   </div>
                   <p>
-                    {datum.skill.source} ·{" "}
+                    {t.dynamic(datum.skill.source)} ·{" "}
                     {new Date(datum.skill.assessedAt).toLocaleDateString(intlLocale(locale), {
                       timeZone: timezone,
                     })}
@@ -168,9 +164,13 @@ export function EnglishSkills({
               );
             })
           ) : (
-            <p className="english-skills-unavailable">
-              {t("Chưa có bài đánh giá kỹ năng nào được hoàn thành.")}
-            </p>
+            <div className="english-skills-unavailable">
+              <p>{t("Hoàn thành một bài luyện nói để xem trình độ từng kỹ năng.")}</p>
+              <Link href="/speaking">
+                {t("Luyện nói ngay")}
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
           )}
         </div>
       </div>

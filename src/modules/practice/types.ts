@@ -1,3 +1,5 @@
+import type { QuickCheckCefr } from "../assessment/quick-check-schema";
+
 export type SessionQuestion = {
   sessionQuestionId: string; sequenceNo: number; id: string; code: string;
   promptText: string; instructionText: string | null; prepSeconds: number; answerSeconds: number;
@@ -104,7 +106,12 @@ export type AuthorizedSession = {
   difficulty: string | null;
 };
 
-export type CriterionFeedback = { summary: string; example: { original: string; corrected: string | null } | null };
+export type CriterionFeedback = {
+  summary: string;
+  example: { original: string; corrected: string | null } | null;
+  /** CEFR estimate of the criterion; absent in results saved before 2026-11-19. */
+  level?: QuickCheckCefr;
+};
 
 export type AnswerReview = {
   sessionQuestionId: string; answerId: string; sequenceNo: number; questionType: string;

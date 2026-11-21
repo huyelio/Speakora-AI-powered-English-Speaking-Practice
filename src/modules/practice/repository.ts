@@ -11,7 +11,7 @@ import { mapReviewRows } from "./review";
 import { effectiveCurrentStreak, learnerLocalDate, levelFromXp } from "../progress/rules";
 import { getAvailableTopics } from "../topics/repository";
 import { rankTopicRecommendations, recommendationTagsForTopic } from "../recommendations/rank";
-import { parseAssessmentOutput } from "../assessment/schema";
+import { isCriterionLevel, parseAssessmentOutput } from "../assessment/schema";
 import { parseQuickCheckOutput } from "../assessment/quick-check-schema";
 import { selectQuickCheckQuestions } from "./quick-check-selection";
 import {
@@ -517,7 +517,8 @@ export async function getGeneralResultExperience(
 
 function mapCriterion(value:unknown):CriterionFeedback{
   if(typeof value==="string")return {summary:value,example:null};
-  const item=value as any;return {summary:item.summary,example:item.example||null};
+  const item=value as any;
+  return {summary:item.summary,example:item.example||null,...(isCriterionLevel(item.level)?{level:item.level}:{})};
 }
 
 export async function getAnswerReview(sessionId:string){
