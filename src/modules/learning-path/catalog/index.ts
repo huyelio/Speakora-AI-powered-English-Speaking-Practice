@@ -1,8 +1,8 @@
 import { a1DailyCommunicationUnits } from "./a1-daily-communication";
 import type { CatalogUnit } from "./types";
 
-/** Raise when any unit or activity changes. Saved on each roadmap so its origin stays traceable. */
-export const catalogVersion = "2026-11-15.1";
+/** Raise when any unit or activity changes. Saved on each roadmap so its origin stays traceable; "+gen" marks generated steps. */
+export const catalogVersion = "2026-11-21.1+gen";
 
 export const catalogUnits: readonly CatalogUnit[] = [...a1DailyCommunicationUnits];
 

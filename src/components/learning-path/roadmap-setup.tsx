@@ -112,6 +112,7 @@ export function RoadmapSetup({ initial, current, levelSource }: Props) {
               </label>
             ))}
           </div>
+          {current && <small className="lp-muted">{t("Đổi thời gian chỉ thay đổi các việc chưa làm trong kế hoạch hôm nay; các bước và việc đã xong được giữ.")}</small>}
         </fieldset>
 
         {error && <p className="lp-error" role="alert">{error}</p>}
@@ -155,11 +156,14 @@ export function RoadmapSetup({ initial, current, levelSource }: Props) {
                     <div>
                       <strong>{t.dynamic(step.title)}</strong>
                       <p>{t.dynamic(step.objective)}</p>
-                      <small>{t.dynamic(reasonLabels[step.reason])} · {t("khoảng {0} phút", step.estimatedMinutes)}</small>
+                      <small>
+                        {t.dynamic(reasonLabels[step.reason])}{step.preferredTopic ? ` · ${t("Chủ đề bạn thích")}` : ""}
+                      </small>
                     </div>
                   </li>
                 ))}
               </ol>
+              {preview.skippedKnown > 0 && <p className="lp-muted">{t("Đã bỏ qua {0} bước bạn đã học xong.", preview.skippedKnown)}</p>}
               {current && <p className="lp-muted">{t("Lộ trình cũ được lưu lại; các hoạt động đã hoàn thành vẫn được giữ.")}</p>}
               <div className="lp-actions">
                 <button className="a5-btn" type="button" disabled={pending !== null} onClick={() => void confirm()}>

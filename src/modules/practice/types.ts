@@ -48,6 +48,8 @@ export type SpeakingPronunciationFeedback = {
   fillerCount?: number;
   repetitionCount?: number;
   examples?: string[];
+  /** Estimated CEFR level from the mean Azure accuracy; set only when at least one answer was analyzed. */
+  level?: QuickCheckCefr;
 };
 
 export type SpeakingPronunciationWord = {

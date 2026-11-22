@@ -54,7 +54,7 @@ function unit(input: UnitInput): CatalogUnit {
     VOCABULARY: activityId("VOCAB"), GRAMMAR: activityId("GRAMMAR"), FLUENCY: activityId("SPEAKING"), COHERENCE: activityId("SPEAKING"),
   };
   return {
-    id: input.id, version: 1, status: "PUBLISHED", goalCodes: ["DAILY_COMMUNICATION"], contentLevel: "A1",
+    id: input.id, version: 1, status: "PUBLISHED", goalCodes: ["DAILY_COMMUNICATION", "SOCIAL"], contentLevel: "A1",
     title: input.title, objective: input.objective, orderIndex: input.orderIndex,
     prerequisites: input.prerequisites.map((unitId) => ({ unitId, unitVersion: 1 })),
     activities, reviewMap,

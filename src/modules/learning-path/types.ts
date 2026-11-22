@@ -2,6 +2,7 @@ import type { CefrLevel } from "../profile/types";
 import type { CatalogActivity, CatalogUnit, ReviewSkillTag, RoadmapGoalCode } from "./catalog/types";
 import type { ContentGap, SelectionReason } from "./select-units";
 import type { ActivityView, PageState, StepStatus } from "./step-status";
+import type { TodayPlan } from "./today-plan";
 
 export type RoadmapSettings = { goalCode: RoadmapGoalCode; contentLevel: CefrLevel; minutesPerDay: number };
 
@@ -11,6 +12,8 @@ export type PreviewStep = {
   title: string;
   objective: string;
   reason: SelectionReason;
+  /** The step's topic is one the learner picked in their profile. */
+  preferredTopic: boolean;
   activityTypes: CatalogActivity["type"][];
   estimatedMinutes: number;
 };
@@ -19,6 +22,8 @@ export type RoadmapPreview = {
   pageState: "READY" | "NO_CONTENT";
   steps: PreviewStep[];
   gaps: ContentGap[];
+  /** Generated steps left out because the learner already finished their required work. */
+  skippedKnown: number;
   availableChoices: { goalCode: RoadmapGoalCode; contentLevel: CefrLevel }[];
 };
 
@@ -27,6 +32,17 @@ export type ActivityDto = ActivityView & {
   canAcknowledge: boolean;
   /** SPEAKING of the ACTIVE roadmap may be launched. */
   canLaunch: boolean;
+  /** An open review suggestion for this activity (report §3.6), with the review session already launched for it. */
+  review: ActivityReview | null;
+};
+
+export type ActivityReview = {
+  tag: ReviewSkillTag;
+  sourceSessionId: string;
+  /** SPEAKING only: the latest REVIEW session for this suggestion and its state. */
+  sessionId: string | null;
+  assessmentStatus: ActivityView["assessmentStatus"];
+  inProgress: boolean;
 };
 
 export type StepDto = {
@@ -82,6 +98,8 @@ export type LearningPathOverview = {
   steps: StepDto[];
   /** At most one suggestion, shown inside the current-step card. */
   review: ReviewDto | null;
+  /** Today's plan fitted to the daily minutes (report §3.4.2); null without a roadmap. */
+  today: TodayPlan | null;
 };
 
 export type StoredStep = {

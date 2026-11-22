@@ -45,6 +45,16 @@ export async function loadPublishedLessons(slugs: readonly string[]): Promise<Ma
   }));
 }
 
+/** Every PUBLISHED lesson as a snapshot with its topic id, for the roadmap step generator. */
+export async function loadAllPublishedLessons(): Promise<{ lesson: GrammarLessonSnapshot; topicId: string | null }[]> {
+  const { data, error } = await db().from("grammar_items").select(columns).eq("status", "PUBLISHED");
+  if (error) throw new Error("Unable to load grammar lessons.");
+  return (data ?? []).map((row: Record<string, unknown>) => {
+    const item = itemFromDb(row);
+    return { lesson: toSnapshot(item), topicId: item.topicId };
+  });
+}
+
 export async function getLearnedAt(userId: string, itemId: string): Promise<string | null> {
   const { data, error } = await db().from("grammar_progress").select("learned_at").eq("user_id", userId).eq("grammar_item_id", itemId).maybeSingle();
   if (error) throw new Error("Unable to load grammar progress.");

@@ -4,6 +4,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useRef, useState } from "react";
 import { useT } from "../../i18n/client";
+import type { ReviewSkillTag } from "../../modules/learning-path/catalog/types";
 import type { RoadmapReward } from "../../modules/learning-path/types";
 import { roadmapApi } from "./api";
 import { useCelebrate } from "./celebration";
@@ -43,7 +44,9 @@ export function AcknowledgeButton({ stepId, activityId }: { stepId: string; acti
  * Opens the assigned speaking session. The server picks the questions and binds the session to this activity;
  * the request id is kept across retries so a lost response cannot create a second session.
  */
-export function SpeakingLaunch({ stepId, activityId, label, repeat = false }: { stepId: string; activityId: string; label: string; repeat?: boolean }) {
+export function SpeakingLaunch({ stepId, activityId, label, repeat = false, review }: {
+  stepId: string; activityId: string; label: string; repeat?: boolean; review?: { sourceSessionId: string; tag: ReviewSkillTag };
+}) {
   const t = useT();
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -56,7 +59,7 @@ export function SpeakingLaunch({ stepId, activityId, label, repeat = false }: { 
     setError("");
     try {
       requestId.current ??= crypto.randomUUID();
-      const result = await roadmapApi<{ nextUrl: string }>(`/activities/${activityId}/launch`, { stepId, requestId: requestId.current, repeat });
+      const result = await roadmapApi<{ nextUrl: string }>(`/activities/${activityId}/launch`, { stepId, requestId: requestId.current, repeat, ...(review ? { review } : {}) });
       router.push(result.nextUrl);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : t("Không thể tạo phiên. Hãy thử lại."));
@@ -71,5 +74,34 @@ export function SpeakingLaunch({ stepId, activityId, label, repeat = false }: { 
       </button>
       {error && <p className="lp-error" role="alert">{error}</p>}
     </>
+  );
+}
+
+/** "Mình đã ôn xong" for a grammar review: a separate record, the original completion stays as it is. */
+export function ReviewDoneButton({ stepId, activityId, sourceSessionId }: { stepId: string; activityId: string; sourceSessionId: string }) {
+  const t = useT();
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+
+  async function done() {
+    setPending(true);
+    setError("");
+    try {
+      await roadmapApi("/reviews", { stepId, activityId, sourceSessionId });
+      router.refresh();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : t("Không thể lưu tiến độ. Vui lòng thử lại."));
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="lp-activity-actions">
+      <button className="a5-btn" type="button" disabled={pending} onClick={() => void done()}>
+        <Check aria-hidden="true" size={18} />{pending ? t("Đang lưu…") : t("Mình đã ôn xong")}
+      </button>
+      {error && <p className="lp-error" role="alert">{error}</p>}
+    </div>
   );
 }

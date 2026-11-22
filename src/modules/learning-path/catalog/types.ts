@@ -1,8 +1,10 @@
 import type { GrammarLessonSnapshot } from "../../grammar/types";
 import type { CefrLevel } from "../../profile/types";
 
-/** Roadmap goals that have published content. `CORE` units serve every goal. */
-export const roadmapGoalCodes = ["DAILY_COMMUNICATION"] as const;
+/** Roadmap goals, one per profile learning need except IELTS and TOEIC. `CORE` units serve every goal. */
+export const roadmapGoalCodes = [
+  "DAILY_COMMUNICATION", "SOCIAL", "TRAVEL", "WORK", "INTERVIEW", "STUDY", "STUDY_ABROAD", "PRESENTATION", "SELF_DEVELOPMENT",
+] as const;
 export type RoadmapGoalCode = (typeof roadmapGoalCodes)[number];
 export type CatalogGoalCode = RoadmapGoalCode | "CORE";
 

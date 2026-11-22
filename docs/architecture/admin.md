@@ -19,7 +19,8 @@ The account must already exist (sign up first). Each grant or revoke is written 
 
 The server uses the service-role key, so RLS does not protect admin data. Every entry point checks the role in code:
 
-- **Middleware** (`middleware.ts`, `src/lib/supabase/auth-middleware.ts`) only redirects signed-out visitors from `/admin` to sign-in. It does not read the role, which would cost a database query on every request.
+- **Middleware** (`src/middleware.ts`, `src/lib/supabase/auth-middleware.ts`) only redirects signed-out visitors from `/admin` to sign-in. It does not read the role, which would cost a database query on every request. (Until 2026-11-21 the file sat at the repository root, where Next.js ignores it because the app lives in `src/`; the layout's own redirect covered for it.)
+- **Language.** The middleware sets the `x-speakora-locale: en` request header on `/admin`, and `getLocale()` prefers it over the cookie, so the admin area is always English whatever the account's language.
 - **Pages.** `src/app/admin/layout.tsx` calls `checkAdmin()` from `src/modules/admin/auth.ts`. A signed-in non-admin gets a 404, so the area is not advertised.
 - **APIs.** Every `src/app/api/admin/**/route.ts` handler returns `adminRequest(...)` from `src/modules/admin/http.ts`:
   - no user → 401 `UNAUTHORIZED`

@@ -2,6 +2,8 @@ export const locales = ["vi", "en"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "vi";
 export const LOCALE_COOKIE = "speakora-locale";
+/** Set by the middleware on /admin requests: the admin area is always English, whatever the account's language. */
+export const LOCALE_HEADER = "x-speakora-locale";
 
 export function parseLocale(value: unknown): Locale {
   return locales.includes(value as Locale) ? value as Locale : defaultLocale;

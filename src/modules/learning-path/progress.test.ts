@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { catalogUnits } from "./catalog";
 import type { CatalogUnit } from "./catalog/types";
 import { catalogVersionOf } from "./test-fixtures";
-import { deriveReviewSuggestions } from "./review";
+import { deriveReviewSuggestions, reviewLaunch } from "./review";
 import {
   currentStepIndex, deriveActivityView, derivePageState, deriveStepStatus,
   type Completion, type LaunchState,
@@ -85,5 +85,23 @@ describe("deriveReviewSuggestions", () => {
     const pending = launch(greetings, { sessionStatus: "PROCESSING", createdAt: "2026-11-03T00:00:00Z" });
     expect(deriveReviewSuggestions(steps, [old, pending])).toHaveLength(1);
     expect(deriveReviewSuggestions(steps, [old, newer])).toEqual([]);
+  });
+
+  it("is cleared by a review done for it, without touching other suggestions (report §3.6)", () => {
+    const graded = launch(greetings, { sessionStatus: "COMPLETED", hasAssessment: true, recommendationTags: ["GRAMMAR", "FLUENCY"] });
+    const done = [{ sourceSessionId: graded.sessionId, targetActivityId: id(greetings, "GRAMMAR_TIP") }];
+    expect(deriveReviewSuggestions(steps, [graded], done).map((entry) => entry.tag)).toEqual(["FLUENCY"]);
+    // A review of an older session does not clear the suggestion of a newer one.
+    expect(deriveReviewSuggestions(steps, [graded], [{ sourceSessionId: "older", targetActivityId: id(greetings, "GRAMMAR_TIP") }])).toHaveLength(2);
+  });
+
+  it("finds the review session of a suggestion, and never counts it as the activity's own session", () => {
+    const graded = launch(greetings, { sessionStatus: "COMPLETED", hasAssessment: true, recommendationTags: ["FLUENCY"], createdAt: "2026-11-01T00:00:00Z" });
+    const review = launch(greetings, { purpose: "REVIEW", reviewSourceSessionId: graded.sessionId, createdAt: "2026-11-02T00:00:00Z" });
+    const [suggestion] = deriveReviewSuggestions(steps, [graded, review]);
+    expect(suggestion.sourceSessionId).toBe(graded.sessionId);
+    expect(reviewLaunch([graded, review], suggestion, 1)?.sessionId).toBe(review.sessionId);
+    const speaking = views(greetings, [], [graded, review]).find((view) => view.activity.type === "SPEAKING")!;
+    expect(speaking.latestSessionId).toBe(graded.sessionId);
   });
 });

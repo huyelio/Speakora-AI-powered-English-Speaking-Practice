@@ -19,7 +19,23 @@ The learning path is a coordination layer. It orders existing lessons into numbe
 
 Units live in the repo as typed constants, like the conversation scenarios. Each unit has exactly one required VOCAB, GRAMMAR_TIP and SPEAKING activity, plus optional PRONUNCIATION and ROLEPLAY. SPEAKING names a GENERAL topic slug and reviewed `questions.code` values; the server resolves them to IDs at launch. GRAMMAR_TIP names a lesson of the [grammar library](grammar.md) by its never-changing slug (`source: { kind: "GRAMMAR_ITEM", slug }`). Changing what must be learned (words, lesson, question set) raises the activity `version`; the move from hard-coded patterns to library lessons raised every GRAMMAR_TIP to v2 (catalog `2026-11-15.1`). Later admin edits to a lesson do not. A completion only counts for the same id and version. `catalogVersion` is saved on each roadmap.
 
-The only branch is "Giao tiếp hằng ngày", A1, six units. `GENERAL_SOCIAL_SITUATIONS_B_006..008` were added to `raw_data/General English Topics.csv` for it. The authored vocabulary, the grammar lessons (`a1-greetings` … `a1-free-time` in `scripts/grammar/seed.json`) and the A1 fit of each question still need the team's content review.
+The written branch is "Giao tiếp hằng ngày", A1, six units (also offered for SOCIAL). `GENERAL_SOCIAL_SITUATIONS_B_006..008` were added to `raw_data/General English Topics.csv` for it. The authored vocabulary, the grammar lessons (`a1-greetings` … `a1-free-time` in `scripts/grammar/seed.json`) and the A1 fit of each question still need the team's content review.
+
+**Generated steps (2026-11-21).** The report promises steps that depend on the learner's needs, level and what they already know (§1.4, §2.4). The product owner chose generated content without a manual review ([plan](../plans/2026-11-21-learning-path-report-flows.md)).
+
+- **Goals.** There are nine (`roadmapGoalCodes`), one per profile learning need except IELTS and TOEIC (`goals.ts`). Each lists its GENERAL topics in priority order (`goal-topics.ts`).
+- **Generator.** On preview and confirm, `generateUnits` (`generate-units.ts`, pure) builds one step per topic of the goal: the learner's preferred topics first, then the goal's order. Topics a written step already covers are skipped.
+- **What each generated step contains:**
+  - three ACTIVE questions at the difficulty the level maps to (A1–A2 BEGINNER, B1–B2 INTERMEDIATE, C1–C2 ADVANCED). The upper level of a band takes the next three, so A1 and A2 differ.
+  - 4–8 words: the level first, then one level below, then one above.
+  - a PUBLISHED grammar lesson at or below the level. Ranking: the closest level first, then the topic, then one the learner has not learned. A lesson is used once per roadmap.
+  - a pronunciation link.
+- **Gaps.** A topic short of content is a gap.
+- **Already known.** A step whose required work is all done is left out and counted as `skippedKnown`.
+- **Ids.** Unit ids are `GEN_<LEVEL>_<TOPIC>`. Activity ids add a hash of their content ids, so changed content gets a new id and an old completion does not carry over.
+- **Size.** A roadmap keeps at most 10 steps (`maximumRoadmapUnits`).
+- **Unchanged.** Snapshots, launch and sync are as before, because they read `topicSlug` and `questionCodes` from the snapshot.
+- **Content today.** It supports A1–B2. C1–C2 stay `NO_CONTENT` until ADVANCED questions exist. Lessons above A1 come from `npm run grammar:generate` (see [Grammar library](grammar.md)).
 
 ## Data
 
@@ -63,8 +79,26 @@ Only the call that records a completion grants XP, so completions saved before t
 **Reads.** `getLearningPathOverview` is read-only. It loads the roadmap, steps, completions and `list_roadmap_launch_states`, then derives everything in `buildOverview`:
 - **Step status.** COMPLETED means every required activity is done ("Hoàn thành bước học", never a level claim).
 - **Current step.** The earliest step that is not completed. Steps are not locked, so work done ahead on a later step is saved and shows on that step's node, but it never moves the current step, the walked part of the road or the today card.
-- **Reviews.** The skill tags (VOCABULARY, GRAMMAR, FLUENCY, COHERENCE) of the latest graded launched session map through the unit's `reviewMap`. Topic tags never suggest a review. A newer graded session without the tag clears the suggestion.
-- **Hôm nay học gì?** The current step's required activities as a checklist, with one button to the next one not done (speaking that is being assessed is skipped) and at most one review hint. The next step is only suggested once the current one is completed. Nothing is stored. The daily minutes are a setting shown to the learner; they no longer trim the list (changed 2026-11-08 after a usability review: a mixed list across steps was confusing).
+- **Reviews.** The skill tags (VOCABULARY, GRAMMAR, FLUENCY, COHERENCE) of the latest graded launched session map through the unit's `reviewMap`. Topic tags never suggest a review. A newer graded session without the tag clears the suggestion, and so does a review recorded for it (see Review below).
+- **Hôm nay học gì?** Since 2026-11-21 this is today's plan (`today-plan.ts`, report §3.4.2), built in memory from the overview and the plan stored for the learner's local day:
+  - at most one review first, then the current step's open work, then the next step's work (knowledge first), but only once the current step's work is all planned;
+  - an item joins only if its minutes fit what is left, speaking is never split, and at most four items are active;
+  - done items stay, work finished today outside the plan uses today's minutes, and a planned item no longer chosen is CANCELLED but kept;
+  - when nothing planned is left, the card offers "Học thêm" or, if nothing fit at all, "Học vượt dự kiến" with the shortest task.
+
+**Review (report §3.6, 2026-11-21).** A review is recorded in `roadmap_review_completions`, one per suggestion (source session and target activity). It never touches the original completion and earns no XP.
+
+- **Knowledge.** `POST /reviews` accepts only the suggestion the server derives now. VOCAB needs the practice passed again; GRAMMAR needs "Mình đã ôn xong". Recorded by `complete_roadmap_review`.
+- **Before the activity is done.** Finishing the activity also records the review, so the learner does it once.
+- **Speaking.** The launch takes `review: {sourceSessionId, tag}`, and `create_roadmap_practice_session` creates a new `purpose = 'REVIEW'` session (it resumes only an in-progress review of the same suggestion). `sync_roadmap_completions` records the review once that session is graded under the usual conditions.
+- **Activity state.** REVIEW launches never stand for the activity's own state.
+- **Step page.** It shows the review box on the target task.
+
+**Daily plan storage.** `roadmap_daily_plans` holds one row per user and local day (`learnerLocalDate`, profile timezone), with the roadmap, its revision, the minutes and the items.
+
+- **Saving.** `POST /sync` reconciles and saves it through `save_roadmap_daily_plan`, which checks the ACTIVE roadmap, at most four active items and one review, and the expected revision. One retry on `CONFLICT_REVISION`.
+- **Reading.** Page GETs only read.
+- **Minutes change.** Changing the minutes re-plans only the unfinished items (UC-13 5a).
 
 The overview page shows the settings line, then the steps as stops on a winding road (the walked part is olive, the current stop is ringed by its task progress) beside the "Hôm nay học gì?" card and the "Đã xong x/y bước" count. It plays short animations on load, and once for anything that became done since that browser last showed the roadmap (a `localStorage` snapshot per roadmap; display only, never a source of progress). `prefers-reduced-motion` turns them off. The step page (`step-detail.tsx`, `step-tasks.tsx`) shows the required tasks one at a time. A sticky 260 px sidebar holds the step's number, status and title (no objective), the "Đã xong x/y việc" bar, the tasks as a vertical list of tabs and the "Luyện thêm" links. Each tab shows only the task name and a dot (✓ done, ● started, ○ not started) joined by an olive road; a pending or failed assessment adds one line. The selected task's panel fills the right column, with no heading of its own. Below 860 px the sidebar dissolves into one column and the tabs become a row of pills. The order is a suggestion: any tab can be opened, and `#<activityId>` in the URL selects that task. A finished task offers "Tiếp: …" to the next unfinished one. A completed step shows a banner with "Sang Bước N" (`StepDto.nextStep`). Each completion opens a full-screen reward overlay (`celebration.tsx`): the XP counts up, the level bar fills, and there is a synthesized chime that can be muted (`localStorage`) and confetti. A finished step also gets the bonus and a link to the next step. `prefers-reduced-motion` drops the motion and keeps the numbers. Speaking rewards are celebrated when `ProgressSync` records them on the step page. The page previews the speaking prompts (read from the bank by code); pronunciation and role-play are the "Luyện thêm" links in the sidebar. The dashboard shows the same card: with an ACTIVE roadmap it replaces the next-lesson card; without one, the next-lesson card stays and a small "Tạo lộ trình" prompt is added.
 

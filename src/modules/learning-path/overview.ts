@@ -1,14 +1,31 @@
-import { deriveReviewSuggestions } from "./review";
+import { deriveReviewSuggestions, reviewLaunch, type ReviewDone } from "./review";
 import {
   currentStepIndex, deriveActivityView, derivePageState, deriveStepStatus,
   type Completion, type LaunchState,
 } from "./step-status";
-import type { LearningPathOverview, ReviewDto, RoadmapSummary, StepDto, StoredStep } from "./types";
+import type { ActivityReview, LearningPathOverview, ReviewDto, RoadmapSummary, StepDto, StoredStep } from "./types";
+
+function launchStatus(sessionStatus: LaunchState["sessionStatus"], hasAssessment: boolean): ActivityReview["assessmentStatus"] {
+  if (sessionStatus === "FAILED") return "ASSESSMENT_FAILED";
+  if (sessionStatus === "COMPLETED" && hasAssessment) return "ASSESSMENT_AVAILABLE";
+  return sessionStatus === "PROCESSING" || sessionStatus === "COMPLETED" ? "WAITING_ASSESSMENT" : null;
+}
 
 /** Builds step DTOs from the stored snapshots, never from the live catalog (spec §7.6). */
-export function mapSteps(steps: readonly StoredStep[], roadmapActive: boolean, completions: readonly Completion[], launches: readonly LaunchState[]): StepDto[] {
-  const reviewTargets = new Set(deriveReviewSuggestions(steps.map((step) => ({ stepId: step.id, unit: step.snapshot })), launches)
-    .map((suggestion) => `${suggestion.stepId}:${suggestion.targetActivityId}`));
+export function mapSteps(
+  steps: readonly StoredStep[], roadmapActive: boolean, completions: readonly Completion[], launches: readonly LaunchState[], reviewsDone: readonly ReviewDone[] = [],
+): StepDto[] {
+  const suggestions = deriveReviewSuggestions(steps.map((step) => ({ stepId: step.id, unit: step.snapshot })), launches, reviewsDone);
+  const reviewOf = (stepId: string, activityId: string, version: number): ActivityReview | null => {
+    const suggestion = suggestions.find((entry) => entry.stepId === stepId && entry.targetActivityId === activityId);
+    if (!suggestion) return null;
+    const launch = reviewLaunch(launches, suggestion, version);
+    return {
+      tag: suggestion.tag, sourceSessionId: suggestion.sourceSessionId, sessionId: launch?.sessionId ?? null,
+      assessmentStatus: launch ? launchStatus(launch.sessionStatus, launch.hasAssessment) : null,
+      inProgress: launch?.sessionStatus === "IN_PROGRESS",
+    };
+  };
   return [...steps].sort((left, right) => left.order_index - right.order_index).map((step) => {
     const views = step.snapshot.activities.map((activity) => deriveActivityView(activity, completions, launches));
     return {
@@ -21,11 +38,12 @@ export function mapSteps(steps: readonly StoredStep[], roadmapActive: boolean, c
       objective: step.snapshot.objective,
       reason: step.selection_reason,
       status: deriveStepStatus(views),
-      reviewSuggested: views.some((view) => reviewTargets.has(`${step.id}:${view.activity.id}`)),
+      reviewSuggested: views.some((view) => suggestions.some((entry) => entry.stepId === step.id && entry.targetActivityId === view.activity.id)),
       activities: views.map((view) => ({
         ...view,
         canAcknowledge: roadmapActive && view.status !== "DONE" && (view.activity.type === "VOCAB" || view.activity.type === "GRAMMAR_TIP"),
         canLaunch: roadmapActive && view.activity.type === "SPEAKING",
+        review: roadmapActive ? reviewOf(step.id, view.activity.id, view.activity.version) : null,
       })),
     };
   });
@@ -40,15 +58,16 @@ export function buildOverview(input: {
   steps: readonly StoredStep[];
   completions: readonly Completion[];
   launches: readonly LaunchState[];
+  reviewsDone?: readonly ReviewDone[];
 }): LearningPathOverview {
   const { roadmap } = input;
   if (!roadmap) {
-    return { pageState: "EMPTY", roadmap: null, progress: { completedSteps: 0, totalSteps: 0 }, currentStepId: null, steps: [], review: null };
+    return { pageState: "EMPTY", roadmap: null, progress: { completedSteps: 0, totalSteps: 0 }, currentStepId: null, steps: [], review: null, today: null };
   }
-  const steps = mapSteps(input.steps, true, input.completions, input.launches);
+  const steps = mapSteps(input.steps, true, input.completions, input.launches, input.reviewsDone);
   const statuses = steps.map((step) => step.status);
   const current = currentStepIndex(statuses);
-  const [first] = deriveReviewSuggestions(input.steps.map((step) => ({ stepId: step.id, unit: step.snapshot })), input.launches)
+  const [first] = deriveReviewSuggestions(input.steps.map((step) => ({ stepId: step.id, unit: step.snapshot })), input.launches, input.reviewsDone)
     .sort((left, right) => steps.findIndex((step) => step.id === left.stepId) - steps.findIndex((step) => step.id === right.stepId));
   const reviewStep = first ? steps.find((step) => step.id === first.stepId) : undefined;
   const target = reviewStep?.activities.find((activity) => activity.activity.id === first.targetActivityId);
@@ -63,5 +82,6 @@ export function buildOverview(input: {
     currentStepId: current === null ? null : steps[current].id,
     steps,
     review,
+    today: null,
   };
 }

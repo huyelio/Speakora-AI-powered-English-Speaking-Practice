@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { catalogUnits } from "./catalog";
 import type { CatalogUnit } from "./catalog/types";
-import { availableChoices, selectRoadmapUnits } from "./select-units";
+import { maximumRoadmapUnits, selectRoadmapUnits } from "./select-units";
 
 const all = () => true;
 const a1 = { goalCode: "DAILY_COMMUNICATION", contentLevel: "A1" } as const;
@@ -72,7 +72,8 @@ describe("selectRoadmapUnits", () => {
     ]);
   });
 
-  it("offers only the goal and level pairs that have content", () => {
-    expect(availableChoices(catalogUnits, all)).toEqual([{ goalCode: "DAILY_COMMUNICATION", contentLevel: "A1" }]);
+  it("keeps at most the first ten steps in order", () => {
+    const many = Array.from({ length: 12 }, (_, index) => unit(`U${index + 1}`, index + 1));
+    expect(selectRoadmapUnits(many, a1, all).units.map((entry) => entry.unit.id)).toEqual(many.slice(0, maximumRoadmapUnits).map((entry) => entry.id));
   });
 });

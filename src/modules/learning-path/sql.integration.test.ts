@@ -95,6 +95,7 @@ describe.skipIf(!enabled)("learning path PostgreSQL transactions", () => {
     sql(general);
     sql(readFileSync("supabase/migrations/202611050001_learning_path.sql", "utf8"));
     sql(readFileSync("supabase/migrations/202611190001_roadmap_rewards.sql", "utf8"));
+    sql(readFileSync("supabase/migrations/202611210001_learning_path_report_flows.sql", "utf8"));
   }, 30000);
   afterAll(() => { if (enabled) spawnSync("docker", ["rm", "-f", name]); });
 
@@ -223,6 +224,52 @@ describe.skipIf(!enabled)("learning path PostgreSQL transactions", () => {
     expect(sql(`select sync_roadmap_completions('${user}') ->> 'updated'`)).toBe("0");
   });
 
+  it("records each review once: knowledge acknowledged, speaking only from a new graded REVIEW session (report §3.6)", () => {
+    const roadmapId = roadmapOf(user);
+    const stepId = stepOf(roadmapId, "UNIT_A1_GREETINGS");
+    const source = sql(`select practice_session_id from roadmap_launches where roadmap_id='${roadmapId}' and activity_id='A1_GREETINGS_SPEAKING' order by created_at limit 1`);
+    const review = (userId: string, activityId: string, sourceId = source) =>
+      `select complete_roadmap_review('${userId}','${stepId}','${activityId}','GRAMMAR','${sourceId}') ->> 'recorded'`;
+    expect(sql(review(user, "A1_GREETINGS_GRAMMAR"))).toBe("true");
+    expect(sql(review(user, "A1_GREETINGS_GRAMMAR"))).toBe("false");
+    expect(() => sql(review(user, "A1_GREETINGS_SPEAKING"))).toThrow(/INVALID_ACTIVITY_TYPE/);
+    expect(() => sql(review(user, "A1_GREETINGS_VOCAB", request()))).toThrow(/NOT_FOUND/);
+    expect(() => sql(review(other, "A1_GREETINGS_VOCAB"))).toThrow(/NOT_FOUND/);
+
+    const reviewLaunch = (requestId = request()) => `select session_id || ',' || resumed from create_roadmap_practice_session('${user}','${roadmapId}','${stepId}',
+      'A1_GREETINGS_SPEAKING','${requestId}','h',false,'${source}','FLUENCY')`;
+    const [reviewSession, resumed] = sql(reviewLaunch()).split(",");
+    expect(resumed).toBe("false");
+    expect(reviewSession).not.toBe(source);
+    expect(sql(reviewLaunch()).split(",")).toEqual([reviewSession, "true"]);
+    expect(sql(`select purpose || ',' || review_tag from roadmap_launches where practice_session_id='${reviewSession}'`)).toBe("REVIEW,FLUENCY");
+    expect(() => sql(`select * from create_roadmap_practice_session('${user}','${roadmapId}','${stepId}','A1_GREETINGS_SPEAKING','${request()}','h',false,'${request()}','FLUENCY')`))
+      .toThrow(/NOT_FOUND/);
+
+    const sync = () => sql(`select sync_roadmap_completions('${user}') ->> 'updated'`);
+    expect(sync()).toBe("0");
+    finish(reviewSession);
+    expect(sync()).toBe("1");
+    expect(sync()).toBe("0");
+    expect(sql(`select completion_source || ',' || review_session_id from roadmap_review_completions where user_id='${user}' and target_activity_id='A1_GREETINGS_SPEAKING'`))
+      .toBe(`SOURCE_SESSION,${reviewSession}`);
+  });
+
+  it("saves one daily plan per learner and day at the expected revision, within the report's limits", () => {
+    const roadmapId = roadmapOf(user);
+    const item = (kind: string, state = "PLANNED") => ({ kind, state, activityId: "A1_GREETINGS_VOCAB" });
+    const save = (items: unknown[], expected: number | null, userId = user) =>
+      `select save_roadmap_daily_plan('${userId}','2026-11-21','Asia/Ho_Chi_Minh','${roadmapId}',1,15,${expected ?? "null"},'${quote(JSON.stringify(items))}'::jsonb) ->> 'revision'`;
+    expect(sql(save([item("ACTIVITY")], null))).toBe("1");
+    expect(() => sql(save([item("ACTIVITY")], null))).toThrow(/CONFLICT_REVISION/);
+    expect(sql(save([item("ACTIVITY", "DONE"), item("ACTIVITY")], 1))).toBe("2");
+    expect(() => sql(save([item("ACTIVITY")], 1))).toThrow(/CONFLICT_REVISION/);
+    expect(() => sql(save(Array(5).fill(item("ACTIVITY")), 2))).toThrow(/INVALID_INPUT/);
+    expect(sql(save([...Array(4).fill(item("ACTIVITY")), item("ACTIVITY", "CANCELLED")], 2))).toBe("3");
+    expect(() => sql(save([item("REVIEW"), item("REVIEW")], 3))).toThrow(/INVALID_INPUT/);
+    expect(() => sql(save([item("ACTIVITY")], null, other))).toThrow(/ROADMAP_NOT_ACTIVE/);
+  });
+
   it("archives on goal change, keeps completions and still reconciles the old roadmap's session (TC-15, TC-32)", () => {
     const old = roadmapOf(user);
     const pending = sql(`select practice_session_id from roadmap_launches where roadmap_id='${old}' and purpose='REPEAT' limit 1`);
@@ -236,6 +283,6 @@ describe.skipIf(!enabled)("learning path PostgreSQL transactions", () => {
     // The repeat session launched from the archived roadmap finishes later; its activity is already done, so nothing new.
     finish(pending);
     expect(sql(`select sync_roadmap_completions('${user}') ->> 'updated'`)).toBe("0");
-    expect(sql(`select count(*) from list_roadmap_launch_states('${user}') where roadmap_id='${old}'`)).toBe("3");
+    expect(sql(`select count(*) from list_roadmap_launch_states('${user}') where roadmap_id='${old}'`)).toBe("4");
   });
 });

@@ -7,7 +7,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("../../lib/supabase/server", () => ({ getSupabaseAdminClient }));
 
 import { RoadmapError } from "./errors";
-import { acknowledgeActivity, confirmRoadmap, getLearningPathOverview, launchSpeaking, previewRoadmap, syncCompletions } from "./repository";
+import { acknowledgeActivity, acknowledgeReview, confirmRoadmap, getLearningPathOverview, launchSpeaking, previewRoadmap, reconcileTodayPlan, syncCompletions } from "./repository";
 
 type Result = { data: unknown; error: unknown };
 type Call = { table: string; method: string; args: unknown[] };
@@ -20,7 +20,7 @@ function fakeDb(results: Record<string, Result[]>, rpcResults: Record<string, Re
     let pending: Result | null = null;
     const resolve = () => (pending ??= next(table));
     const query: Record<string, unknown> = {};
-    for (const method of ["select", "eq", "in", "order", "upsert", "insert", "update", "delete"]) {
+    for (const method of ["select", "eq", "in", "order", "range", "upsert", "insert", "update", "delete"]) {
       query[method] = (...args: unknown[]) => { calls.push({ table, method, args }); return query; };
     }
     query.maybeSingle = () => { calls.push({ table, method: "maybeSingle", args: [] }); return Promise.resolve(resolve()); };
@@ -48,34 +48,38 @@ const completed = (overrides: Record<string, unknown> = {}) => ({
 describe("learning path repository", () => {
   beforeEach(() => vi.clearAllMocks());
 
+  // Each preview reads the banks for the generator, then checks availability; NO_CONTENT checks it once more for the choices.
   it("previews without writing and reports NO_CONTENT with real alternatives", async () => {
-    const { calls, rpc } = fakeDb({ questions: [allQuestions, allQuestions], grammar_items: [allLessons, allLessons] });
-    expect((await previewRoadmap({ goalCode: "DAILY_COMMUNICATION", contentLevel: "A1", minutesPerDay: 15 })).steps).toHaveLength(6);
-    const none = await previewRoadmap({ goalCode: "DAILY_COMMUNICATION", contentLevel: "B1", minutesPerDay: 15 });
-    expect(none).toMatchObject({ pageState: "NO_CONTENT", steps: [], availableChoices: [{ goalCode: "DAILY_COMMUNICATION", contentLevel: "A1" }] });
+    const { calls, rpc } = fakeDb({ questions: Array(5).fill(allQuestions), grammar_items: Array(5).fill(allLessons) });
+    expect((await previewRoadmap(user, { goalCode: "DAILY_COMMUNICATION", contentLevel: "A1", minutesPerDay: 15 })).steps).toHaveLength(6);
+    const none = await previewRoadmap(user, { goalCode: "DAILY_COMMUNICATION", contentLevel: "B1", minutesPerDay: 15 });
+    expect(none).toMatchObject({
+      pageState: "NO_CONTENT", steps: [],
+      availableChoices: [{ goalCode: "DAILY_COMMUNICATION", contentLevel: "A1" }, { goalCode: "SOCIAL", contentLevel: "A1" }],
+    });
     expect(calls.some((call) => ["insert", "upsert", "update", "delete"].includes(call.method))).toBe(false);
     expect(rpc).not.toHaveBeenCalled();
   });
 
   it("drops a unit whose speaking question is missing from the bank (TC-18)", async () => {
     const withoutOne = { data: (allQuestions.data as { code: string }[]).filter((row) => row.code !== "GENERAL_HOBBIES_B_005"), error: null };
-    fakeDb({ questions: [withoutOne], grammar_items: [allLessons] });
-    const preview = await previewRoadmap({ goalCode: "DAILY_COMMUNICATION", contentLevel: "A1", minutesPerDay: 15 });
+    fakeDb({ questions: [allQuestions, withoutOne], grammar_items: [allLessons, allLessons] });
+    const preview = await previewRoadmap(user, { goalCode: "DAILY_COMMUNICATION", contentLevel: "A1", minutesPerDay: 15 });
     expect(preview.steps.map((step) => step.unitId)).not.toContain("UNIT_A1_FREE_TIME");
     expect(preview.gaps).toContainEqual({ unitId: "UNIT_A1_FREE_TIME", problem: "speaking source unavailable" });
   });
 
   it("drops a unit whose grammar lesson is not PUBLISHED", async () => {
     const withoutOne = { data: fixtureLessonRows.filter((row) => row.slug !== "a1-food-drink"), error: null };
-    const { calls } = fakeDb({ questions: [allQuestions], grammar_items: [withoutOne] });
-    const preview = await previewRoadmap({ goalCode: "DAILY_COMMUNICATION", contentLevel: "A1", minutesPerDay: 15 });
+    const { calls } = fakeDb({ questions: [allQuestions, allQuestions], grammar_items: [allLessons, withoutOne] });
+    const preview = await previewRoadmap(user, { goalCode: "DAILY_COMMUNICATION", contentLevel: "A1", minutesPerDay: 15 });
     expect(preview.steps.map((step) => step.unitId)).not.toContain("UNIT_A1_FOOD");
     expect(preview.gaps).toContainEqual({ unitId: "UNIT_A1_FOOD", problem: "grammar source unavailable" });
     expect(calls).toContainEqual({ table: "grammar_items", method: "eq", args: ["status", "PUBLISHED"] });
   });
 
   it("confirms the recomputed snapshots with a stable request hash and maps RPC conflicts", async () => {
-    const { rpc } = fakeDb({ questions: [allQuestions, allQuestions], grammar_items: [allLessons, allLessons] },
+    const { rpc } = fakeDb({ questions: Array(4).fill(allQuestions), grammar_items: Array(4).fill(allLessons) },
       { confirm_learner_roadmap: { data: { roadmap_id: "r1", revision: 1, replayed: false }, error: null } });
     const input = { goalCode: "DAILY_COMMUNICATION", contentLevel: "A1", minutesPerDay: 15, requestId: "req-1", expectedRevision: null } as const;
     expect(await confirmRoadmap(user, input)).toEqual({ roadmapId: "r1", revision: 1, replayed: false });
@@ -169,6 +173,36 @@ describe("learning path repository", () => {
     expect(await syncCompletions(user)).toEqual({ updated: 0, rewards: [] });
   });
 
+  it("records a knowledge review only for the suggestion shown now, and finishing the activity counts as its review (report §3.6)", async () => {
+    const source = "20000000-0000-4000-8000-000000000001";
+    const graded = { data: [{ launch_id: "l1", step_id: "step-0", activity_id: "A1_GREETINGS_SPEAKING", activity_version: 1, session_id: source,
+      session_status: "COMPLETED", has_assessment: true, recommendation_tags: ["GRAMMAR"], created_at: "2026-11-05T00:00:00Z", purpose: "INITIAL" }], error: null };
+    let db = fakeDb({ learner_roadmap_steps: [{ data: stepRow(0), error: null }] },
+      { list_roadmap_launch_states: graded, complete_roadmap_review: { data: { recorded: true }, error: null } });
+    expect(await acknowledgeReview(user, { stepId: "step-0", activityId: "A1_GREETINGS_GRAMMAR", sourceSessionId: source })).toEqual({ recorded: true });
+    expect(db.rpc).toHaveBeenCalledWith("complete_roadmap_review", {
+      p_user_id: user, p_step_id: "step-0", p_target_activity_id: "A1_GREETINGS_GRAMMAR", p_tag: "GRAMMAR", p_source_session_id: source,
+    });
+
+    // No suggestion for that activity or session, or one already reviewed: refused before any write.
+    for (const [activityId, sourceSessionId, reviews] of [
+      ["A1_GREETINGS_VOCAB", source, []],
+      ["A1_GREETINGS_GRAMMAR", "20000000-0000-4000-8000-000000000002", []],
+      ["A1_GREETINGS_GRAMMAR", source, [{ source_session_id: source, target_activity_id: "A1_GREETINGS_GRAMMAR" }]],
+    ] as const) {
+      db = fakeDb({ learner_roadmap_steps: [{ data: stepRow(0), error: null }], roadmap_review_completions: [{ data: reviews, error: null }] },
+        { list_roadmap_launch_states: graded });
+      await expect(acknowledgeReview(user, { stepId: "step-0", activityId, sourceSessionId })).rejects.toMatchObject({ code: "NOT_FOUND" });
+      expect(db.rpc).not.toHaveBeenCalledWith("complete_roadmap_review", expect.anything());
+    }
+
+    // Learning the lesson for the first time while the suggestion is open records the review as well.
+    db = fakeDb({ learner_roadmap_steps: [{ data: stepRow(0), error: null }], grammar_progress: [{ data: null, error: null }, { data: { learned_at: "2026-11-06T00:00:00Z" }, error: null }] },
+      { complete_roadmap_activity: completed(), list_roadmap_launch_states: graded, complete_roadmap_review: { data: { recorded: true }, error: null } });
+    await acknowledgeActivity(user, "step-0", "A1_GREETINGS_GRAMMAR");
+    expect(db.rpc).toHaveBeenCalledWith("complete_roadmap_review", expect.objectContaining({ p_target_activity_id: "A1_GREETINGS_GRAMMAR", p_source_session_id: source }));
+  });
+
   it("launches through the owner-checked step and returns the practice URL", async () => {
     const { rpc } = fakeDb({ learner_roadmap_steps: [{ data: stepRow(0), error: null }] },
       { create_roadmap_practice_session: { data: [{ launch_id: "l1", session_id: "s1", replayed: false, resumed: false }], error: null } });
@@ -181,6 +215,36 @@ describe("learning path repository", () => {
 
     fakeDb({ learner_roadmap_steps: [{ data: null, error: null }] });
     await expect(launchSpeaking(user, { stepId: "x", activityId: "A1_GREETINGS_SPEAKING", requestId: "req", repeat: false })).rejects.toBeInstanceOf(RoadmapError);
+  });
+
+  it("saves today's plan only when it changed, and retries once on a concurrent save (UC-13 step 5)", async () => {
+    const roadmap = { id: "roadmap-1", goal_code: "DAILY_COMMUNICATION", content_level: "A1", minutes_per_day: 15, revision: 2, created_at: "2026-11-01T00:00:00Z" };
+    const steps = [stepRow(0), stepRow(1)].map(({ learner_roadmaps: _, ...row }) => row);
+    const tables = (plan: unknown) => ({
+      learner_roadmaps: [{ data: roadmap, error: null }, { data: roadmap, error: null }],
+      learner_roadmap_steps: [{ data: steps, error: null }, { data: steps, error: null }],
+      profiles: [{ data: { timezone: "Asia/Ho_Chi_Minh" }, error: null }, { data: { timezone: "Asia/Ho_Chi_Minh" }, error: null }],
+      roadmap_daily_plans: [{ data: plan, error: null }, { data: plan, error: null }],
+    });
+    let db = fakeDb(tables(null), { list_roadmap_launch_states: { data: [], error: null }, save_roadmap_daily_plan: { data: { revision: 1 }, error: null } });
+    expect(await reconcileTodayPlan(user)).toBe(true);
+    const saved = (db.rpc.mock.calls.find((call) => call[0] === "save_roadmap_daily_plan")![1]) as Record<string, unknown>;
+    expect(saved).toMatchObject({ p_user_id: user, p_roadmap_id: "roadmap-1", p_roadmap_revision: 2, p_minutes: 15, p_expected_revision: null, p_timezone: "Asia/Ho_Chi_Minh" });
+    expect((saved.p_items as { activityId: string; state: string }[]).map((item) => `${item.activityId}:${item.state}`))
+      .toEqual(["A1_GREETINGS_VOCAB:PLANNED", "A1_GREETINGS_GRAMMAR:PLANNED", "A1_GREETINGS_SPEAKING:PLANNED"]);
+    expect(saved.p_local_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+
+    // The same plan stored already: nothing is written, and the read-only overview shows it.
+    db = fakeDb(tables({ roadmap_id: "roadmap-1", revision: 1, items: saved.p_items }), { list_roadmap_launch_states: { data: [], error: null } });
+    expect(await reconcileTodayPlan(user)).toBe(false);
+    expect(db.rpc).not.toHaveBeenCalledWith("save_roadmap_daily_plan", expect.anything());
+    db = fakeDb(tables({ roadmap_id: "roadmap-1", revision: 1, items: saved.p_items }), { list_roadmap_launch_states: { data: [], error: null } });
+    expect((await getLearningPathOverview(user)).today).toMatchObject({ minutesPerDay: 15, usedMinutes: 0, items: saved.p_items });
+
+    // A concurrent save: read again and save once more, then give up with the error.
+    db = fakeDb(tables(null), { list_roadmap_launch_states: { data: [], error: null }, save_roadmap_daily_plan: { data: null, error: { message: "CONFLICT_REVISION" } } });
+    await expect(reconcileTodayPlan(user)).rejects.toMatchObject({ code: "CONFLICT_REVISION" });
+    expect(db.rpc.mock.calls.filter((call) => call[0] === "save_roadmap_daily_plan")).toHaveLength(2);
   });
 
   it("reads the overview without any write (TC-34)", async () => {

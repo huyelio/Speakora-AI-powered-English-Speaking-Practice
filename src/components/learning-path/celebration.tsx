@@ -26,6 +26,34 @@ function writeMuted(muted: boolean) {
 }
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
+/**
+ * A quick cue for one practice answer: a bright rising pair when right, a soft falling pair when wrong. It follows
+ * the same mute choice as the celebration overlay.
+ */
+export function playAnswerTone(right: boolean) {
+  if (readMuted()) return;
+  try {
+    const Context = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Context) return;
+    const audio = new Context();
+    const notes = right ? [783.99, 1174.66] : [311.13, 233.08];
+    notes.forEach((frequency, index) => {
+      const start = audio.currentTime + index * 0.08;
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+      oscillator.type = right ? "triangle" : "sine";
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(right ? 0.16 : 0.12, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
+      oscillator.connect(gain).connect(audio.destination);
+      oscillator.start(start);
+      oscillator.stop(start + 0.3);
+    });
+    window.setTimeout(() => void audio.close(), 600);
+  } catch { /* Sound is a nicety; the visual feedback stays. */ }
+}
+
 /** A short synthesized chime (no audio files): two notes for a task, a rising arpeggio for a step. */
 function playChime(big: boolean) {
   try {

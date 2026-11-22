@@ -140,7 +140,7 @@ export function RoadmapOverview({ overview }: { overview: LearningPathOverview }
         <aside className="lp-trail-side">
           <p className="lp-progress-label">{t("Đã xong {0}/{1} bước", progress.completedSteps, progress.totalSteps)}</p>
           {current ? (
-            <CurrentStepCard key={current.id} step={current} review={review} t={t} justDone={finished.activities} />
+            <CurrentStepCard key={current.id} step={current} review={review} plan={overview.today} t={t} justDone={finished.activities} />
           ) : (
             <section className="a5-panel lp-done">
               <h2>{t("Bạn đã hoàn thành các bước học của lộ trình này")}</h2>

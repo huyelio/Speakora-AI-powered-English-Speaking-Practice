@@ -1,5 +1,5 @@
 import { msg } from "../../i18n/translate";
-import type { ActivityType } from "../../modules/learning-path/catalog/types";
+import type { ActivityType, ReviewSkillTag } from "../../modules/learning-path/catalog/types";
 import type { ActivityStatus, AssessmentStatus, StepStatus } from "../../modules/learning-path/step-status";
 
 export const activityTypeLabels: Record<ActivityType, string> = {
@@ -39,3 +39,11 @@ export const assessmentStatusLabels: Record<Exclude<AssessmentStatus, null>, str
 };
 
 export const stepHref = (stepId: string, activityId?: string) => `/learning-path/steps/${stepId}${activityId ? `#${activityId}` : ""}`;
+
+/** What the latest speaking feedback said to work on, for the review box. */
+export const reviewTagLabels: Record<ReviewSkillTag, string> = {
+  VOCABULARY: msg("từ vựng"),
+  GRAMMAR: msg("ngữ pháp"),
+  FLUENCY: msg("độ trôi chảy"),
+  COHERENCE: msg("cách sắp xếp ý"),
+};

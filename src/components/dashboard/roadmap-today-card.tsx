@@ -4,6 +4,7 @@ import { Route } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import { useT } from "../../i18n/client";
+import type { TodayPlan } from "../../modules/learning-path/today-plan";
 import type { ReviewDto, StepDto } from "../../modules/learning-path/types";
 import { CurrentStepCard } from "../learning-path/current-step-card";
 import "../learning-path/learning-path.css";
@@ -13,6 +14,7 @@ export type RoadmapCardModel = {
   /** The step being learned; null once every step is completed. */
   step: StepDto | null;
   review: ReviewDto | null;
+  today?: TodayPlan | null;
   completedSteps: number;
   totalSteps: number;
 } | null;
@@ -30,7 +32,7 @@ export function RoadmapTodayCard({ model }: { model: NonNullable<RoadmapCardMode
       </section>
     );
   }
-  return <CurrentStepCard step={model.step} review={model.review} t={t} footer={toPath} />;
+  return <CurrentStepCard step={model.step} review={model.review} plan={model.today ?? null} t={t} footer={toPath} />;
 }
 
 /** Shown under the usual next-lesson card to learners without a roadmap. */

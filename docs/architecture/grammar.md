@@ -38,4 +38,11 @@ Migration `supabase/migrations/202611150001_grammar_library.sql`:
 
 Each A1 roadmap step's GRAMMAR_TIP points at a lesson by slug. The lesson is snapshotted into the step at confirm, and the step page renders it from the snapshot with `/api/tts?kind=grammar-step&session=<stepId>&item=<sentenceId>`. Admin edits therefore reach only roadmaps confirmed later. A unit whose lesson is not PUBLISHED is a content gap. See [Learning path](learning-path.md).
 
+Generated roadmap steps (2026-11-21) take any PUBLISHED lesson at or below their level, preferring the step's topic. The library had only A1 lessons, so `npm run grammar:generate` fills the gaps above A1:
+
+- **What it generates.** For each active GENERAL topic and level (default `--levels A2,B1,B2`; also `--topics`, `--limit`, `--dry-run`) without a lesson, it asks OpenAI for one lesson (`OPENAI_GRAMMAR_MODEL`, else the assessment model). The prompt, schema and slug rules are in `src/modules/grammar/generate.ts`.
+- **Validation.** It checks the lesson with the admin form rules and retries once with the rejected fields.
+- **Saving.** It saves the lesson PUBLISHED through `admin_save_grammar_item` with the CLI actor, tagged `ai-generated`. There is no manual review (product decision); admins can edit or hide these lessons.
+- **Reruns.** Existing topic and level pairs are skipped.
+
 The six roadmap lessons must be PUBLISHED before the roadmap can be created: `npm run grammar:seed -- --publish` loads `scripts/grammar/seed.json` (ten original lessons written for Speakora, six of them for the roadmap) through the same validation and RPC as the admin form. It never overwrites an existing slug. `npm run learning-path:check` reports any catalog lesson that is not PUBLISHED.

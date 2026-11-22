@@ -12,7 +12,9 @@ listening, reading or writing, and Speaking only got a value from Quick Check or
 
 - The axes are the speaking criteria the AI already comments on: **Lưu loát**, **Từ vựng**, **Ngữ pháp**.
 - The AI assessment gives each criterion a CEFR `level` (A1–C2), estimated from the transcripts, in General and IELTS.
-- **No pronunciation axis.** Only Azure measures pronunciation, and learners are never shown Azure's numeric scores.
+- ~~No pronunciation axis.~~ Changed 2026-11-21 at the product owner's request: a **Phát âm** axis estimates CEFR
+  from the mean Azure accuracy of the analyzed answers in the latest General session (<40 A1, <55 A2, <70 B1, <80 B2,
+  <90 C1, else C2). The thresholds are our own rough estimate; learners still see only the level, never the score.
 - Quick Check is left out: it gives one overall level, not one per skill.
 
 ## What changed
@@ -25,7 +27,8 @@ listening, reading or writing, and Speaking only got a value from Quick Check or
 - `practice/repository.ts`, `types.ts`: `CriterionFeedback.level` is carried to `PracticeResult`.
 - `profile/english-skills.ts`: reads the last five graded General/IELTS sessions in parallel and takes each skill from
   the newest one that has its level.
-- `components/profile/english-skills.tsx`: three axes, Vietnamese labels and missing states, a "Luyện nói ngay" link
+- `practice/pronunciation-feedback.ts`: `pronunciationLevel` sets `SpeakingPronunciationFeedback.level` (2026-11-21).
+- `components/profile/english-skills.tsx`: four axes (three until 2026-11-21), Vietnamese labels and missing states, a "Luyện nói ngay" link
   when nothing is graded yet.
 
 ## Not done
