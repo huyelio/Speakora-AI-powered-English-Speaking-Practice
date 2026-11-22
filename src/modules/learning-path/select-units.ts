@@ -1,5 +1,5 @@
-import { cefrLevels, type CefrLevel } from "../profile/types";
-import { roadmapGoalCodes, type CatalogUnit, type RoadmapGoalCode } from "./catalog/types";
+import type { CefrLevel } from "../profile/types";
+import type { CatalogUnit, RoadmapGoalCode } from "./catalog/types";
 import { validateUnit } from "./catalog/validate";
 
 export type SelectionReason = "GOAL_MATCH" | "CORE_FOUNDATION";
@@ -11,6 +11,8 @@ export type SelectionResult =
 
 /** Minimum unique eligible units for a meaningful roadmap (LP-07). */
 export const minimumRoadmapUnits = 3;
+/** A roadmap keeps at most this many steps, the earliest in order; prerequisites always come first. */
+export const maximumRoadmapUnits = 10;
 
 /**
  * Rule-based selection (spec §6.2): published units whose speaking set is available, at exactly the chosen level,
@@ -63,10 +65,11 @@ export function selectRoadmapUnits(
     }
   }
 
-  const ordered = topologicalOrder([...chosen.values()]);
+  const sorted = topologicalOrder([...chosen.values()]);
   for (const unit of chosen.values()) {
-    if (!ordered.includes(unit)) gaps.push({ unitId: unit.id, problem: "prerequisite cycle" });
+    if (!sorted.includes(unit)) gaps.push({ unitId: unit.id, problem: "prerequisite cycle" });
   }
+  const ordered = sorted.slice(0, maximumRoadmapUnits);
   if (ordered.length < minimumRoadmapUnits) return { state: "NO_CONTENT", units: [], gaps };
   return {
     state: "READY",
@@ -97,15 +100,4 @@ function topologicalOrder(units: CatalogUnit[]): CatalogUnit[] {
     }
   }
   return ordered;
-}
-
-/** Goal and level pairs that would give a roadmap, offered when the chosen pair has no content. */
-export function availableChoices(
-  catalog: readonly CatalogUnit[],
-  speakingAvailable: (unit: CatalogUnit) => boolean,
-  grammarAvailable: (unit: CatalogUnit) => boolean = () => true,
-) {
-  return roadmapGoalCodes.flatMap((goalCode) => cefrLevels
-    .filter((contentLevel) => selectRoadmapUnits(catalog, { goalCode, contentLevel }, speakingAvailable, grammarAvailable).state === "READY")
-    .map((contentLevel) => ({ goalCode, contentLevel })));
 }

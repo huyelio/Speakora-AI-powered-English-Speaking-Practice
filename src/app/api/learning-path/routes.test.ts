@@ -6,7 +6,9 @@ const mocks = vi.hoisted(() => ({
   confirmRoadmap: vi.fn(),
   updateRoadmapMinutes: vi.fn(),
   syncCompletions: vi.fn(),
+  reconcileTodayPlan: vi.fn(),
   acknowledgeActivity: vi.fn(),
+  acknowledgeReview: vi.fn(),
   launchSpeaking: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
@@ -18,6 +20,7 @@ import { POST as acknowledge } from "./activities/[activityId]/acknowledge/route
 import { POST as launch } from "./activities/[activityId]/launch/route";
 import { POST as confirm } from "./confirm/route";
 import { POST as preview } from "./preview/route";
+import { POST as reviews } from "./reviews/route";
 import { PATCH as settings } from "./settings/route";
 import { POST as sync } from "./sync/route";
 
@@ -32,6 +35,7 @@ describe("learning path API", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.getRequestUser.mockResolvedValue({ id: user });
+    mocks.reconcileTodayPlan.mockResolvedValue(false);
   });
 
   it("refuses signed-out (or locked) requests before any work (TC-20)", async () => {
@@ -88,6 +92,37 @@ describe("learning path API", () => {
     mocks.syncCompletions.mockResolvedValue({ updated: 1, rewards: [reward] });
     expect(await (await sync()).json()).toEqual({ updated: 1, rewards: [reward] });
     expect(mocks.syncCompletions).toHaveBeenCalledWith(user);
+    // Today's plan is reconciled after the completions; a change counts as an update, a failure does not break sync.
+    expect(mocks.reconcileTodayPlan).toHaveBeenCalledWith(user);
+    mocks.syncCompletions.mockResolvedValue({ updated: 0, rewards: [] });
+    mocks.reconcileTodayPlan.mockResolvedValue(true);
+    expect(await (await sync()).json()).toEqual({ updated: 1, rewards: [] });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.reconcileTodayPlan.mockRejectedValue(new Error("plan conflict"));
+    expect(await (await sync()).json()).toEqual({ updated: 0, rewards: [] });
+  });
+
+  it("reads review requests: the suggestion's source session, the activity and VOCAB answers", async () => {
+    const sourceSessionId = "8f2d4b9e-1c3a-4d5e-8f70-123456789abc";
+    for (const response of await Promise.all([
+      reviews(body({ stepId, activityId: "A1_GREETINGS_GRAMMAR" })),
+      reviews(body({ stepId, activityId: "../x", sourceSessionId })),
+      reviews(body({ stepId, activityId: "A1_GREETINGS_VOCAB", sourceSessionId, answers: {} })),
+      launch(body({ stepId, requestId, review: { sourceSessionId, tag: "TRAVEL" } }), params("A1_GREETINGS_SPEAKING")),
+    ])) {
+      expect(response.status).toBe(400);
+    }
+    expect(mocks.acknowledgeReview).not.toHaveBeenCalled();
+
+    mocks.acknowledgeReview.mockResolvedValue({ recorded: true });
+    expect(await (await reviews(body({ stepId, activityId: "A1_GREETINGS_VOCAB", sourceSessionId, answers: { hello: "hello" } }))).json()).toEqual({ recorded: true });
+    expect(mocks.acknowledgeReview).toHaveBeenCalledWith(user, { stepId, activityId: "A1_GREETINGS_VOCAB", sourceSessionId, answers: { hello: "hello" } });
+
+    mocks.launchSpeaking.mockResolvedValue({ sessionId: "s2", nextUrl: "/practice/s2" });
+    await launch(body({ stepId, requestId, review: { sourceSessionId, tag: "FLUENCY" } }), params("A1_GREETINGS_SPEAKING"));
+    expect(mocks.launchSpeaking).toHaveBeenCalledWith(user, {
+      stepId, requestId, repeat: false, review: { sourceSessionId, tag: "FLUENCY" }, activityId: "A1_GREETINGS_SPEAKING",
+    });
   });
 
   it("maps known errors to their status and hides unknown ones", async () => {

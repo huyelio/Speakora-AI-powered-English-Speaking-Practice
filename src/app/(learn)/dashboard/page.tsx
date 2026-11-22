@@ -26,6 +26,7 @@ export default async function DashboardPage() {
       .then((overview): RoadmapCardModel => overview.roadmap ? {
         step: overview.steps.find((step) => step.id === overview.currentStepId) ?? null,
         review: overview.review,
+        today: overview.today,
         completedSteps: overview.progress.completedSteps,
         totalSteps: overview.progress.totalSteps,
       } : null)

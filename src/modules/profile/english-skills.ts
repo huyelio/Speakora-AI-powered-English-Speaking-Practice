@@ -8,10 +8,10 @@ import type { PracticeResult } from "../practice/types";
 import { englishSkillAxes } from "./english-skills-visualization";
 
 /**
- * The speaking criteria the AI assessment levels on CEFR. Pronunciation is left out: only Azure measures it, and learners
- * are never shown Azure's numeric scores (docs/architecture/practice-session-flow.md).
+ * The speaking skills levelled on CEFR: three criteria from the AI assessment, plus pronunciation, estimated from
+ * Azure's accuracy in General sessions. Learners see only the level, never Azure's numeric scores.
  */
-export type EnglishSkillKey = "fluency" | "vocabulary" | "grammar";
+export type EnglishSkillKey = "fluency" | "vocabulary" | "grammar" | "pronunciation";
 
 export type EnglishSkill =
   | {
@@ -44,7 +44,7 @@ export function unassessedEnglishSkills(): EnglishSkill[] {
   return englishSkillAxes.map(({ key, label }) => ({ key, label, status: "NOT_ASSESSED" }));
 }
 
-/** What one graded speaking session says about each skill: the AI's per-criterion CEFR. */
+/** What one graded speaking session says about each skill: the AI's per-criterion CEFR and the pronunciation level. */
 function skillsFrom(session: AssessmentSessionRow, result: PracticeResult): AssessedSkill[] {
   const base = {
     status: "ASSESSED" as const,
@@ -58,6 +58,7 @@ function skillsFrom(session: AssessmentSessionRow, result: PracticeResult): Asse
     ["fluency", result.criteria?.fluencyCoherence.level],
     ["vocabulary", result.criteria?.lexicalResource.level],
     ["grammar", result.criteria?.grammaticalRangeAccuracy.level],
+    ["pronunciation", result.mode === "GENERAL" ? result.pronunciation?.level : undefined],
   ] as const;
   for (const [key, level] of levels) {
     if (level) skills.push({ ...base, key, label: label(key), value: level });

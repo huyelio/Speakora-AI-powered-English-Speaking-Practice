@@ -10,6 +10,7 @@ import { catalogUnits } from "../../modules/learning-path/catalog";
 import { buildOverview, mapSteps } from "../../modules/learning-path/overview";
 import type { Completion, LaunchState } from "../../modules/learning-path/step-status";
 import { catalogVersionOf, snapshotUnits } from "../../modules/learning-path/test-fixtures";
+import { planToday } from "../../modules/learning-path/today-plan";
 import type { StoredStep } from "../../modules/learning-path/types";
 import { CelebrationOverlay } from "./celebration";
 import { CurrentStepCard } from "./current-step-card";
@@ -177,5 +178,47 @@ describe("learning path views", () => {
     expect(html).toContain("Bước 1: Chào hỏi cơ bản");
     expect(html).toContain('href="/learning-path"');
     expect(renderToStaticMarkup(<RoadmapCta />)).toContain('href="/learning-path"');
+  });
+
+  it("shows today's plan with a next-step tag, the done state and the over-budget offer, without minute counts (report §3.4.2)", () => {
+    const today = "2026-11-21";
+    const day = (completions: Completion[], minutes: number, previous = [] as ReturnType<typeof planToday>["items"]) => {
+      const overview = buildOverview({ roadmap: { ...roadmap, minutesPerDay: minutes }, steps, launches: [], completions });
+      const plan = planToday({ steps: overview.steps, currentStepId: overview.currentStepId, minutesPerDay: minutes, previous, reviewsDone: [], today, localDate: (iso) => iso.slice(0, 10) });
+      return { step: overview.steps.find((step) => step.id === overview.currentStepId)!, plan };
+    };
+    const wide = day([], 30);
+    let html = renderToStaticMarkup(<CurrentStepCard step={wide.step} review={null} plan={wide.plan} t={defaultT} />);
+    expect(html).not.toMatch(/phút/);
+    expect(html.match(/<li/g)).toHaveLength(4);
+    expect(html).toContain('class="lp-plan-step">Bước 2<');
+    expect(html).toContain(`href="/learning-path/steps/${steps[0].id}#A1_GREETINGS_VOCAB"`);
+
+    const tight = day([done("A1_GREETINGS_VOCAB"), done("A1_GREETINGS_GRAMMAR")], 5);
+    html = renderToStaticMarkup(<CurrentStepCard step={tight.step} review={null} plan={tight.plan} t={defaultT} />);
+    expect(html).toContain("Hôm nay chưa có việc vừa thời gian bạn chọn.");
+    expect(html).toContain("Học vượt dự kiến: Luyện nói");
+
+    const vocabToday = { ...done("A1_GREETINGS_VOCAB"), completedAt: `${today}T01:00:00Z` };
+    const finished = day([vocabToday], 5);
+    html = renderToStaticMarkup(<CurrentStepCard step={finished.step} review={null} plan={finished.plan} t={defaultT} />);
+    expect(html).toContain("Xong kế hoạch hôm nay");
+    expect(html).toContain("Học thêm: Học bài ngữ pháp");
+    expect(html).not.toMatch(/phút/);
+  });
+
+  it("shows a review box on a done task the latest speaking feedback points at, and a new-session review for speaking (report §3.6)", () => {
+    const launches: LaunchState[] = [{ ...graded, recommendationTags: ["GRAMMAR", "FLUENCY"] }];
+    const [step] = mapSteps([steps[0]], true, stepOneDone, launches);
+    const html = renderToStaticMarkup(<StepDetail step={step} t={defaultT} />);
+    expect(html).toContain("Ôn lại theo nhận xét bài nói");
+    expect(html).toContain("bạn nên củng cố ngữ pháp");
+    expect(html).toContain("Mình đã ôn xong");
+    expect(html).toContain("Luyện lại để ôn");
+
+    const [reviewed] = mapSteps([steps[0]], true, stepOneDone, launches, [
+      { sourceSessionId: "s1", targetActivityId: "A1_GREETINGS_GRAMMAR" }, { sourceSessionId: "s1", targetActivityId: "A1_GREETINGS_SPEAKING" },
+    ]);
+    expect(renderToStaticMarkup(<StepDetail step={reviewed} t={defaultT} />)).not.toContain("Ôn lại theo nhận xét bài nói");
   });
 });

@@ -1,0 +1,10 @@
+code,mode,type,topic,topic_name,prompt,bullets,difficulty,status,instruction,prep_seconds,answer_seconds,replay_limit,source_name,license
+TEST_ERR_VALID_001,GENERAL,GENERAL_OPEN_TOPIC,daily-routine,Daily Routine,This row is valid; the others are not.,,BEGINNER,DRAFT,,15,60,3,admin-import-test,ORIGINAL
+test-err-lowercase,GENERAL,GENERAL_OPEN_TOPIC,daily-routine,Daily Routine,Code is not uppercase.,,BEGINNER,DRAFT,,15,60,3,admin-import-test,ORIGINAL
+TEST_ERR_MODE_001,TOEFL,GENERAL_OPEN_TOPIC,daily-routine,Daily Routine,Mode does not exist.,,BEGINNER,DRAFT,,15,60,3,admin-import-test,ORIGINAL
+TEST_ERR_TYPE_001,GENERAL,IELTS_PART_1,daily-routine,Daily Routine,Type belongs to another mode.,,BEGINNER,DRAFT,,15,60,3,admin-import-test,ORIGINAL
+TEST_ERR_TOPIC_001,GENERAL,GENERAL_OPEN_TOPIC,Daily Routine,Daily Routine,Topic is not a slug.,,BEGINNER,DRAFT,,15,60,3,admin-import-test,ORIGINAL
+TEST_ERR_PROMPT_001,GENERAL,GENERAL_OPEN_TOPIC,daily-routine,Daily Routine,,,BEGINNER,DRAFT,,15,60,3,admin-import-test,ORIGINAL
+TEST_ERR_LEVEL_001,GENERAL,GENERAL_OPEN_TOPIC,daily-routine,Daily Routine,Difficulty is wrong.,,EXPERT,PUBLISHED,,15,60,3,admin-import-test,ORIGINAL
+TEST_ERR_SECONDS_001,GENERAL,GENERAL_OPEN_TOPIC,daily-routine,Daily Routine,Seconds are not integers.,,BEGINNER,DRAFT,,-5,1.5,abc,admin-import-test,ORIGINAL
+TEST_ERR_VALID_001,GENERAL,GENERAL_OPEN_TOPIC,daily-routine,Daily Routine,Duplicate code in the same file.,,BEGINNER,DRAFT,,15,60,3,admin-import-test,ORIGINAL

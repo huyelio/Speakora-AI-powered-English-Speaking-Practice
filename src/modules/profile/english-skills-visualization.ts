@@ -9,6 +9,7 @@ export const englishSkillAxes: ReadonlyArray<{
   { key: "fluency", label: msg("Lưu loát") },
   { key: "vocabulary", label: msg("Từ vựng") },
   { key: "grammar", label: msg("Ngữ pháp") },
+  { key: "pronunciation", label: msg("Phát âm") },
 ];
 
 export type EnglishSkillRadarDatum = {

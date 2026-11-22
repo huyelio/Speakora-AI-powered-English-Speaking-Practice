@@ -1,6 +1,6 @@
 # Daily plan ("Hôm nay học gì?" by minutes)
 
-Status: draft for review, 2026-11-18. Nothing is implemented yet.
+Status: merged into [2026-11-21-learning-path-report-flows.md](2026-11-21-learning-path-report-flows.md) and implemented there. A review item is done when `roadmap_review_completions` has its row, so the separate acknowledge route below was not built.
 
 ## Context
 

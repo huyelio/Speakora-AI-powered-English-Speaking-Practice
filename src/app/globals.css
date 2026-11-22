@@ -1824,8 +1824,9 @@ input, textarea, select { color-scheme: inherit; background: var(--color-surface
 .english-skills-axis-label[data-skill-status="ASSESSED"] span { color: var(--color-primary-hover); font-weight: 800; }
 /* Three axes: the labels sit just outside the triangle's corners. */
 .english-skills-axis-label.is-fluency { top: 10%; left: 50%; transform: translateX(-50%); }
-.english-skills-axis-label.is-vocabulary { top: 66%; left: 75%; text-align: left; }
-.english-skills-axis-label.is-grammar { top: 66%; right: 75%; text-align: right; }
+.english-skills-axis-label.is-vocabulary { top: 50%; left: 79%; transform: translateY(-50%); text-align: left; }
+.english-skills-axis-label.is-grammar { top: 80%; left: 50%; transform: translateX(-50%); }
+.english-skills-axis-label.is-pronunciation { top: 50%; right: 79%; transform: translateY(-50%); text-align: right; }
 .english-skills-radar-figure figcaption { max-width: 560px; margin: 4px auto 0; color: var(--color-muted-foreground); font-size: 11px; line-height: 1.6; text-align: center; }
 .english-skills-evidence { min-width: 0; padding-left: 26px; border-left: 1px solid var(--color-border); }
 .english-skills-evidence > .eyebrow { margin: 0 0 16px; }

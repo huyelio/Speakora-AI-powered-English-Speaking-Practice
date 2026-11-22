@@ -6,5 +6,5 @@ export const dynamic = "force-dynamic";
 
 /** Computes the roadmap the settings would give; writes nothing. */
 export async function POST(request: Request) {
-  return roadmapRequest(async () => previewRoadmap(readSettings(await readJson(request))));
+  return roadmapRequest(async (userId) => previewRoadmap(userId, readSettings(await readJson(request))));
 }

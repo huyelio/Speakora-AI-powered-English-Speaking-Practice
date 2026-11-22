@@ -1,0 +1,9 @@
+code,mode,type,topic,topic_name,prompt,bullets,difficulty,status,instruction,prep_seconds,answer_seconds,replay_limit,source_name,license
+TEST_GENERAL_DAILY_ROUTINE_001,GENERAL,GENERAL_OPEN_TOPIC,daily-routine,Daily Routine,What is one small habit that makes your morning easier?,,BEGINNER,DRAFT,Speak for about one minute.,15,60,3,admin-import-test,ORIGINAL
+TEST_GENERAL_DAILY_ROUTINE_002,GENERAL,GENERAL_SITUATIONAL,daily-routine,Daily Routine,Your friend says they are always late for class. What advice do you give them?,,INTERMEDIATE,DRAFT,Speak for about one minute.,20,60,3,admin-import-test,ORIGINAL
+TEST_GENERAL_DAILY_ROUTINE_003,GENERAL,GENERAL_ROLE_PLAY,daily-routine,Daily Routine,You are a hotel receptionist. Explain the breakfast times and the gym hours to a guest.,,ADVANCED,DRAFT,Speak for about one minute.,30,90,3,admin-import-test,ORIGINAL
+TEST_IELTS_P1_001,IELTS,IELTS_PART_1,work-or-studies,Work or Studies,Do you prefer studying in the morning or in the evening?,,INTERMEDIATE,DRAFT,,,,,admin-import-test,ORIGINAL
+TEST_IELTS_P2_001,IELTS,IELTS_PART_2_CUE_CARD,learning-skills,Learning Skills,Describe a time when you taught someone something new.,what you taught|who you taught it to|how you taught it|and explain how you felt about it,INTERMEDIATE,DRAFT,,,,,admin-import-test,ORIGINAL
+TEST_IELTS_P3_001,IELTS,IELTS_PART_3,learning-skills,Learning Skills,Do you think people learn better from teachers or from the internet?,,ADVANCED,DRAFT,,,,,admin-import-test,ORIGINAL
+GENERAL_DAILY_ROUTINE_B_001,GENERAL,GENERAL_OPEN_TOPIC,daily-routine,Daily Routine,What do you usually do first after you wake up?,,BEGINNER,ACTIVE,Speak for about one minute.,15,90,3,speakora-original,ORIGINAL
+IELTS_T01_P1_002,IELTS,IELTS_PART_1,work-or-studies,Work or Studies,What subject are you studying?,,INTERMEDIATE,ACTIVE,,,,,,

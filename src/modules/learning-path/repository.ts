@@ -2,17 +2,22 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { getSupabaseAdminClient } from "../../lib/supabase/server";
 import { catalogUnits, catalogVersion } from "./catalog";
-import { isLibraryGrammar, type CatalogUnit } from "./catalog/types";
-import { loadPublishedLessons, recordLearned } from "../grammar/repository";
+import { isLibraryGrammar, roadmapGoalCodes, type CatalogUnit, type RoadmapGoalCode } from "./catalog/types";
+import { loadAllPublishedLessons, loadPublishedLessons, recordLearned } from "../grammar/repository";
+import { cefrLevels, type CefrLevel } from "../profile/types";
+import { generateUnits, type GenerationSources, type LearnerKnowledge } from "./generate-units";
 import { findSentence } from "../grammar/types";
 import { buildStepSnapshots, grammarAvailable, grammarSlugs, type LessonsBySlug } from "./snapshot";
 import { fromRpcError, RoadmapError } from "./errors";
 import { buildOverview, mapSteps } from "./overview";
-import { availableChoices, selectRoadmapUnits } from "./select-units";
+import { selectRoadmapUnits, type ContentGap } from "./select-units";
+import { deriveReviewSuggestions, type ReviewDone } from "./review";
 import type { Completion, LaunchState } from "./step-status";
+import type { ReviewSkillTag } from "./catalog/types";
 import { vocabPracticePassed, type VocabAnswers } from "./vocab-practice";
 import type { LearningPathOverview, RoadmapPreview, RoadmapReward, RoadmapSettings, RoadmapSummary, StepDto, StoredStep } from "./types";
-import { levelFromXp } from "../progress/rules";
+import { learnerLocalDate, levelFromXp } from "../progress/rules";
+import { planChanged, planToday, type PlanItem, type TodayPlan } from "./today-plan";
 
 const db = () => getSupabaseAdminClient();
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -24,6 +29,7 @@ type RoadmapRow = {
 type LaunchRow = {
   launch_id: string; step_id: string; activity_id: string; activity_version: number; session_id: string;
   session_status: LaunchState["sessionStatus"]; has_assessment: boolean; recommendation_tags: unknown; created_at: string;
+  purpose?: LaunchState["purpose"]; review_source_session_id?: string | null;
 };
 
 /** Which catalog units have every speaking question ACTIVE, in a GENERAL topic with the expected slug (LP-01). */
@@ -52,17 +58,80 @@ export async function loadSourceAvailability(units: readonly CatalogUnit[] = cat
   return { speaking, grammar: (unit: CatalogUnit) => grammarAvailable(unit, lessons), lessons: lessons as LessonsBySlug };
 }
 
+type Generation = { sources: GenerationSources; learner: LearnerKnowledge; preferredTopicSlugs: ReadonlySet<string> };
+type Joined = { slug: string } | { slug: string }[] | null;
+
+const joinedSlug = (value: Joined) => (Array.isArray(value) ? value[0]?.slug : value?.slug) ?? "";
+
+/** The banks and the learner's knowledge the step generator reads (report §1.4): one load per preview or confirm. */
+async function loadGeneration(userId: string): Promise<Generation> {
+  const [topics, questions, words, lessons, learned, done, profile] = await Promise.all([
+    db().from("topics").select("id,slug,name,practice_modes!inner(code)").eq("practice_modes.code", "GENERAL").eq("is_active", true),
+    db().from("questions").select("code,difficulty_level,topics!inner(slug,is_active),practice_modes!inner(code)")
+      .eq("status", "ACTIVE").eq("practice_modes.code", "GENERAL").eq("topics.is_active", true).range(0, 4999),
+    db().from("vocabulary_items").select("id,word,meaning_vi,example_sentence,cefr_level,topics!inner(slug,is_active)")
+      .eq("status", "ACTIVE").eq("topics.is_active", true).range(0, 9999),
+    loadAllPublishedLessons(),
+    db().from("grammar_progress").select("grammar_item_id").eq("user_id", userId),
+    db().from("roadmap_activity_progress").select("activity_id,activity_version").eq("user_id", userId),
+    db().from("profiles").select("preferred_topics").eq("user_id", userId).maybeSingle(),
+  ]);
+  if (topics.error || questions.error || words.error || learned.error || done.error || profile.error) {
+    throw new Error("Unable to load roadmap content.");
+  }
+  const topicRows = (topics.data ?? []) as { id: string; slug: string; name: string }[];
+  const slugById = new Map(topicRows.map((topic) => [topic.id, topic.slug]));
+  const preferredTopicIds = (profile.data as { preferred_topics: string[] | null } | null)?.preferred_topics ?? [];
+  return {
+    sources: {
+      topics: topicRows.map(({ id, slug, name }) => ({ id, slug, name })),
+      questions: ((questions.data ?? []) as { code: string; difficulty_level: string; topics: Joined }[])
+        .map((row) => ({ code: row.code, difficulty: row.difficulty_level, topicSlug: joinedSlug(row.topics) })),
+      words: ((words.data ?? []) as { id: string; word: string; meaning_vi: string | null; example_sentence: string | null; cefr_level: CefrLevel | null; topics: Joined }[])
+        .map((row) => ({ id: row.id, word: row.word, meaningVi: row.meaning_vi ?? "", example: row.example_sentence, cefr: row.cefr_level, topicSlug: joinedSlug(row.topics) })),
+      lessons: lessons.map(({ lesson, topicId }) => ({ lesson, topicSlug: topicId ? slugById.get(topicId) ?? null : null })),
+    },
+    learner: {
+      preferredTopicIds,
+      learnedGrammarItemIds: new Set(((learned.data ?? []) as { grammar_item_id: string }[]).map((row) => row.grammar_item_id)),
+      doneActivities: new Set(((done.data ?? []) as { activity_id: string; activity_version: number }[]).map((row) => `${row.activity_id}:${row.activity_version}`)),
+    },
+    preferredTopicSlugs: new Set(preferredTopicIds.flatMap((id) => slugById.get(id) ?? [])),
+  };
+}
+
+/** The written catalog plus the steps generated for one goal and level. */
+function candidatesFor(generation: Generation, goalCode: RoadmapGoalCode, contentLevel: CefrLevel) {
+  const result = generateUnits({ goalCode, contentLevel, sources: generation.sources, learner: generation.learner, authored: catalogUnits });
+  return { units: [...catalogUnits, ...result.units], gaps: result.gaps, skippedKnown: result.skippedKnown };
+}
+
+/** Goal and level pairs that would give a roadmap, offered when the chosen pair has no content. */
+async function generatedChoices(generation: Generation) {
+  const pairs = roadmapGoalCodes.flatMap((goalCode) => cefrLevels.map((contentLevel) => ({ goalCode, contentLevel, units: candidatesFor(generation, goalCode, contentLevel).units })));
+  const { speaking, grammar } = await loadSourceAvailability([...new Set(pairs.flatMap((pair) => pair.units))]);
+  return pairs.filter((pair) => selectRoadmapUnits(pair.units, pair, speaking, grammar).state === "READY")
+    .map(({ goalCode, contentLevel }) => ({ goalCode, contentLevel }));
+}
+
+const speakingTopic = (unit: CatalogUnit) => unit.activities.flatMap((activity) => activity.type === "SPEAKING" ? [activity.source.topicSlug] : [])[0] ?? "";
+
 /** Pure read: computes the roadmap the settings would give, writing nothing (preview has no token or draft row). */
-export async function previewRoadmap(settings: RoadmapSettings): Promise<RoadmapPreview> {
-  const { speaking, grammar } = await loadSourceAvailability();
-  const result = selectRoadmapUnits(catalogUnits, settings, speaking, grammar);
-  if (result.gaps.length) console.warn("Learning path content gaps", result.gaps);
+export async function previewRoadmap(userId: string, settings: RoadmapSettings): Promise<RoadmapPreview> {
+  const generation = await loadGeneration(userId);
+  const candidates = candidatesFor(generation, settings.goalCode, settings.contentLevel);
+  const { speaking, grammar } = await loadSourceAvailability(candidates.units);
+  const result = selectRoadmapUnits(candidates.units, settings, speaking, grammar);
+  const gaps: ContentGap[] = [...candidates.gaps, ...result.gaps];
+  if (gaps.length) console.warn("Learning path content gaps", gaps);
   return {
     pageState: result.state,
-    gaps: result.gaps,
-    availableChoices: result.state === "READY" ? [] : availableChoices(catalogUnits, speaking, grammar),
+    gaps,
+    skippedKnown: candidates.skippedKnown.length,
+    availableChoices: result.state === "READY" ? [] : await generatedChoices(generation),
     steps: result.units.map(({ unit, orderIndex, reason }) => ({
       unitId: unit.id, orderIndex, reason, title: unit.title, objective: unit.objective,
+      preferredTopic: generation.preferredTopicSlugs.has(speakingTopic(unit)),
       activityTypes: unit.activities.map((activity) => activity.type),
       estimatedMinutes: unit.activities.filter((activity) => activity.required).reduce((total, activity) => total + activity.estimatedMinutes, 0),
     })),
@@ -70,12 +139,14 @@ export async function previewRoadmap(settings: RoadmapSettings): Promise<Roadmap
 }
 
 /**
- * Recomputes the selection and saves it. The request id makes a retry return the roadmap it created; a different
- * payload under the same id is refused. Replacing an ACTIVE roadmap needs its revision and archives it atomically.
+ * Recomputes the selection, generated steps included, and saves it. The request id makes a retry return the roadmap it
+ * created; a different payload under the same id is refused. Replacing an ACTIVE roadmap needs its revision and
+ * archives it atomically.
  */
 export async function confirmRoadmap(userId: string, input: RoadmapSettings & { requestId: string; expectedRevision: number | null }) {
-  const { speaking, grammar, lessons } = await loadSourceAvailability();
-  const result = selectRoadmapUnits(catalogUnits, input, speaking, grammar);
+  const candidates = candidatesFor(await loadGeneration(userId), input.goalCode, input.contentLevel);
+  const { speaking, grammar, lessons } = await loadSourceAvailability(candidates.units);
+  const result = selectRoadmapUnits(candidates.units, input, speaking, grammar);
   const requestHash = hash({ goalCode: input.goalCode, contentLevel: input.contentLevel, minutesPerDay: input.minutesPerDay, expectedRevision: input.expectedRevision });
   const steps = buildStepSnapshots(result.units, lessons);
   const { data, error } = await db().rpc("confirm_learner_roadmap", {
@@ -143,8 +214,40 @@ export async function acknowledgeActivity(userId: string, stepId: string, activi
   if (isLibraryGrammar(activity) && activity.preview?.lesson) {
     await recordLearned(userId, activity.preview.lesson.itemId, activity.preview.lesson.version);
   }
+  // Finishing an activity that a review suggestion points to is that review too, so the learner does it once.
+  const progress = await loadProgress(userId);
+  const suggestion = deriveReviewSuggestions([{ stepId: step.id, unit: step.snapshot }], progress.launches, progress.reviewsDone)
+    .find((entry) => entry.targetActivityId === activity.id);
+  if (suggestion) {
+    const review = await db().rpc("complete_roadmap_review", {
+      p_user_id: userId, p_step_id: step.id, p_target_activity_id: activity.id, p_tag: suggestion.tag, p_source_session_id: suggestion.sourceSessionId,
+    });
+    if (review.error) throw fromRpcError(review.error);
+  }
   const totals = data as RewardTotals & RewardRow;
   return { status: "DONE" as const, reward: toReward({ ...totals, step_id: step.id, activity_id: activity.id }, totals) };
+}
+
+/**
+ * "Mình đã ôn xong" for a knowledge review (report §3.6): accepted only for the suggestion the server derives now for
+ * this step, so a stale or made-up suggestion is refused. VOCAB needs the practice passed again. The original
+ * completion is never touched, and a review earns no XP.
+ */
+export async function acknowledgeReview(userId: string, input: { stepId: string; activityId: string; sourceSessionId: string; answers?: VocabAnswers }) {
+  const [{ step, active }, progress] = await Promise.all([ownedStep(userId, input.stepId), loadProgress(userId)]);
+  const activity = step.snapshot.activities.find((entry) => entry.id === input.activityId);
+  if (!activity) throw new RoadmapError("NOT_FOUND");
+  if (activity.type !== "VOCAB" && activity.type !== "GRAMMAR_TIP") throw new RoadmapError("INVALID_ACTIVITY_TYPE");
+  if (!active) throw new RoadmapError("ROADMAP_NOT_ACTIVE");
+  const suggestion = deriveReviewSuggestions([{ stepId: step.id, unit: step.snapshot }], progress.launches, progress.reviewsDone)
+    .find((entry) => entry.targetActivityId === activity.id && entry.sourceSessionId === input.sourceSessionId);
+  if (!suggestion) throw new RoadmapError("NOT_FOUND");
+  if (activity.type === "VOCAB" && !vocabPracticePassed(activity.preview.words, input.answers)) throw new RoadmapError("VOCAB_PRACTICE_REQUIRED");
+  const { data, error } = await db().rpc("complete_roadmap_review", {
+    p_user_id: userId, p_step_id: step.id, p_target_activity_id: activity.id, p_tag: suggestion.tag, p_source_session_id: suggestion.sourceSessionId,
+  });
+  if (error) throw fromRpcError(error);
+  return { recorded: (data as { recorded: boolean } | null)?.recorded ?? false };
 }
 
 type RewardTotals = { total_xp: number; level: number };
@@ -169,12 +272,14 @@ export async function stepGrammarSentence(userId: string, stepId: string, senten
   return lesson ? findSentence(lesson, sentenceId) : null;
 }
 
-export async function launchSpeaking(userId: string, input: { stepId: string; activityId: string; requestId: string; repeat: boolean }) {
+export async function launchSpeaking(userId: string, input: {
+  stepId: string; activityId: string; requestId: string; repeat: boolean; review?: { sourceSessionId: string; tag: ReviewSkillTag };
+}) {
   const { step } = await ownedStep(userId, input.stepId);
   const { data, error } = await db().rpc("create_roadmap_practice_session", {
     p_user_id: userId, p_roadmap_id: step.roadmap_id, p_step_id: step.id, p_activity_id: input.activityId,
-    p_request_id: input.requestId, p_request_hash: hash({ stepId: step.id, activityId: input.activityId, repeat: input.repeat }),
-    p_repeat: input.repeat,
+    p_request_id: input.requestId, p_request_hash: hash({ stepId: step.id, activityId: input.activityId, repeat: input.repeat, review: input.review ?? null }),
+    p_repeat: input.repeat, p_review_source_session_id: input.review?.sourceSessionId ?? null, p_review_tag: input.review?.tag ?? null,
   });
   if (error) throw fromRpcError(error);
   const row = (data as { launch_id: string; session_id: string; replayed: boolean; resumed: boolean }[])[0];
@@ -201,33 +306,93 @@ export async function syncCompletions(userId: string): Promise<{ updated: number
   };
 }
 
-async function loadProgress(userId: string): Promise<{ completions: Completion[]; launches: LaunchState[] }> {
-  const [progress, launches] = await Promise.all([
+async function loadProgress(userId: string): Promise<{ completions: Completion[]; launches: LaunchState[]; reviewsDone: ReviewDone[] }> {
+  const [progress, launches, reviews] = await Promise.all([
     db().from("roadmap_activity_progress").select("activity_id,activity_version,completion_source,completed_at").eq("user_id", userId),
     db().rpc("list_roadmap_launch_states", { p_user_id: userId }),
+    db().from("roadmap_review_completions").select("source_session_id,target_activity_id").eq("user_id", userId),
   ]);
-  if (progress.error || launches.error) throw new Error("Unable to load learning path progress.");
+  if (progress.error || launches.error || reviews.error) throw new Error("Unable to load learning path progress.");
   return {
+    reviewsDone: ((reviews.data ?? []) as { source_session_id: string; target_activity_id: string }[])
+      .map((row) => ({ sourceSessionId: row.source_session_id, targetActivityId: row.target_activity_id })),
     completions: ((progress.data ?? []) as { activity_id: string; activity_version: number; completion_source: Completion["completionSource"]; completed_at: string }[])
       .map((row) => ({ activityId: row.activity_id, activityVersion: row.activity_version, completionSource: row.completion_source, completedAt: row.completed_at })),
     launches: ((launches.data ?? []) as LaunchRow[]).map((row) => ({
       launchId: row.launch_id, stepId: row.step_id, activityId: row.activity_id, activityVersion: row.activity_version,
       sessionId: row.session_id, sessionStatus: row.session_status, hasAssessment: row.has_assessment, createdAt: row.created_at,
+      purpose: row.purpose ?? "INITIAL", reviewSourceSessionId: row.review_source_session_id ?? null,
       recommendationTags: Array.isArray(row.recommendation_tags) ? row.recommendation_tags.filter((tag): tag is string => typeof tag === "string") : [],
     })),
   };
 }
 
-/** Read-only overview for the page and the dashboard card; it never writes progress (TC-34). */
-export async function getLearningPathOverview(userId: string): Promise<LearningPathOverview> {
+type DailyPlanRow = { roadmap_id: string; revision: number; items: PlanItem[] };
+type Day = { timezone: string; today: string; row: DailyPlanRow | null };
+
+/** The learner's local day (profile timezone, server clock) and the plan stored for it, if any. */
+async function loadDay(userId: string): Promise<Day> {
+  const { data: profile } = await db().from("profiles").select("timezone").eq("user_id", userId).maybeSingle();
+  const timezone = (profile as { timezone: string | null } | null)?.timezone || "Asia/Ho_Chi_Minh";
+  const today = learnerLocalDate(new Date(), timezone);
+  const { data, error } = await db().from("roadmap_daily_plans").select("roadmap_id,revision,items").eq("user_id", userId).eq("local_date", today).maybeSingle();
+  if (error) throw new Error("Unable to load today's plan.");
+  return { timezone, today, row: (data as DailyPlanRow | null) ?? null };
+}
+
+/** Today's plan from the overview and the stored day; a plan saved for an older roadmap is started afresh. */
+function todayFrom(overview: LearningPathOverview, day: Day, reviewsDone: readonly ReviewDone[]): TodayPlan | null {
+  if (!overview.roadmap) return null;
+  return planToday({
+    steps: overview.steps, currentStepId: overview.currentStepId, minutesPerDay: overview.roadmap.minutesPerDay,
+    previous: day.row?.roadmap_id === overview.roadmap.id ? day.row.items : [], reviewsDone,
+    today: day.today, localDate: (iso) => learnerLocalDate(new Date(iso), day.timezone),
+  });
+}
+
+async function loadOverview(userId: string): Promise<{ overview: LearningPathOverview; reviewsDone: ReviewDone[] }> {
   const roadmap = await getActiveRoadmap(userId);
-  if (!roadmap) return buildOverview({ roadmap: null, steps: [], completions: [], launches: [] });
+  if (!roadmap) return { overview: buildOverview({ roadmap: null, steps: [], completions: [], launches: [] }), reviewsDone: [] };
   const [steps, progress] = await Promise.all([
     db().from("learner_roadmap_steps").select("id,roadmap_id,unit_id,unit_version,order_index,selection_reason,snapshot").eq("roadmap_id", roadmap.id).order("order_index"),
     loadProgress(userId),
   ]);
   if (steps.error) throw new Error("Unable to load the learning path.");
-  return buildOverview({ roadmap, steps: (steps.data ?? []) as StoredStep[], ...progress });
+  return { overview: buildOverview({ roadmap, steps: (steps.data ?? []) as StoredStep[], ...progress }), reviewsDone: progress.reviewsDone };
+}
+
+/**
+ * Read-only overview for the page and the dashboard card; it never writes progress or the plan (TC-34). Today's plan
+ * is the stored one reconciled in memory, so it is current even before the next sync saves it.
+ */
+export async function getLearningPathOverview(userId: string): Promise<LearningPathOverview> {
+  const { overview, reviewsDone } = await loadOverview(userId);
+  if (!overview.roadmap) return overview;
+  return { ...overview, today: todayFrom(overview, await loadDay(userId), reviewsDone) };
+}
+
+/**
+ * Builds or reconciles today's stored plan (UC-13 step 5, 5a): called by the sync after completions are recorded.
+ * Writes only when the plan changed; a concurrent save is retried once on the newer revision.
+ */
+export async function reconcileTodayPlan(userId: string, retried = false): Promise<boolean> {
+  const { overview, reviewsDone } = await loadOverview(userId);
+  if (!overview.roadmap) return false;
+  const day = await loadDay(userId);
+  const plan = todayFrom(overview, day, reviewsDone)!;
+  const sameRoadmap = day.row?.roadmap_id === overview.roadmap.id;
+  if (sameRoadmap && !planChanged(day.row!.items, plan)) return false;
+  const { error } = await db().rpc("save_roadmap_daily_plan", {
+    p_user_id: userId, p_local_date: day.today, p_timezone: day.timezone, p_roadmap_id: overview.roadmap.id,
+    p_roadmap_revision: overview.roadmap.revision, p_minutes: overview.roadmap.minutesPerDay,
+    p_expected_revision: day.row?.revision ?? null, p_items: plan.items,
+  });
+  if (error) {
+    const mapped = fromRpcError(error);
+    if (mapped instanceof RoadmapError && mapped.code === "CONFLICT_REVISION" && !retried) return reconcileTodayPlan(userId, true);
+    throw mapped;
+  }
+  return true;
 }
 
 /** Prompt text of the assigned speaking questions, in snapshot order; a preview only (sessions keep their own snapshot). */
@@ -256,7 +421,7 @@ async function nextStepOf(step: StoredStep): Promise<StepDto["nextStep"]> {
 export async function getLearningPathStep(userId: string, stepId: string): Promise<StepDto> {
   const [{ step, active }, progress] = await Promise.all([ownedStep(userId, stepId), loadProgress(userId)]);
   const [prompts, nextStep] = await Promise.all([speakingPrompts(step), nextStepOf(step)]);
-  return { ...mapSteps([step], active, progress.completions, progress.launches)[0], speakingPrompts: prompts, nextStep };
+  return { ...mapSteps([step], active, progress.completions, progress.launches, progress.reviewsDone)[0], speakingPrompts: prompts, nextStep };
 }
 
 /** The roadmap step a practice session was launched from, for the "Quay lại lộ trình" link; null for free practice. */

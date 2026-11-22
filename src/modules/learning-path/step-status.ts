@@ -24,6 +24,9 @@ export type LaunchState = {
   hasAssessment: boolean;
   recommendationTags: string[];
   createdAt: string;
+  /** REVIEW launches are new sessions for a review suggestion; they never stand for the activity's own state. */
+  purpose?: "INITIAL" | "REPEAT" | "REVIEW";
+  reviewSourceSessionId?: string | null;
 };
 
 export type ActivityView = {
@@ -64,7 +67,7 @@ export function deriveActivityView(activity: CatalogActivity, completions: reado
   const completion = tracked
     ? completions.find((entry) => entry.activityId === activity.id && entry.activityVersion === activity.version) ?? null
     : null;
-  const launch = activity.type === "SPEAKING" ? latestLaunch(launches, activity.id, activity.version) : null;
+  const launch = activity.type === "SPEAKING" ? latestLaunch(launches.filter((entry) => entry.purpose !== "REVIEW"), activity.id, activity.version) : null;
   return {
     activity,
     tracked,

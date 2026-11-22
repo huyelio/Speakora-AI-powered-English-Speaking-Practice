@@ -49,6 +49,11 @@
 .lp-today-actions p { margin: 0; }
 .lp-review-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--a5-mustard-soft); color: var(--a5-brown); }
 .lp-review-note svg { color: var(--a5-mustard); flex: none; }
+.lp-plan-step { padding: 2px 8px; border-radius: 999px; background: var(--a5-mustard-soft); color: var(--a5-brown); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.lp-plan-done { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 700; color: var(--a5-olive-ink); }
+.lp-review-box { display: grid; gap: 8px; margin: 0 0 18px; padding: 14px 16px; border-radius: 12px; background: var(--a5-mustard-soft); color: var(--a5-brown); }
+.lp-review-box p { margin: 0; }
+.lp-review-box .lp-activity-actions { margin: 4px 0 0; }
 
 .lp-done { display: grid; gap: 12px; justify-items: start; }
 .lp-done h2, .lp-done p { margin: 0; }
@@ -303,8 +308,22 @@ a.lp-node:hover { transform: translateY(-3px) rotate(-3deg); }
 .lp-quiz-option { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 8px 14px; border: 2px solid var(--a5-brown); border-radius: 14px; background: var(--a5-paper); color: var(--a5-brown); font: 700 18px/1.2 var(--font-display); transition: transform .15s, background .15s; }
 .lp-quiz-option:hover:not(:disabled) { transform: translateY(-2px); background: var(--a5-mustard-soft); }
 .lp-quiz-option:disabled { cursor: default; opacity: 1; }
+.lp-quiz-option { position: relative; }
 .lp-quiz-option.is-correct { border-color: var(--a5-olive-ink); background: var(--a5-olive-soft); color: var(--a5-olive-ink); }
 .lp-quiz-option.is-wrong { border-color: var(--color-destructive); background: var(--color-destructive-soft); color: var(--color-destructive); }
+/* Answer feedback: the picked right answer pops with a ring, a wrong pick shakes; the card flashes its colour. */
+.lp-quiz-card.is-right .lp-quiz-option.is-correct { animation: lp-answer-pop .45s cubic-bezier(.2, .9, .3, 1.4); }
+.lp-quiz-card.is-right .lp-quiz-option.is-correct::after { content: ""; position: absolute; inset: -2px; border: 3px solid var(--a5-olive); border-radius: inherit; animation: lp-answer-ring .6s ease-out forwards; pointer-events: none; }
+.lp-quiz-option.is-correct svg { animation: lp-pop .4s ease both; }
+.lp-quiz-card.is-wrong .lp-quiz-option.is-wrong { animation: lp-answer-shake .42s ease; }
+.lp-quiz-card.is-right { animation: lp-answer-flash-right .7s ease; }
+.lp-quiz-card.is-wrong { animation: lp-answer-flash-wrong .7s ease; }
+.lp-quiz-feedback .is-right, .lp-quiz-feedback .is-wrong { animation: lp-quiz-in .25s ease both; }
+@keyframes lp-answer-pop { 0% { transform: scale(1); } 45% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes lp-answer-ring { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.18); } }
+@keyframes lp-answer-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes lp-answer-flash-right { 0% { background: var(--a5-olive-soft); } 100% { background: var(--a5-cream); } }
+@keyframes lp-answer-flash-wrong { 0% { background: var(--color-destructive-soft); } 100% { background: var(--a5-cream); } }
 .lp-quiz-option.is-dim { opacity: .55; }
 .lp-quiz-feedback { display: grid; gap: 8px; justify-items: center; min-height: 24px; }
 .lp-quiz-feedback p { margin: 0; }
@@ -323,6 +342,6 @@ a.lp-node:hover { transform: translateY(-3px) rotate(-3deg); }
 @media (prefers-reduced-motion: reduce) {
   .lp-overview *, .lp-overview *::before, .lp-overview *::after { animation: none !important; transition: none !important; }
   .lp-toast { display: none; }
-  .lp-quiz-card, .lp-quiz-bar span, .lp-quiz-option { animation: none; transition: none; }
+  .lp-quiz-card, .lp-quiz-bar span, .lp-quiz-option, .lp-quiz-option::after, .lp-quiz-option svg, .lp-quiz-feedback * { animation: none !important; transition: none; }
   .lp-step-layout *, .lp-step-layout *::before, .lp-step-layout *::after, .lp-celebrate, .lp-celebrate * { animation: none !important; transition: none !important; }
 }

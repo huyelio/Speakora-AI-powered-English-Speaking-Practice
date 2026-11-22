@@ -10,7 +10,7 @@ import {
 } from "../../modules/learning-path/vocab-practice";
 import type { RoadmapReward } from "../../modules/learning-path/types";
 import { roadmapApi } from "./api";
-import { useCelebrate } from "./celebration";
+import { playAnswerTone, useCelebrate } from "./celebration";
 
 function canSpeak() {
   return typeof window !== "undefined" && "speechSynthesis" in window;
@@ -35,7 +35,11 @@ function SpeakButton({ text }: { text: string }) {
  * The step's words, then a short practice: one question per word (meaning or listening), wrong answers come back at
  * the end. Only a passed practice is sent; the server checks it again before recording VOCAB as done.
  */
-export function VocabPractice({ stepId, activityId, words, canPractice }: { stepId: string; activityId: string; words: PracticeWord[]; canPractice: boolean }) {
+export function VocabPractice({ stepId, activityId, words, canPractice, reviewSourceSessionId }: {
+  stepId: string; activityId: string; words: PracticeWord[]; canPractice: boolean;
+  /** Review mode: the practice is saved as the review of this suggestion, not as the activity. */
+  reviewSourceSessionId?: string;
+}) {
   const t = useT();
   const router = useRouter();
   const celebrate = useCelebrate();
@@ -66,7 +70,9 @@ export function VocabPractice({ stepId, activityId, words, canPractice }: { step
   async function save(sheet: VocabAnswers) {
     setSaving(true);
     try {
-      const result = await roadmapApi<{ reward?: RoadmapReward }>(`/activities/${activityId}/acknowledge`, { stepId, answers: sheet });
+      const result = reviewSourceSessionId
+        ? await roadmapApi<{ reward?: RoadmapReward }>("/reviews", { stepId, activityId, sourceSessionId: reviewSourceSessionId, answers: sheet })
+        : await roadmapApi<{ reward?: RoadmapReward }>(`/activities/${activityId}/acknowledge`, { stepId, answers: sheet });
       if (result.reward) celebrate?.(result.reward);
       // This component stays mounted through the refresh, so leave the saving state here instead of waiting for it.
       setSaved(true);
@@ -91,7 +97,9 @@ export function VocabPractice({ stepId, activityId, words, canPractice }: { step
   function pick(option: string) {
     if (!question || choice !== null) return;
     setChoice(option);
-    if (!isCorrect(question, option)) return;
+    const correct = isCorrect(question, option);
+    playAnswerTone(correct);
+    if (!correct) return;
     const nextAnswers = { ...answers, [question.word.en]: option };
     setAnswers(nextAnswers);
     advanceTimer.current = window.setTimeout(() => next(nextAnswers, true), 700);
@@ -108,7 +116,9 @@ export function VocabPractice({ stepId, activityId, words, canPractice }: { step
         {saved && <p className="lp-quiz-saved" role="status"><Check aria-hidden="true" size={18} />{t("Đã lưu: bạn đã luyện xong {0} từ của bước này.", words.length)}</p>}
         {canPractice && !saved && (
           <div className="lp-activity-actions">
-            <button className="a5-btn" type="button" onClick={start}>{t("Luyện {0} từ này", words.length)}<ArrowRight aria-hidden="true" size={18} /></button>
+            <button className="a5-btn" type="button" onClick={start}>
+              {reviewSourceSessionId ? t("Ôn lại {0} từ này", words.length) : t("Luyện {0} từ này", words.length)}<ArrowRight aria-hidden="true" size={18} />
+            </button>
             <p className="lp-muted">{t("Trả lời đúng hết các từ để hoàn thành phần từ vựng. Từ trả lời sai sẽ được hỏi lại.")}</p>
           </div>
         )}
@@ -126,7 +136,7 @@ export function VocabPractice({ stepId, activityId, words, canPractice }: { step
       <div className="lp-quiz-bar" role="progressbar" aria-valuemin={0} aria-valuemax={words.length} aria-valuenow={learned}><span style={{ width: `${percent}%` }} /></div>
 
       {question ? (
-        <div className="lp-quiz-card" key={`${question.word.en}-${queue.length}`}>
+        <div className={`lp-quiz-card${answered ? (right ? " is-right" : " is-wrong") : ""}`} key={`${question.word.en}-${queue.length}`}>
           {question.kind === "MEANING" ? <>
             <p className="lp-quiz-kicker">{t("Chọn từ tiếng Anh có nghĩa là")}</p>
             <p className="lp-quiz-prompt">{question.word.vi}</p>

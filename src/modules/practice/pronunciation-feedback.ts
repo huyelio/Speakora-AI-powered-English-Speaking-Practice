@@ -1,3 +1,4 @@
+import type { QuickCheckCefr } from "../assessment/quick-check-schema";
 import type { SpeakingPronunciationFeedback, SpeakingPronunciationWord } from "./types";
 
 // Older metadata may omit display fields. Validate the fields used for ranking.
@@ -97,7 +98,21 @@ export function mapSpeakingPronunciationFeedback(
     fillerCount: metrics.reduce((sum, item) => sum + item.fillerCount, 0),
     repetitionCount: metrics.reduce((sum, item) => sum + item.repetitionCount, 0),
     examples: [...new Set(metrics.flatMap((item) => item.examples))].slice(0, 3),
+    level: pronunciationLevel(results.reduce((sum, result) => sum + result.overall.accuracy, 0) / results.length),
   };
+}
+
+/**
+ * Maps a mean Azure accuracy score (0–100) to a CEFR level for the profile radar. The thresholds are the app's own
+ * rough estimate, not an official mapping; only the level is ever shown, never the score.
+ */
+export function pronunciationLevel(accuracy: number): QuickCheckCefr {
+  if (accuracy < 40) return "A1";
+  if (accuracy < 55) return "A2";
+  if (accuracy < 70) return "B1";
+  if (accuracy < 80) return "B2";
+  if (accuracy < 90) return "C1";
+  return "C2";
 }
 
 function needsPractice(part: StoredSyllable): boolean {

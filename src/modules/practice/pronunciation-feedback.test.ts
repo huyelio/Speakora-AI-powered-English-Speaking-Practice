@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PronunciationAnalysisResult } from "../pronunciation-analysis/types";
-import { mapSpeakingPronunciationFeedback } from "./pronunciation-feedback";
+import { mapSpeakingPronunciationFeedback, pronunciationLevel } from "./pronunciation-feedback";
 
 describe("mapSpeakingPronunciationFeedback", () => {
   it("reports unavailable when no successful Lingolix result was stored", () => {
@@ -27,6 +27,16 @@ describe("mapSpeakingPronunciationFeedback", () => {
       practiceWords: [],
     });
     expect(JSON.stringify(feedback)).not.toMatch(/accuracy|92|90/);
+  });
+
+  it("estimates a CEFR level from the mean accuracy of the analyzed answers", () => {
+    expect(mapSpeakingPronunciationFeedback([
+      metadata(result(92, [word("clearly", 90)])),
+      metadata(result(70, [word("clearly", 90)])),
+    ]).level).toBe("C1");
+    expect(mapSpeakingPronunciationFeedback([{}]).level).toBeUndefined();
+    expect([0, 39.9, 40, 54.9, 55, 69.9, 70, 79.9, 80, 89.9, 90, 100].map(pronunciationLevel))
+      .toEqual(["A1", "A1", "A2", "A2", "B1", "B1", "B2", "B2", "C1", "C1", "C2", "C2"]);
   });
 
   it("ranks gaps before lower accuracy and deduplicates the worst occurrence", () => {

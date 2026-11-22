@@ -19,19 +19,20 @@ vi.mock("../practice/repository", () => ({ getAssessment }));
 import { getEnglishSkills } from "./english-skills";
 
 const criterion = (level?: string) => ({ summary: "Ổn.", example: null, ...(level ? { level } : {}) });
-const general = (levels: [string?, string?, string?]) => ({
+const general = (levels: [string?, string?, string?], pronunciationLevel?: string) => ({
   mode: "GENERAL", overallFeedback: "Tốt.", strengths: [], improvements: [], nextSteps: [], usefulPhrase: "x", recommendationTags: [],
   criteria: { fluencyCoherence: criterion(levels[0]), lexicalResource: criterion(levels[1]), grammaticalRangeAccuracy: criterion(levels[2]) },
-  pronunciation: { available: true, summary: "", practiceWords: [], status: "CLEAR", analyzedAnswerCount: 3, totalAnswerCount: 3, wordDetails: [] },
+  pronunciation: { available: true, summary: "", practiceWords: [], status: "CLEAR", analyzedAnswerCount: 3, totalAnswerCount: 3, wordDetails: [],
+    ...(pronunciationLevel ? { level: pronunciationLevel } : {}) },
 });
 
 beforeEach(() => {
   vi.clearAllMocks();
 });
 
-it("takes the three speaking skills from the latest graded General session, as CEFR levels only", async () => {
+it("takes the four speaking skills from the latest graded General session, as CEFR levels only", async () => {
   query.limit.mockResolvedValue({ data: [{ id: "general-1", mode: "GENERAL", completed_at: "2026-11-19T03:00:00Z" }], error: null });
-  getAssessment.mockResolvedValue(general(["B1", "A2", "B2"]));
+  getAssessment.mockResolvedValue(general(["B1", "A2", "B2"], "C1"));
 
   const skills = await getEnglishSkills("learner-1");
 
@@ -40,6 +41,7 @@ it("takes the three speaking skills from the latest graded General session, as C
     { ...at, key: "fluency", label: "Lưu loát", value: "B1" },
     { ...at, key: "vocabulary", label: "Từ vựng", value: "A2" },
     { ...at, key: "grammar", label: "Ngữ pháp", value: "B2" },
+    { ...at, key: "pronunciation", label: "Phát âm", value: "C1" },
   ]);
   // Quick Check gives one overall level, so it is left out.
   expect(query.eq.mock.calls).toEqual([["user_id", "learner-1"], ["status", "COMPLETED"]]);
@@ -65,7 +67,7 @@ it("fills each skill from the newest session that measured it, and leaves old re
     : id === "general-mid"
     // Graded before per-criterion levels existed: says nothing.
     ? general([undefined, undefined, undefined])
-    : general(["A1", "A2", "B1"]));
+    : general(["A1", "A2", "B1"], "B2"));
 
   const skills = await getEnglishSkills("learner-1");
 
@@ -73,19 +75,22 @@ it("fills each skill from the newest session that measured it, and leaves old re
     ["fluency", "B2 Luyện thi IELTS ielts-new"],
     ["vocabulary", "A2 Luyện nói general-old"],
     ["grammar", "B1 Luyện nói general-old"],
+    // IELTS answers are not analyzed by Azure, so pronunciation comes from the older General session.
+    ["pronunciation", "B2 Luyện nói general-old"],
   ]);
 
   getAssessment.mockResolvedValue(general([undefined, undefined, undefined]));
   expect((await getEnglishSkills("learner-1")).every((skill) => skill.status === "NOT_ASSESSED")).toBe(true);
 });
 
-it("returns three unassessed skills when the learner has no graded speaking session", async () => {
+it("returns four unassessed skills when the learner has no graded speaking session", async () => {
   query.limit.mockResolvedValue({ data: [], error: null });
 
   expect(await getEnglishSkills("new-learner")).toEqual([
     { key: "fluency", label: "Lưu loát", status: "NOT_ASSESSED" },
     { key: "vocabulary", label: "Từ vựng", status: "NOT_ASSESSED" },
     { key: "grammar", label: "Ngữ pháp", status: "NOT_ASSESSED" },
+    { key: "pronunciation", label: "Phát âm", status: "NOT_ASSESSED" },
   ]);
   expect(getAssessment).not.toHaveBeenCalled();
 });

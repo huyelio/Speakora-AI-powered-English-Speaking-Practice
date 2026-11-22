@@ -6,18 +6,62 @@ import { scenarioCards } from "../../modules/conversation/catalog";
 import { isLibraryGrammar, type LegacyGrammarActivity } from "../../modules/learning-path/catalog/types";
 import type { ActivityDto, StepDto } from "../../modules/learning-path/types";
 import { topicDisplayName } from "../../modules/topics/display-name";
-import { AcknowledgeButton, SpeakingLaunch } from "./activity-actions";
-import { assessmentStatusLabels, stepStatusLabels } from "./labels";
+import { AcknowledgeButton, ReviewDoneButton, SpeakingLaunch } from "./activity-actions";
+import { assessmentStatusLabels, reviewTagLabels, stepStatusLabels } from "./labels";
 import { StepGrammar } from "./step-grammar";
 import { StepTasks } from "./step-tasks";
 import { VocabPractice } from "./vocab-practice";
 import "./learning-path.css";
 
+/**
+ * Error-based review (report §3.6): the latest speaking feedback points at this task. Knowledge is reviewed and
+ * confirmed again; speaking needs a new session. Before the task is done, finishing it counts as the review, so the
+ * box only explains. A review never locks the step or undoes a completion.
+ */
+function ReviewBox({ view, step, t }: { view: ActivityDto; step: StepDto; t: Translate }) {
+  const review = view.review;
+  if (!review) return null;
+  const { activity } = view;
+  const done = view.status === "DONE";
+  return (
+    <section className="lp-review-box" aria-label={t("Ôn lại theo nhận xét bài nói")}>
+      <p><strong>{t("Ôn lại theo nhận xét bài nói")}</strong> · {t("Bài nói gần nhất cho thấy bạn nên củng cố {0}.", t.dynamic(reviewTagLabels[review.tag]))}</p>
+      {!done && activity.type !== "SPEAKING" && <p className="lp-muted">{t("Hoàn thành phần này cũng được tính là đã ôn.")}</p>}
+      {done && activity.type === "VOCAB" && <p className="lp-muted">{t("Luyện lại các từ bên dưới; trả lời đúng hết là đã ôn xong.")}</p>}
+      {done && activity.type === "GRAMMAR_TIP" && (
+        <>
+          <p className="lp-muted">{t("Đọc lại bài bên dưới rồi xác nhận đã ôn.")}</p>
+          <ReviewDoneButton stepId={step.id} activityId={activity.id} sourceSessionId={review.sourceSessionId} />
+        </>
+      )}
+      {activity.type === "SPEAKING" && (
+        <div className="lp-activity-actions">
+          {review.assessmentStatus === "WAITING_ASSESSMENT" && <p className="lp-muted">{t("Bài ôn đang được chấm. Kết quả thường có sau ít phút.")}</p>}
+          {review.sessionId && review.assessmentStatus === "ASSESSMENT_FAILED" && (
+            <Link className="a5-btn a5-btn-ghost" href={`/practice/${review.sessionId}`}>{t("Mở bài ôn")}</Link>
+          )}
+          {(!review.sessionId || review.inProgress) && (
+            <SpeakingLaunch stepId={step.id} activityId={activity.id} review={{ sourceSessionId: review.sourceSessionId, tag: review.tag }}
+              label={review.inProgress ? t("Tiếp tục bài ôn") : t("Luyện lại để ôn")} />
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function RequiredBody({ view, step, t }: { view: ActivityDto; step: StepDto; t: Translate }) {
+  return <>{step.roadmapActive && <ReviewBox view={view} step={step} t={t} />}<TaskBody view={view} step={step} t={t} /></>;
+}
+
+function TaskBody({ view, step, t }: { view: ActivityDto; step: StepDto; t: Translate }) {
   const { activity } = view;
   if (activity.type === "VOCAB") {
+    // A done activity with an open review practises again as the review.
+    const reviewing = view.status === "DONE" && view.review !== null && step.roadmapActive;
     // Keyed by status so the practice starts fresh once the server reports the activity as done.
-    return <VocabPractice key={view.status} stepId={step.id} activityId={activity.id} words={activity.preview.words} canPractice={view.canAcknowledge} />;
+    return <VocabPractice key={`${view.status}-${reviewing}`} stepId={step.id} activityId={activity.id} words={activity.preview.words}
+      canPractice={view.canAcknowledge || reviewing} reviewSourceSessionId={reviewing ? view.review!.sourceSessionId : undefined} />;
   }
   if (activity.type === "GRAMMAR_TIP" && isLibraryGrammar(activity)) {
     const lesson = activity.preview?.lesson;

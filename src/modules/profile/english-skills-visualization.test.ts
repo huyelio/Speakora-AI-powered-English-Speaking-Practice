@@ -19,18 +19,20 @@ describe("English skills radar normalization", () => {
       { ...assessed, key: "fluency", label: "Lưu loát", value: "B1" },
       { key: "vocabulary", label: "Từ vựng", status: "NOT_ASSESSED" },
       { ...assessed, key: "grammar", label: "Ngữ pháp", value: "A2" },
+      { ...assessed, key: "pronunciation", label: "Phát âm", value: "C2" },
     ];
 
     expect(normalizeEnglishSkillsForRadar(skills)).toEqual([
       { key: "fluency", label: "Lưu loát", plotValue: 50, displayValue: "B1", status: "ASSESSED", skill: skills[0] },
       { key: "vocabulary", label: "Từ vựng", plotValue: 0, displayValue: "Chưa có đánh giá", status: "NOT_ASSESSED", skill: skills[1] },
       { key: "grammar", label: "Ngữ pháp", plotValue: 200 / 6, displayValue: "A2", status: "ASSESSED", skill: skills[2] },
+      { key: "pronunciation", label: "Phát âm", plotValue: 100, displayValue: "C2", status: "ASSESSED", skill: skills[3] },
     ]);
   });
 
   it("keeps unavailable data distinct from a real zero or an unassessed skill", () => {
     expect(normalizeEnglishSkillsForRadar([], true).map(({ plotValue, displayValue, status }) => ({ plotValue, displayValue, status }))).toEqual(
-      Array(3).fill({ plotValue: 0, displayValue: "Không tải được", status: "UNAVAILABLE" }),
+      Array(4).fill({ plotValue: 0, displayValue: "Không tải được", status: "UNAVAILABLE" }),
     );
   });
 });

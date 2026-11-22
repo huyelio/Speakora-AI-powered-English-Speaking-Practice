@@ -2,7 +2,7 @@ import "server-only";
 import { NextResponse } from "next/server";
 import { getRequestUser } from "../../lib/supabase/auth-server";
 import { cefrLevels, dailyGoalMinutes, type CefrLevel } from "../profile/types";
-import { roadmapGoalCodes, type RoadmapGoalCode } from "./catalog/types";
+import { reviewSkillTags, roadmapGoalCodes, type ReviewSkillTag, type RoadmapGoalCode } from "./catalog/types";
 import { RoadmapError } from "./errors";
 import type { RoadmapSettings } from "./types";
 import type { VocabAnswers } from "./vocab-practice";
@@ -54,22 +54,39 @@ export function readActivityId(value: string): string {
   return value;
 }
 
-/** "Đã học" body: the step, plus the vocabulary answer sheet (word → chosen word) for VOCAB. */
-export function readAcknowledge(value: unknown): { stepId: string; answers?: VocabAnswers } {
-  const body = record(value);
-  if (body.answers === undefined) return { stepId: uuid(body.stepId) };
-  const entries = Object.entries(record(body.answers));
+function readAnswers(value: unknown): VocabAnswers {
+  const entries = Object.entries(record(value));
   if (entries.length === 0 || entries.length > 30) throw new RoadmapError("INVALID_INPUT");
   for (const [word, choice] of entries) {
     if (word.length > 80 || typeof choice !== "string" || choice.length > 80) throw new RoadmapError("INVALID_INPUT");
   }
-  return { stepId: uuid(body.stepId), answers: Object.fromEntries(entries) as VocabAnswers };
+  return Object.fromEntries(entries) as VocabAnswers;
 }
 
+/** "Đã học" body: the step, plus the vocabulary answer sheet (word → chosen word) for VOCAB. */
+export function readAcknowledge(value: unknown): { stepId: string; answers?: VocabAnswers } {
+  const body = record(value);
+  if (body.answers === undefined) return { stepId: uuid(body.stepId) };
+  return { stepId: uuid(body.stepId), answers: readAnswers(body.answers) };
+}
+
+/** "Mình đã ôn xong" body: the step, the activity, the graded session the suggestion came from, and VOCAB answers. */
+export function readReview(value: unknown): { stepId: string; activityId: string; sourceSessionId: string; answers?: VocabAnswers } {
+  const body = record(value);
+  if (typeof body.activityId !== "string" || !activityIdPattern.test(body.activityId)) throw new RoadmapError("INVALID_INPUT");
+  const base = { stepId: uuid(body.stepId), activityId: body.activityId, sourceSessionId: uuid(body.sourceSessionId) };
+  return body.answers === undefined ? base : { ...base, answers: readAnswers(body.answers) };
+}
+
+/** Launch body; `review` launches a new session for a review suggestion (its graded source session and skill tag). */
 export function readLaunch(value: unknown) {
   const body = record(value);
   if (body.repeat !== undefined && typeof body.repeat !== "boolean") throw new RoadmapError("INVALID_INPUT");
-  return { stepId: uuid(body.stepId), requestId: uuid(body.requestId), repeat: body.repeat === true };
+  const launch = { stepId: uuid(body.stepId), requestId: uuid(body.requestId), repeat: body.repeat === true };
+  if (body.review === undefined) return launch;
+  const review = record(body.review);
+  if (!reviewSkillTags.includes(review.tag as ReviewSkillTag)) throw new RoadmapError("INVALID_INPUT");
+  return { ...launch, review: { sourceSessionId: uuid(review.sourceSessionId), tag: review.tag as ReviewSkillTag } };
 }
 
 export async function readJson(request: Request): Promise<unknown> {
