@@ -11,9 +11,12 @@ import { buildStepSnapshots, grammarAvailable, grammarSlugs, type LessonsBySlug 
 import { fromRpcError, RoadmapError } from "./errors";
 import { buildOverview, mapSteps } from "./overview";
 import { selectRoadmapUnits, type ContentGap } from "./select-units";
-import { deriveReviewSuggestions, type ReviewDone } from "./review";
+import { deriveReviewSuggestions, latestGradedSession, type ReviewDone, type ReviewSuggestion, type ReviewWeakness, type ReviewWord } from "./review";
+import { loadLearnerWeakness } from "../recommendations/weakness-repository";
+import { normalizeWord } from "../recommendations/weakness";
+import { questionDifficulty } from "./generate-units";
 import type { Completion, LaunchState } from "./step-status";
-import type { ReviewSkillTag } from "./catalog/types";
+import type { SpeakingReviewTag } from "./catalog/types";
 import { vocabPracticePassed, type VocabAnswers } from "./vocab-practice";
 import type { LearningPathOverview, RoadmapPreview, RoadmapReward, RoadmapSettings, RoadmapSummary, StepDto, StoredStep } from "./types";
 import { learnerLocalDate, levelFromXp } from "../progress/rules";
@@ -28,7 +31,7 @@ type RoadmapRow = {
 };
 type LaunchRow = {
   launch_id: string; step_id: string; activity_id: string; activity_version: number; session_id: string;
-  session_status: LaunchState["sessionStatus"]; has_assessment: boolean; recommendation_tags: unknown; created_at: string;
+  session_status: LaunchState["sessionStatus"]; has_assessment: boolean; created_at: string;
   purpose?: LaunchState["purpose"]; review_source_session_id?: string | null;
 };
 
@@ -208,6 +211,9 @@ export async function acknowledgeActivity(userId: string, stepId: string, activi
   if (!active) throw new RoadmapError("ROADMAP_NOT_ACTIVE");
   if (activity.type === "VOCAB" && !vocabPracticePassed(activity.preview.words, answers)) throw new RoadmapError("VOCAB_PRACTICE_REQUIRED");
   // The completion and its XP are written in one transaction; the RPC checks ownership and the ACTIVE roadmap again.
+  // The progress read for the review below does not depend on this completion, so it runs alongside it.
+  const progressLoad = loadProgress(userId, step.snapshot.contentLevel, [step]);
+  progressLoad.catch(() => undefined);
   const { data, error } = await db().rpc("complete_roadmap_activity", { p_user_id: userId, p_step_id: step.id, p_activity_id: activity.id });
   if (error) throw fromRpcError(error);
   // A lesson learned in the roadmap also counts in the library (not the other way round).
@@ -215,8 +221,8 @@ export async function acknowledgeActivity(userId: string, stepId: string, activi
     await recordLearned(userId, activity.preview.lesson.itemId, activity.preview.lesson.version);
   }
   // Finishing an activity that a review suggestion points to is that review too, so the learner does it once.
-  const progress = await loadProgress(userId);
-  const suggestion = deriveReviewSuggestions([{ stepId: step.id, unit: step.snapshot }], progress.launches, progress.reviewsDone)
+  const progress = await progressLoad;
+  const suggestion = deriveReviewSuggestions([{ stepId: step.id, unit: step.snapshot }], progress.launches, progress.reviewsDone, progress.weakness)
     .find((entry) => entry.targetActivityId === activity.id);
   if (suggestion) {
     const review = await db().rpc("complete_roadmap_review", {
@@ -234,12 +240,13 @@ export async function acknowledgeActivity(userId: string, stepId: string, activi
  * completion is never touched, and a review earns no XP.
  */
 export async function acknowledgeReview(userId: string, input: { stepId: string; activityId: string; sourceSessionId: string; answers?: VocabAnswers }) {
-  const [{ step, active }, progress] = await Promise.all([ownedStep(userId, input.stepId), loadProgress(userId)]);
+  const { step, active } = await ownedStep(userId, input.stepId);
   const activity = step.snapshot.activities.find((entry) => entry.id === input.activityId);
   if (!activity) throw new RoadmapError("NOT_FOUND");
   if (activity.type !== "VOCAB" && activity.type !== "GRAMMAR_TIP") throw new RoadmapError("INVALID_ACTIVITY_TYPE");
   if (!active) throw new RoadmapError("ROADMAP_NOT_ACTIVE");
-  const suggestion = deriveReviewSuggestions([{ stepId: step.id, unit: step.snapshot }], progress.launches, progress.reviewsDone)
+  const progress = await loadProgress(userId, step.snapshot.contentLevel, [step]);
+  const suggestion = deriveReviewSuggestions([{ stepId: step.id, unit: step.snapshot }], progress.launches, progress.reviewsDone, progress.weakness)
     .find((entry) => entry.targetActivityId === activity.id && entry.sourceSessionId === input.sourceSessionId);
   if (!suggestion) throw new RoadmapError("NOT_FOUND");
   if (activity.type === "VOCAB" && !vocabPracticePassed(activity.preview.words, input.answers)) throw new RoadmapError("VOCAB_PRACTICE_REQUIRED");
@@ -273,7 +280,7 @@ export async function stepGrammarSentence(userId: string, stepId: string, senten
 }
 
 export async function launchSpeaking(userId: string, input: {
-  stepId: string; activityId: string; requestId: string; repeat: boolean; review?: { sourceSessionId: string; tag: ReviewSkillTag };
+  stepId: string; activityId: string; requestId: string; repeat: boolean; review?: { sourceSessionId: string; tag: SpeakingReviewTag };
 }) {
   const { step } = await ownedStep(userId, input.stepId);
   const { data, error } = await db().rpc("create_roadmap_practice_session", {
@@ -295,18 +302,38 @@ export async function syncCompletions(userId: string): Promise<{ updated: number
   const { data, error } = await db().rpc("sync_roadmap_completions", { p_user_id: userId });
   if (error) throw fromRpcError(error);
   const result = data as (RewardTotals & { updated: number; rewards: RewardRow[] }) | null;
-  if (!result) return { updated: 0, rewards: [] };
+  // Pronunciation reviews are checked here too; their RPC verifies every condition again.
+  const pronunciationReviews = await syncPronunciationReviews(userId).catch((syncError: unknown) => {
+    console.error("Unable to record pronunciation reviews.", syncError);
+    return 0;
+  });
+  if (!result) return { updated: pronunciationReviews, rewards: [] };
   const rewards = result.rewards.map((row) => toReward(row, result));
   const awarded = rewards.reduce((sum, reward) => sum + reward.activityXp + reward.stepXp, 0);
   const before = levelFromXp(Number(result.total_xp) - awarded);
   const last = rewards.length - 1;
   return {
-    updated: Number(result.updated),
+    updated: Number(result.updated) + pronunciationReviews,
     rewards: rewards.map((reward, index) => ({ ...reward, level: index === last ? reward.level : before, previousLevel: before })),
   };
 }
 
-async function loadProgress(userId: string): Promise<{ completions: Completion[]; launches: LaunchState[]; reviewsDone: ReviewDone[] }> {
+type Progress = { completions: Completion[]; launches: LaunchState[]; reviewsDone: ReviewDone[]; weakness: ReviewWeakness };
+
+/**
+ * Completions, launches, reviews done and the learner's weakness profile, judged against the roadmap's content level.
+ * The profile also reads the latest graded session of each given step, which a review needs even when it is older
+ * than the profile window.
+ */
+async function loadProgress(userId: string, contentLevel: CefrLevel, steps: readonly StoredStep[]): Promise<Progress> {
+  // The profile's own queries start at once; only its query for the steps' sessions waits for the launches.
+  const rows = loadProgressRows(userId);
+  const sessionIds = rows.then((base) => steps.flatMap((step) => latestGradedSession(step.snapshot, base.launches)?.sessionId ?? []));
+  const [base, weakness] = await Promise.all([rows, loadLearnerWeakness(db(), userId, { referenceLevel: contentLevel, extraSpeakingSessionIds: sessionIds })]);
+  return { ...base, weakness };
+}
+
+async function loadProgressRows(userId: string): Promise<Omit<Progress, "weakness">> {
   const [progress, launches, reviews] = await Promise.all([
     db().from("roadmap_activity_progress").select("activity_id,activity_version,completion_source,completed_at").eq("user_id", userId),
     db().rpc("list_roadmap_launch_states", { p_user_id: userId }),
@@ -322,7 +349,6 @@ async function loadProgress(userId: string): Promise<{ completions: Completion[]
       launchId: row.launch_id, stepId: row.step_id, activityId: row.activity_id, activityVersion: row.activity_version,
       sessionId: row.session_id, sessionStatus: row.session_status, hasAssessment: row.has_assessment, createdAt: row.created_at,
       purpose: row.purpose ?? "INITIAL", reviewSourceSessionId: row.review_source_session_id ?? null,
-      recommendationTags: Array.isArray(row.recommendation_tags) ? row.recommendation_tags.filter((tag): tag is string => typeof tag === "string") : [],
     })),
   };
 }
@@ -353,12 +379,12 @@ function todayFrom(overview: LearningPathOverview, day: Day, reviewsDone: readon
 async function loadOverview(userId: string): Promise<{ overview: LearningPathOverview; reviewsDone: ReviewDone[] }> {
   const roadmap = await getActiveRoadmap(userId);
   if (!roadmap) return { overview: buildOverview({ roadmap: null, steps: [], completions: [], launches: [] }), reviewsDone: [] };
-  const [steps, progress] = await Promise.all([
-    db().from("learner_roadmap_steps").select("id,roadmap_id,unit_id,unit_version,order_index,selection_reason,snapshot").eq("roadmap_id", roadmap.id).order("order_index"),
-    loadProgress(userId),
-  ]);
+  const steps = await db().from("learner_roadmap_steps").select("id,roadmap_id,unit_id,unit_version,order_index,selection_reason,snapshot").eq("roadmap_id", roadmap.id).order("order_index");
   if (steps.error) throw new Error("Unable to load the learning path.");
-  return { overview: buildOverview({ roadmap, steps: (steps.data ?? []) as StoredStep[], ...progress }), reviewsDone: progress.reviewsDone };
+  const stored = (steps.data ?? []) as StoredStep[];
+  const progress = await loadProgress(userId, roadmap.contentLevel, stored);
+  const overview = buildOverview({ roadmap, steps: stored, ...progress });
+  return { overview: await withPronunciationPractice(overview, stored), reviewsDone: progress.reviewsDone };
 }
 
 /**
@@ -419,9 +445,11 @@ async function nextStepOf(step: StoredStep): Promise<StepDto["nextStep"]> {
 }
 
 export async function getLearningPathStep(userId: string, stepId: string): Promise<StepDto> {
-  const [{ step, active }, progress] = await Promise.all([ownedStep(userId, stepId), loadProgress(userId)]);
+  const { step, active } = await ownedStep(userId, stepId);
+  const progress = await loadProgress(userId, step.snapshot.contentLevel, [step]);
   const [prompts, nextStep] = await Promise.all([speakingPrompts(step), nextStepOf(step)]);
-  return { ...mapSteps([step], active, progress.completions, progress.launches, progress.reviewsDone)[0], speakingPrompts: prompts, nextStep };
+  const [dto] = mapSteps([step], active, progress.completions, progress.launches, progress.reviewsDone, progress.weakness);
+  return { ...(await withStepPronunciationPractice(dto, step)), speakingPrompts: prompts, nextStep };
 }
 
 /** The roadmap step a practice session was launched from, for the "Quay lại lộ trình" link; null for free practice. */
@@ -434,4 +462,148 @@ export async function findLaunchStepForSession(userId: string, sessionId: string
     .maybeSingle();
   if (error) return null;
   return (data as { step_id: string } | null)?.step_id ?? null;
+}
+
+type PracticeItems = { topicId: string; level: string; itemIds: string[] };
+
+/**
+ * The words of a pronunciation review that can be practised: ACTIVE, IPA-ready vocabulary of the step's pronunciation
+ * topic at the step's band (what `create_pronunciation_session` accepts), matched case-insensitively. Null when none
+ * match, so the page shows the words without a practice button (report §3.6: no fake practice).
+ */
+async function pronunciationPracticeItems(step: StoredStep, words: readonly ReviewWord[]): Promise<PracticeItems | null> {
+  const activity = step.snapshot.activities.find((entry) => entry.type === "PRONUNCIATION");
+  if (!activity || activity.type !== "PRONUNCIATION" || !words.length) return null;
+  const level = questionDifficulty(step.snapshot.contentLevel);
+  const variants = [...new Set(words.flatMap(({ word }) => [word.trim(), normalizeWord(word)]))];
+  const { data, error } = await db()
+    .from("vocabulary_items")
+    .select("id,word,topic_id,topics!inner(slug)")
+    .eq("topics.slug", activity.source.topicSlug)
+    .eq("level", level)
+    .eq("status", "ACTIVE")
+    .not("pronunciation_ipa", "is", null)
+    .in("word", variants);
+  if (error) throw new Error("Unable to load pronunciation review words.");
+  const wanted = new Set(words.map(({ word }) => normalizeWord(word)));
+  const rows = ((data ?? []) as { id: string; word: string; topic_id: string }[]).filter((row) => wanted.has(normalizeWord(row.word)));
+  if (!rows.length) return null;
+  return { topicId: rows[0].topic_id, level, itemIds: [...new Set(rows.map((row) => row.id))].slice(0, 20) };
+}
+
+/** Marks pronunciation reviews whose words can be practised; other activities are returned as they are. */
+async function withStepPronunciationPractice(dto: StepDto, step: StoredStep): Promise<StepDto> {
+  if (!dto.activities.some((view) => view.review?.tag === "PRONUNCIATION")) return dto;
+  const activities = await Promise.all(dto.activities.map(async (view) => {
+    if (view.review?.tag !== "PRONUNCIATION") return view;
+    const items = await pronunciationPracticeItems(step, view.review.words ?? []);
+    return { ...view, review: { ...view.review, practiceAvailable: Boolean(items) } };
+  }));
+  return { ...dto, activities };
+}
+
+async function withPronunciationPractice(overview: LearningPathOverview, stored: readonly StoredStep[]): Promise<LearningPathOverview> {
+  const byId = new Map(stored.map((step) => [step.id, step]));
+  const steps = await Promise.all(overview.steps.map((dto) => {
+    const step = byId.get(dto.id);
+    return step ? withStepPronunciationPractice(dto, step) : dto;
+  }));
+  const review = overview.review;
+  if (review?.tag !== "PRONUNCIATION") return { ...overview, steps };
+  const target = steps.find((step) => step.id === review.stepId)?.activities.find((view) => view.activity.id === review.targetActivityId);
+  return { ...overview, steps, review: { ...review, practiceAvailable: target?.review?.practiceAvailable ?? false } };
+}
+
+async function pronunciationSuggestion(userId: string, step: StoredStep): Promise<ReviewSuggestion | undefined> {
+  const progress = await loadProgress(userId, step.snapshot.contentLevel, [step]);
+  return deriveReviewSuggestions([{ stepId: step.id, unit: step.snapshot }], progress.launches, progress.reviewsDone, progress.weakness)
+    .find((suggestion) => suggestion.tag === "PRONUNCIATION");
+}
+
+/** When the learner's graded source session was completed; a review must be practised after it. */
+async function sourceCompletedAt(userId: string, sessionId: string): Promise<string | null> {
+  const { data, error } = await db().from("practice_sessions").select("completed_at").eq("id", sessionId).eq("user_id", userId).maybeSingle();
+  if (error) throw new Error("Unable to load the review source session.");
+  return (data as { completed_at: string | null } | null)?.completed_at ?? null;
+}
+
+/** The learner's latest pronunciation sessions of a topic created after `since`, with their vocabulary items. */
+async function pronunciationSessionsAfter(userId: string, since: string, status: "IN_PROGRESS" | "COMPLETED", topicId: string) {
+  const { data, error } = await db()
+    .from("pronunciation_sessions")
+    .select("id,pronunciation_session_items(vocabulary_item_id)")
+    .eq("user_id", userId)
+    .eq("status", status)
+    .eq("topic_id", topicId)
+    .gt("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(5);
+  if (error) throw new Error("Unable to load pronunciation sessions.");
+  return ((data ?? []) as { id: string; pronunciation_session_items: unknown }[]).map((row) => {
+    const items = Array.isArray(row.pronunciation_session_items) ? row.pronunciation_session_items : [];
+    return { id: row.id, itemIds: (items as { vocabulary_item_id: string }[]).map((item) => item.vocabulary_item_id) };
+  });
+}
+
+const containsAll = (session: { itemIds: string[] }, itemIds: readonly string[]) => itemIds.every((id) => session.itemIds.includes(id));
+
+/**
+ * "Luyện các từ này" for a pronunciation review (report §3.6): a word pronunciation session of the suggestion's
+ * practisable words. An open session made for them after the source session is resumed, so a second click does not
+ * create another one.
+ */
+export async function startPronunciationReview(userId: string, stepId: string) {
+  const { step, active } = await ownedStep(userId, stepId);
+  if (!active) throw new RoadmapError("ROADMAP_NOT_ACTIVE");
+  const suggestion = await pronunciationSuggestion(userId, step);
+  if (!suggestion) throw new RoadmapError("NOT_FOUND");
+  const items = await pronunciationPracticeItems(step, suggestion.words ?? []);
+  if (!items) throw new RoadmapError("NO_PRACTICE_ITEMS");
+  const since = await sourceCompletedAt(userId, suggestion.sourceSessionId);
+  if (!since) throw new RoadmapError("NOT_FOUND");
+  const open = (await pronunciationSessionsAfter(userId, since, "IN_PROGRESS", items.topicId)).find((session) => containsAll(session, items.itemIds));
+  if (open) return { pronunciationSessionId: open.id, nextUrl: `/pronunciation/${open.id}`, resumed: true };
+  const { data, error } = await db().rpc("create_pronunciation_session", {
+    p_user_id: userId, p_topic_id: items.topicId, p_level: items.level, p_item_ids: items.itemIds, p_source_session_id: null,
+  });
+  if (error) throw new Error("Unable to create the pronunciation review session.");
+  const sessionId = (data as { session_id: string }[] | null)?.[0]?.session_id;
+  if (!sessionId) throw new Error("Unable to create the pronunciation review session.");
+  return { pronunciationSessionId: sessionId, nextUrl: `/pronunciation/${sessionId}`, resumed: false };
+}
+
+/**
+ * Records pronunciation reviews done since the last sync: a completed pronunciation session, created after the source
+ * session, holding every practisable word of the suggestion. `complete_roadmap_pronunciation_review` checks it all again.
+ */
+async function syncPronunciationReviews(userId: string): Promise<number> {
+  // Without any completed pronunciation session there is nothing to record: skip the profile and roadmap reads.
+  const anyDone = await db().from("pronunciation_sessions").select("id").eq("user_id", userId).eq("status", "COMPLETED").limit(1);
+  if (anyDone.error) throw new Error("Unable to load pronunciation sessions.");
+  if (!(anyDone.data ?? []).length) return 0;
+  const roadmap = await getActiveRoadmap(userId);
+  if (!roadmap) return 0;
+  const steps = await db().from("learner_roadmap_steps").select("id,roadmap_id,unit_id,unit_version,order_index,selection_reason,snapshot").eq("roadmap_id", roadmap.id).order("order_index");
+  if (steps.error) throw new Error("Unable to load the learning path.");
+  const stored = (steps.data ?? []) as StoredStep[];
+  if (!stored.some((step) => step.snapshot.activities.some((activity) => activity.type === "PRONUNCIATION"))) return 0;
+  const progress = await loadProgress(userId, roadmap.contentLevel, stored);
+  const suggestions = deriveReviewSuggestions(stored.map((step) => ({ stepId: step.id, unit: step.snapshot })), progress.launches, progress.reviewsDone, progress.weakness)
+    .filter((suggestion) => suggestion.tag === "PRONUNCIATION");
+  let recorded = 0;
+  for (const suggestion of suggestions) {
+    const step = stored.find((entry) => entry.id === suggestion.stepId)!;
+    const items = await pronunciationPracticeItems(step, suggestion.words ?? []);
+    const since = items ? await sourceCompletedAt(userId, suggestion.sourceSessionId) : null;
+    if (!items || !since) continue;
+    const done = (await pronunciationSessionsAfter(userId, since, "COMPLETED", items.topicId)).find((session) => containsAll(session, items.itemIds));
+    if (!done) continue;
+    const { data, error } = await db().rpc("complete_roadmap_pronunciation_review", {
+      p_user_id: userId, p_step_id: step.id, p_target_activity_id: suggestion.targetActivityId, p_source_session_id: suggestion.sourceSessionId,
+      p_pronunciation_session_id: done.id, p_item_ids: items.itemIds,
+    });
+    if (error) throw fromRpcError(error);
+    if ((data as { recorded: boolean } | null)?.recorded) recorded += 1;
+  }
+  return recorded;
 }

@@ -105,3 +105,36 @@ export function ReviewDoneButton({ stepId, activityId, sourceSessionId }: { step
     </div>
   );
 }
+
+/**
+ * "Luyện các từ này" for a pronunciation review: opens a word pronunciation session of the suggested words. The
+ * review is recorded on a later sync once that session is completed.
+ */
+export function PronunciationReviewLaunch({ stepId }: { stepId: string }) {
+  const t = useT();
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+
+  async function start() {
+    if (pending) return;
+    setPending(true);
+    setError("");
+    try {
+      const result = await roadmapApi<{ nextUrl: string }>("/reviews/pronunciation", { stepId });
+      router.push(result.nextUrl);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : t("Không thể tạo phiên. Hãy thử lại."));
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="lp-activity-actions">
+      <button className="a5-btn" type="button" disabled={pending} onClick={() => void start()}>
+        {pending ? t("Đang chuẩn bị phiên…") : t("Luyện các từ này")}<ArrowRight aria-hidden="true" size={20} />
+      </button>
+      {error && <p className="lp-error" role="alert">{error}</p>}
+    </div>
+  );
+}

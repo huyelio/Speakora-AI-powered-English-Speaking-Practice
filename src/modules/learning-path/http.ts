@@ -2,7 +2,7 @@ import "server-only";
 import { NextResponse } from "next/server";
 import { getRequestUser } from "../../lib/supabase/auth-server";
 import { cefrLevels, dailyGoalMinutes, type CefrLevel } from "../profile/types";
-import { reviewSkillTags, roadmapGoalCodes, type ReviewSkillTag, type RoadmapGoalCode } from "./catalog/types";
+import { roadmapGoalCodes, speakingReviewTags, type RoadmapGoalCode, type SpeakingReviewTag } from "./catalog/types";
 import { RoadmapError } from "./errors";
 import type { RoadmapSettings } from "./types";
 import type { VocabAnswers } from "./vocab-practice";
@@ -78,6 +78,11 @@ export function readReview(value: unknown): { stepId: string; activityId: string
   return body.answers === undefined ? base : { ...base, answers: readAnswers(body.answers) };
 }
 
+/** "Luyện các từ này" body: the step whose pronunciation review to practise; the server derives the words. */
+export function readPronunciationReview(value: unknown): { stepId: string } {
+  return { stepId: uuid(record(value).stepId) };
+}
+
 /** Launch body; `review` launches a new session for a review suggestion (its graded source session and skill tag). */
 export function readLaunch(value: unknown) {
   const body = record(value);
@@ -85,8 +90,8 @@ export function readLaunch(value: unknown) {
   const launch = { stepId: uuid(body.stepId), requestId: uuid(body.requestId), repeat: body.repeat === true };
   if (body.review === undefined) return launch;
   const review = record(body.review);
-  if (!reviewSkillTags.includes(review.tag as ReviewSkillTag)) throw new RoadmapError("INVALID_INPUT");
-  return { ...launch, review: { sourceSessionId: uuid(review.sourceSessionId), tag: review.tag as ReviewSkillTag } };
+  if (!speakingReviewTags.includes(review.tag as SpeakingReviewTag)) throw new RoadmapError("INVALID_INPUT");
+  return { ...launch, review: { sourceSessionId: uuid(review.sourceSessionId), tag: review.tag as SpeakingReviewTag } };
 }
 
 export async function readJson(request: Request): Promise<unknown> {

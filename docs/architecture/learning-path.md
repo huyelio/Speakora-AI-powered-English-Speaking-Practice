@@ -42,6 +42,7 @@ The written branch is "Giao tiếp hằng ngày", A1, six units (also offered fo
 - `learner_roadmaps`: goal, content level, minutes per day, `revision`, `catalog_version`; `ACTIVE` or `ARCHIVED`. A partial unique index allows one ACTIVE roadmap per user. `unique(user_id, request_id)` makes confirm idempotent.
 - `learner_roadmap_steps`: one row per assigned unit with a full **snapshot** of the unit. Pages render steps from the snapshot, never the live catalog. The GRAMMAR_TIP activity carries the PUBLISHED lesson it was confirmed with in `preview.lesson` (with the lesson `version`), built by `buildStepSnapshots` in `src/modules/learning-path/snapshot.ts`. Steps confirmed before 2026-11-15 keep `source: INLINE` with `preview.patterns`; the step page still renders them.
 - `roadmap_launches`: one row per roadmap speaking session. `practice_session_id` is unique; `question_codes` is the assigned set.
+- `roadmap_review_completions`: one review per suggestion (source session, target activity). Knowledge is `ACKNOWLEDGED`, speaking `SOURCE_SESSION`, pronunciation `PRONUNCIATION_SESSION` with `review_pronunciation_session_id` (unique, so one pronunciation session closes one review). Migration `202611290001_pronunciation_review.sql`.
 - `roadmap_activity_progress`: DONE completions only. `unique(user_id, activity_id, activity_version)`. A partial unique index lets one source session complete at most one activity. A check allows `ACKNOWLEDGED` only for VOCAB and GRAMMAR_TIP, and requires a source session for SPEAKING.
 
 All four tables have RLS on with no policies; only the service role reaches them, so every repository query filters by the signed-in user.
@@ -79,7 +80,7 @@ Only the call that records a completion grants XP, so completions saved before t
 **Reads.** `getLearningPathOverview` is read-only. It loads the roadmap, steps, completions and `list_roadmap_launch_states`, then derives everything in `buildOverview`:
 - **Step status.** COMPLETED means every required activity is done ("Hoàn thành bước học", never a level claim).
 - **Current step.** The earliest step that is not completed. Steps are not locked, so work done ahead on a later step is saved and shows on that step's node, but it never moves the current step, the walked part of the road or the today card.
-- **Reviews.** The skill tags (VOCABULARY, GRAMMAR, FLUENCY, COHERENCE) of the latest graded launched session map through the unit's `reviewMap`. Topic tags never suggest a review. A newer graded session without the tag clears the suggestion, and so does a review recorded for it (see Review below).
+- **Reviews.** Weak skills come from the learner's weakness profile (see Weakness profile below), never from the model's `recommendation_tags`. A skill suggests a review when it is weak in the profile **and** the latest graded launched session of the step shows it. It maps through the unit's `reviewMap`; PRONUNCIATION falls back to the unit's PRONUNCIATION activity, so older snapshots work. A newer graded session without the weakness clears the suggestion, and so does a review recorded for it (see Review below).
 - **Hôm nay học gì?** Since 2026-11-21 this is today's plan (`today-plan.ts`, report §3.4.2), built in memory from the overview and the plan stored for the learner's local day:
   - at most one review first, then the current step's open work, then the next step's work (knowledge first), but only once the current step's work is all planned;
   - an item joins only if its minutes fit what is left, speaking is never split, and at most four items are active;
@@ -92,6 +93,7 @@ Only the call that records a completion grants XP, so completions saved before t
 - **Before the activity is done.** Finishing the activity also records the review, so the learner does it once.
 - **Speaking.** The launch takes `review: {sourceSessionId, tag}`, and `create_roadmap_practice_session` creates a new `purpose = 'REVIEW'` session (it resumes only an in-progress review of the same suggestion). `sync_roadmap_completions` records the review once that session is graded under the usual conditions.
 - **Activity state.** REVIEW launches never stand for the activity's own state.
+- **Pronunciation (2026-11-29).** The suggestion carries the source session's weak words (at most 5, the most recurring first). On the step page the "Luyện thêm" pronunciation link gets a review box. "Luyện các từ này" posts `/reviews/pronunciation` (`startPronunciationReview`), which matches the words to ACTIVE, IPA-ready vocabulary of the activity's topic at the step's band and opens a word pronunciation session through `create_pronunciation_session`. An open session made for the same words after the source session is resumed. Words not in the bank are only listed (`practiceAvailable: false`, error `NO_PRACTICE_ITEMS`). `/sync` records the review through `complete_roadmap_pronunciation_review` once a completed pronunciation session, created after the source session, holds every matched word. No XP. The today plan plans this review although the activity itself is never tracked.
 - **Step page.** It shows the review box on the target task.
 
 **Daily plan storage.** `roadmap_daily_plans` holds one row per user and local day (`learnerLocalDate`, profile timezone), with the roadmap, its revision, the minutes and the items.
@@ -101,6 +103,24 @@ Only the call that records a completion grants XP, so completions saved before t
 - **Minutes change.** Changing the minutes re-plans only the unfinished items (UC-13 5a).
 
 The overview page shows the settings line, then the steps as stops on a winding road (the walked part is olive, the current stop is ringed by its task progress) beside the "Hôm nay học gì?" card and the "Đã xong x/y bước" count. It plays short animations on load, and once for anything that became done since that browser last showed the roadmap (a `localStorage` snapshot per roadmap; display only, never a source of progress). `prefers-reduced-motion` turns them off. The step page (`step-detail.tsx`, `step-tasks.tsx`) shows the required tasks one at a time. A sticky 260 px sidebar holds the step's number, status and title (no objective), the "Đã xong x/y việc" bar, the tasks as a vertical list of tabs and the "Luyện thêm" links. Each tab shows only the task name and a dot (✓ done, ● started, ○ not started) joined by an olive road; a pending or failed assessment adds one line. The selected task's panel fills the right column, with no heading of its own. Below 860 px the sidebar dissolves into one column and the tabs become a row of pills. The order is a suggestion: any tab can be opened, and `#<activityId>` in the URL selects that task. A finished task offers "Tiếp: …" to the next unfinished one. A completed step shows a banner with "Sang Bước N" (`StepDto.nextStep`). Each completion opens a full-screen reward overlay (`celebration.tsx`): the XP counts up, the level bar fills, and there is a synthesized chime that can be muted (`localStorage`) and confetti. A finished step also gets the bonus and a link to the next step. `prefers-reduced-motion` drops the motion and keeps the numbers. Speaking rewards are celebrated when `ProgressSync` records them on the step page. The page previews the speaking prompts (read from the bank by code); pronunciation and role-play are the "Luyện thêm" links in the sidebar. The dashboard shows the same card: with an ACTIVE roadmap it replaces the next-lesson card; without one, the next-lesson card stays and a small "Tạo lộ trình" prompt is added.
+
+## Weakness profile
+
+`src/modules/recommendations/` (2026-11-29, [plan](../plans/2026-11-29-weakness-profile.md)). The roadmap reviews, the dashboard's topic suggestions and the General result's next topic all read it.
+
+- **Adapters** (`weakness-sources.ts`, pure) turn stored results into observations. An observation says that one source assessed one skill, weak or not:
+  - **A graded General session** (`observeAssessment`). A criterion is weak when its CEFR `level` is below the reference level (`LEVEL_GAP`), or when its example has a real correction (`CORRECTION`, not just case or punctuation). A correction is ignored when the level is above the reference level. `fluency_coherence` gives both FLUENCY and COHERENCE. Results from before per-criterion levels (2026-11-19) can only show corrections.
+  - **The pronunciation of that session's answers** (`observeSpeakingPronunciation`). A word is weak by the result page's rule (`speakingWordNeedsPractice`: word or syllable below 70, missing or extra sound). The observation is weak with at least 2 different weak words.
+  - **A word pronunciation session** (`observeWordPronunciation`). Each item's latest successful attempt is weak by `isWeakPronunciationResult`. The observation is weak with at least 2 weak items.
+  - A source without usable data gives no observation, so missing data is never a weakness.
+- **Profile** (`weakness.ts`, `weaknessProfile`). For each skill, the 5 newest observations. The skill is weak at 2 or more weak ones. Every conclusion keeps its sources and evidence.
+- **Loader** (`weakness-repository.ts`, `loadLearnerWeakness`). Bounded queries, each filtered by the learner:
+  - the 5 latest graded General sessions (not Quick Check), plus the roadmap sessions a review needs;
+  - only the `pronunciation` branch of their transcripts' `provider_metadata`;
+  - the 5 latest completed word pronunciation sessions.
+- **Reference level.** Roadmap pages use the step's content level. The dashboard and the result page use `profiles.current_level`, or the lowest level of the learner's band.
+- **Topic ranking.** It uses `topicWeaknessTags`, which leaves PRONUNCIATION out: it is about particular words, not about a topic.
+- **The model's tags.** `recommendation_tags` stay in the assessment output and in `list_roadmap_launch_states`, but nothing reads them for weaknesses.
 
 ## Not tracked
 

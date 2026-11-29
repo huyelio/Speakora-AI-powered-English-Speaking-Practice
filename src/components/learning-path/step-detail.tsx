@@ -6,7 +6,7 @@ import { scenarioCards } from "../../modules/conversation/catalog";
 import { isLibraryGrammar, type LegacyGrammarActivity } from "../../modules/learning-path/catalog/types";
 import type { ActivityDto, StepDto } from "../../modules/learning-path/types";
 import { topicDisplayName } from "../../modules/topics/display-name";
-import { AcknowledgeButton, ReviewDoneButton, SpeakingLaunch } from "./activity-actions";
+import { AcknowledgeButton, PronunciationReviewLaunch, ReviewDoneButton, SpeakingLaunch } from "./activity-actions";
 import { assessmentStatusLabels, reviewTagLabels, stepStatusLabels } from "./labels";
 import { StepGrammar } from "./step-grammar";
 import { StepTasks } from "./step-tasks";
@@ -46,6 +46,24 @@ function ReviewBox({ view, step, t }: { view: ActivityDto; step: StepDto; t: Tra
           )}
         </div>
       )}
+    </section>
+  );
+}
+
+/**
+ * A pronunciation review (report §3.6): the weak words of the latest speaking session. "Luyện các từ này" opens a
+ * word pronunciation session when the words are in the topic's word bank; otherwise the words are only listed.
+ */
+function PronunciationReviewBox({ view, step, t }: { view: ActivityDto; step: StepDto; t: Translate }) {
+  const review = view.review;
+  if (!review || review.tag !== "PRONUNCIATION" || !step.roadmapActive) return null;
+  const words = (review.words ?? []).map((entry) => entry.word);
+  return (
+    <section className="lp-review-box" aria-label={t("Ôn phát âm theo bài nói")}>
+      <p><strong>{t("Ôn phát âm theo bài nói")}</strong> · {t("Các lượt luyện gần đây cho thấy bạn nên luyện lại các từ: {0}.", words.join(", "))}</p>
+      {review.practiceAvailable
+        ? <PronunciationReviewLaunch stepId={step.id} />
+        : <p className="lp-muted">{t("Các từ này chưa có bài luyện phát âm trong kho. Hãy chú ý chúng ở lần nói sau.")}</p>}
     </section>
   );
 }
@@ -165,12 +183,15 @@ export function StepDetail({ step, t }: { step: StepDto; t: Translate }) {
     <section key="extras" className="lp-extras" aria-labelledby="lp-extras-title">
       <h2 id="lp-extras-title">{t("Luyện thêm")} <small>{t("Không bắt buộc")}</small></h2>
       <ul>
-        {optional.map(({ activity }) => (
+        {optional.map((view) => { const { activity } = view; return (
           <li key={activity.id} id={activity.id}>
             {activity.type === "PRONUNCIATION" && (
-              <Link href={`/vocabulary/topics/${activity.source.topicSlug}`}>
-                {t("Phát âm: {0}", activity.preview.words.join(", "))}<ExternalLink aria-hidden="true" size={14} />
-              </Link>
+              <>
+                <Link href={`/vocabulary/topics/${activity.source.topicSlug}`}>
+                  {t("Phát âm: {0}", activity.preview.words.join(", "))}<ExternalLink aria-hidden="true" size={14} />
+                </Link>
+                <PronunciationReviewBox view={view} step={step} t={t} />
+              </>
             )}
             {activity.type === "ROLEPLAY" && (
               <Link href={`/conversation/session?scenario=${encodeURIComponent(activity.source.scenarioKey)}`}>
@@ -178,7 +199,7 @@ export function StepDetail({ step, t }: { step: StepDto; t: Translate }) {
               </Link>
             )}
           </li>
-        ))}
+        ); })}
       </ul>
     </section>
   );

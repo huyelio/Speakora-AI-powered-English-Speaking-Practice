@@ -22,7 +22,6 @@ export type LaunchState = {
   sessionId: string;
   sessionStatus: "IN_PROGRESS" | "PROCESSING" | "COMPLETED" | "FAILED";
   hasAssessment: boolean;
-  recommendationTags: string[];
   createdAt: string;
   /** REVIEW launches are new sessions for a review suggestion; they never stand for the activity's own state. */
   purpose?: "INITIAL" | "REPEAT" | "REVIEW";
