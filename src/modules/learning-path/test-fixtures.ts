@@ -4,6 +4,8 @@ import { contentToDb, type GrammarLessonSnapshot } from "../grammar/types";
 import { catalogUnits } from "./catalog";
 import type { CatalogActivity } from "./catalog/types";
 import { grammarSlugs, snapshotUnit } from "./snapshot";
+import type { ReviewWeakness } from "./review";
+import { weaknessProfile, type SkillObservation, type WeaknessProfile, type WeaknessSkill } from "../recommendations/weakness";
 
 function lesson(slug: string, index: number): GrammarLessonSnapshot {
   const n = String(index + 1).padStart(2, "0");
@@ -31,4 +33,31 @@ export const snapshotUnits = catalogUnits.map((unit) => snapshotUnit(unit, fixtu
 /** The catalog version of an activity, so completions match what a new roadmap asks for. */
 export function catalogVersionOf(activityId: string): number {
   return (catalogUnits.flatMap((unit) => unit.activities) as CatalogActivity[]).find((activity) => activity.id === activityId)?.version ?? 1;
+}
+
+/**
+ * A weakness profile for review tests: `bySession` lists the weak skills each graded session shows (PRONUNCIATION
+ * with its weak words), and `recurring` the skills the profile reports as weak (every listed skill by default).
+ */
+export function reviewWeakness(
+  bySession: Record<string, readonly (WeaknessSkill | { skill: "PRONUNCIATION"; words: readonly string[] })[]>,
+  recurring?: readonly WeaknessSkill[],
+): ReviewWeakness {
+  const observations = Object.entries(bySession).flatMap(([sessionId, skills], index) => skills.map((entry): SkillObservation => {
+    const skill = typeof entry === "string" ? entry : entry.skill;
+    const words = typeof entry === "string" ? [] : entry.words;
+    return {
+      source: { kind: skill === "PRONUNCIATION" ? "SPEAKING_PRONUNCIATION" : "SPEAKING_ASSESSMENT", id: sessionId, observedAt: `2026-11-${String(20 - index).padStart(2, "0")}T00:00:00.000Z` },
+      skill, weak: true, legacy: false,
+      evidence: words.length
+        ? words.map((word) => ({ kind: "WEAK_WORD" as const, word, vocabularyItemId: null, reason: "WORD_ACCURACY" as const }))
+        : [{ kind: "LEVEL_GAP" as const, criterion: "grammatical_range_accuracy" as const, level: "A1" as const, referenceLevel: "A2" as const }],
+    };
+  }));
+  const weak = new Set<WeaknessSkill>(recurring ?? observations.map((observation) => observation.skill));
+  const computed = weaknessProfile(observations);
+  const profile = Object.fromEntries(Object.entries(computed).map(([skill, entry]) => [skill, { ...entry, weak: weak.has(skill as WeaknessSkill) }])) as unknown as WeaknessProfile;
+  const bySource = new Map<string, SkillObservation[]>();
+  for (const observation of observations) bySource.set(observation.source.id, [...(bySource.get(observation.source.id) ?? []), observation]);
+  return { profile, bySource };
 }

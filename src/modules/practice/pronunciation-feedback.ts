@@ -6,23 +6,21 @@ type StoredSyllable = {
   accuracy: number; isMissing: boolean; isExtra: boolean;
   text?: unknown; expectedIpa?: unknown; detectedIpa?: unknown;
 };
-type StoredWord = { text: string; accuracy: number; syllables: StoredSyllable[] };
+export type StoredWord = { text: string; accuracy: number; syllables: StoredSyllable[] };
 type StoredMetrics = {
   durationMs: number | null; wordCount: number; wpm: number | null;
   longPauseCount: number; fillerCount: number; repetitionCount: number; examples: string[];
 };
-type StoredResult = {
+export type StoredResult = {
   schemaVersion: 1 | 2;
   overall: { accuracy: number; fluency?: number | null; prosody?: number | null };
   words: StoredWord[];
   metrics?: StoredMetrics;
 };
 
-export function mapSpeakingPronunciationFeedback(
-  providerMetadata: readonly unknown[],
-  totalAnswerCount = providerMetadata.length,
-): SpeakingPronunciationFeedback {
-  const results = providerMetadata.flatMap((metadata) => {
+/** The valid stored pronunciation results of a session's answers (transcript `provider_metadata`), in answer order. */
+export function readPronunciationResults(providerMetadata: readonly unknown[]): StoredResult[] {
+  return providerMetadata.flatMap((metadata) => {
     const pronunciation = record(metadata)?.pronunciation;
     const envelope = record(pronunciation);
     return (envelope?.provider === "lingolix" || envelope?.provider === "azure")
@@ -30,6 +28,18 @@ export function mapSpeakingPronunciationFeedback(
       ? [envelope.result]
       : [];
   });
+}
+
+/** A spoken word to practise again: word accuracy below 70, or a syllable below 70, missing or extra. */
+export function speakingWordNeedsPractice(word: StoredWord): boolean {
+  return Boolean(word.text.trim()) && (word.accuracy < 70 || word.syllables.some(needsPractice));
+}
+
+export function mapSpeakingPronunciationFeedback(
+  providerMetadata: readonly unknown[],
+  totalAnswerCount = providerMetadata.length,
+): SpeakingPronunciationFeedback {
+  const results = readPronunciationResults(providerMetadata);
   if (!results.length) return {
     available: false, status: "UNAVAILABLE",
     summary: "Chưa thể phân tích phát âm cho phiên này",
@@ -39,8 +49,8 @@ export function mapSpeakingPronunciationFeedback(
   };
 
   const candidates = results.flatMap((result) => result.words.flatMap((word) => {
+    if (!speakingWordNeedsPractice(word)) return [];
     const attentionCount = word.syllables.filter(needsPractice).length;
-    if (!word.text.trim() || (word.accuracy >= 70 && !attentionCount)) return [];
     return [{
       word,
       hasGap: word.syllables.some((part) => part.isMissing || part.isExtra),

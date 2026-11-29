@@ -1,11 +1,12 @@
 import "server-only";
 
 import { getSupabaseAdminClient } from "../../lib/supabase/server";
-import { collectRecentRecommendationTags } from "../practice/repository";
 import type { PracticeMode } from "../practice/types";
-import type { LearnerLevel } from "../profile/types";
+import type { CefrLevel, LearnerLevel } from "../profile/types";
 import { effectiveCurrentStreak, learnerLocalDate, levelFromXp } from "../progress/rules";
 import { rankTopicRecommendations, recommendationTagsForTopic } from "../recommendations/rank";
+import { topicWeaknessTags } from "../recommendations/weakness";
+import { loadLearnerWeakness, referenceLevelOf } from "../recommendations/weakness-repository";
 import { getAvailableTopics } from "../topics/repository";
 import type { TopicSummary } from "../topics/types";
 import { conversationStars } from "../conversation/assessment";
@@ -221,19 +222,11 @@ function normalizePageSize(value?: number): number {
 
 export async function getDashboard(userId: string, now = new Date()): Promise<DashboardDto> {
   const db = getSupabaseAdminClient();
-  const [profileResult, goalResult, streakResult, xpResult, assessmentResult, sessionResult, topics] = await Promise.all([
-    db.from("profiles").select("display_name,level,timezone").eq("user_id", userId).maybeSingle(),
+  const [profileResult, goalResult, streakResult, xpResult, sessionResult, topics] = await Promise.all([
+    db.from("profiles").select("display_name,level,current_level,timezone").eq("user_id", userId).maybeSingle(),
     db.from("learning_goals").select("daily_answer_target").eq("user_id", userId).maybeSingle(),
     db.from("user_streaks").select("current_streak,longest_streak,last_goal_achieved_date").eq("user_id", userId).maybeSingle(),
     db.rpc("get_learner_xp_total", { p_user_id: userId }),
-    db.from("session_assessments")
-      .select("raw_output,created_at,practice_sessions!inner(user_id,status)")
-      .eq("assessment_mode", "GENERAL")
-      .eq("practice_sessions.user_id", userId)
-      .eq("practice_sessions.status", "COMPLETED")
-      .or("session_kind.is.null,session_kind.neq.QUICK_CHECK", { referencedTable: "practice_sessions" })
-      .order("created_at", { ascending: false })
-      .limit(2),
     db.from("practice_sessions")
       .select("id,mode,status,difficulty_level,created_at,completed_at,topics(slug,name),session_questions(user_answers(id)),session_assessments(overall_feedback,estimated_band)")
       .eq("user_id", userId)
@@ -245,9 +238,21 @@ export async function getDashboard(userId: string, now = new Date()): Promise<Da
   ]);
   if (
     profileResult.error || goalResult.error || streakResult.error || xpResult.error
-    || assessmentResult.error || sessionResult.error
+    || sessionResult.error
   ) throw new Error("Unable to load learner dashboard.");
   if (!profileResult.data || !goalResult.data) throw new Error("Learner profile is unavailable.");
+  let weaknessTags: string[];
+  try {
+    const weakness = await loadLearnerWeakness(db, userId, {
+      referenceLevel: referenceLevelOf({
+        current_level: profileResult.data.current_level as CefrLevel | null,
+        level: profileResult.data.level as LearnerLevel,
+      }),
+    });
+    weaknessTags = topicWeaknessTags(weakness.profile);
+  } catch {
+    throw new Error("Unable to load learner dashboard.");
+  }
 
   const localDate = learnerLocalDate(now, profileResult.data.timezone);
   const { data: progress, error: progressError } = await db
@@ -282,7 +287,7 @@ export async function getDashboard(userId: string, now = new Date()): Promise<Da
     xpEvents: [{ amount: xp }],
     topics,
     recentSessions: ((sessionResult.data ?? []) as SessionQueryRow[]).map(toHistoryInput),
-    weaknessTags: collectRecentRecommendationTags(assessmentResult.data ?? []),
+    weaknessTags,
   });
 }
 
