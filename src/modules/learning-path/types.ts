@@ -1,5 +1,6 @@
 import type { CefrLevel } from "../profile/types";
 import type { CatalogActivity, CatalogUnit, ReviewSkillTag, RoadmapGoalCode } from "./catalog/types";
+import type { ReviewWord } from "./review";
 import type { ContentGap, SelectionReason } from "./select-units";
 import type { ActivityView, PageState, StepStatus } from "./step-status";
 import type { TodayPlan } from "./today-plan";
@@ -43,6 +44,9 @@ export type ActivityReview = {
   sessionId: string | null;
   assessmentStatus: ActivityView["assessmentStatus"];
   inProgress: boolean;
+  /** PRONUNCIATION only: the weak words to practise, and whether any of them can be practised from the word bank. */
+  words?: ReviewWord[];
+  practiceAvailable?: boolean;
 };
 
 export type StepDto = {
@@ -86,6 +90,9 @@ export type ReviewDto = {
   targetType: CatalogActivity["type"];
   tag: ReviewSkillTag;
   sourceSessionId: string;
+  /** PRONUNCIATION only, as on `ActivityReview`. */
+  words?: ReviewWord[];
+  practiceAvailable?: boolean;
 };
 
 export type RoadmapSummary = RoadmapSettings & { id: string; revision: number; createdAt: string };

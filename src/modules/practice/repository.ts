@@ -6,18 +6,17 @@ import { selectIeltsSessionQuestions, type IeltsQuestionCandidate } from "../que
 import { selectGeneralQuestions } from "../questions/general-selection";
 import { getGeneralQuestionCandidates } from "../topics/repository";
 import { DEFAULT_PRACTICE_QUESTION_COUNT } from "./constants";
-import type { LearnerLevel } from "../profile/types";
+import type { CefrLevel, LearnerLevel } from "../profile/types";
 import { mapReviewRows } from "./review";
 import { effectiveCurrentStreak, learnerLocalDate, levelFromXp } from "../progress/rules";
 import { getAvailableTopics } from "../topics/repository";
 import { rankTopicRecommendations, recommendationTagsForTopic } from "../recommendations/rank";
+import { topicWeaknessTags } from "../recommendations/weakness";
+import { loadLearnerWeakness, referenceLevelOf, type LearnerWeakness } from "../recommendations/weakness-repository";
 import { isCriterionLevel, parseAssessmentOutput } from "../assessment/schema";
 import { parseQuickCheckOutput } from "../assessment/quick-check-schema";
 import { selectQuickCheckQuestions } from "./quick-check-selection";
-import {
-  generalRecommendationTags,
-  parseGeneralAssessmentOutput,
-} from "../assessment/general-schema";
+import { parseGeneralAssessmentOutput } from "../assessment/general-schema";
 import type { TopicSummary } from "../topics/types";
 import { mapSpeakingPronunciationFeedback } from "./pronunciation-feedback";
 import type { SpeakingPronunciationFeedback } from "./types";
@@ -51,8 +50,6 @@ type ClientSessionQuestionRow = {
   prompt_snapshot: Record<string, unknown>;
   user_answers: unknown[] | Record<string, unknown> | null;
 };
-
-type RecentAssessmentRow = { raw_output: unknown };
 
 export class InsufficientTopicQuestionsError extends Error {
   constructor(topicId: string, requested: number, available: number) {
@@ -375,23 +372,6 @@ function mapCriteria(criteria: {
   };
 }
 
-export function collectRecentRecommendationTags(
-  rows: readonly RecentAssessmentRow[],
-): string[] {
-  if (rows.length < 2) return [];
-  const allowed = new Set<string>(generalRecommendationTags);
-  const tagsFor = (row: RecentAssessmentRow): string[] => {
-    if (!row.raw_output || typeof row.raw_output !== "object") return [];
-    const value = (row.raw_output as Record<string, unknown>).recommendation_tags;
-    return Array.isArray(value)
-      ? value.filter((tag): tag is string => typeof tag === "string" && allowed.has(tag))
-      : [];
-  };
-  const newest = [...new Set(tagsFor(rows[0]))];
-  const previous = new Set(tagsFor(rows[1]));
-  return newest.filter((tag) => previous.has(tag));
-}
-
 type GeneralResultExperienceInput = {
   session: AuthorizedSession;
   now: Date;
@@ -406,7 +386,8 @@ type GeneralResultExperienceInput = {
   totalXp: number;
   sessionXp: Array<{ amount: number }>;
   topics: TopicSummary[];
-  recentAssessments: RecentAssessmentRow[];
+  /** Recurring weak skills from the learner's weakness profile (`topicWeaknessTags`). */
+  weaknessTags: readonly string[];
 };
 
 export function mapGeneralResultExperience(
@@ -425,7 +406,7 @@ export function mapGeneralResultExperience(
       tags: recommendationTagsForTopic(topic.slug),
     })),
     currentTopic ? [{ topicSlug: currentTopic.slug, completedAt: input.now.toISOString() }] : [],
-    collectRecentRecommendationTags(input.recentAssessments),
+    input.weaknessTags,
   );
   const recommendation = recommendations[0];
   const nextTopic = recommendation
@@ -467,28 +448,28 @@ export async function getGeneralResultExperience(
 ): Promise<GeneralResultExperience | null> {
   if (!session.userId || session.mode !== "GENERAL" || session.sessionKind === "QUICK_CHECK") return null;
   const db = getSupabaseAdminClient();
-  const [profileResult, goalResult, streakResult, totalXpResult, sessionXpResult, recentAssessmentsResult, topics] = await Promise.all([
-    db.from("profiles").select("level,timezone").eq("user_id", session.userId).maybeSingle(),
+  const [profileResult, goalResult, streakResult, totalXpResult, sessionXpResult, topics] = await Promise.all([
+    db.from("profiles").select("level,current_level,timezone").eq("user_id", session.userId).maybeSingle(),
     db.from("learning_goals").select("daily_answer_target").eq("user_id", session.userId).maybeSingle(),
     db.from("user_streaks").select("current_streak,longest_streak,last_goal_achieved_date").eq("user_id", session.userId).maybeSingle(),
     db.rpc("get_learner_xp_total", { p_user_id: session.userId }),
     db.from("xp_events").select("amount").eq("user_id", session.userId).eq("session_id", session.id),
-    db.from("session_assessments")
-      .select("raw_output,created_at,practice_sessions!inner(user_id,status)")
-      .eq("assessment_mode", "GENERAL")
-      .eq("practice_sessions.user_id", session.userId)
-      .eq("practice_sessions.status", "COMPLETED")
-      .or("session_kind.is.null,session_kind.neq.QUICK_CHECK", { referencedTable: "practice_sessions" })
-      .order("created_at", { ascending: false })
-      .limit(2),
     getAvailableTopics(session.userId),
   ]);
-  if (profileResult.error || goalResult.error || streakResult.error || totalXpResult.error || sessionXpResult.error || recentAssessmentsResult.error) {
+  if (profileResult.error || goalResult.error || streakResult.error || totalXpResult.error || sessionXpResult.error) {
     throw new Error("Unable to load General result progress.");
   }
   const profile = profileResult.data;
   const goal = goalResult.data;
   if (!profile || !goal) throw new Error("Learner progress is unavailable.");
+  let weakness: LearnerWeakness;
+  try {
+    weakness = await loadLearnerWeakness(db, session.userId, {
+      referenceLevel: referenceLevelOf({ current_level: profile.current_level as CefrLevel | null, level: profile.level as LearnerLevel }),
+    });
+  } catch {
+    throw new Error("Unable to load General result progress.");
+  }
   const totalXp = Number(totalXpResult.data ?? 0);
   if (!Number.isFinite(totalXp) || totalXp < 0) throw new Error("Unable to load General result progress.");
   const now = new Date();
@@ -511,7 +492,7 @@ export async function getGeneralResultExperience(
     totalXp,
     sessionXp: sessionXpResult.data ?? [],
     topics,
-    recentAssessments: (recentAssessmentsResult.data ?? []) as RecentAssessmentRow[],
+    weaknessTags: topicWeaknessTags(weakness.profile),
   });
 }
 

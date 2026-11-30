@@ -119,7 +119,8 @@ export function planToday(input: {
     const { step, view } = reviewTarget;
     const review = view.review!;
     // Before the activity is done, doing it is the review (the server records both), so it is planned as work instead.
-    if (view.status === "DONE" && review.assessmentStatus !== "WAITING_ASSESSMENT") {
+    // An untracked activity (PRONUNCIATION) is never done, so its review is planned as it is.
+    if ((view.status === "DONE" || !view.tracked) && review.assessmentStatus !== "WAITING_ASSESSMENT") {
       candidates.push({ ...candidateOf(step, view, "REVIEW"), key: reviewKey(review.sourceSessionId, view.activity.id), kind: "REVIEW",
         reviewTag: review.tag, sourceSessionId: review.sourceSessionId });
     }

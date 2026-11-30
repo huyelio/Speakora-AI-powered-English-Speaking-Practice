@@ -11,9 +11,15 @@ export type CatalogGoalCode = RoadmapGoalCode | "CORE";
 export const activityTypes = ["VOCAB", "GRAMMAR_TIP", "PRONUNCIATION", "SPEAKING", "ROLEPLAY"] as const;
 export type ActivityType = (typeof activityTypes)[number];
 
-/** Skill tags from `assessment/general-schema.ts` that may point to a review. Topic tags never do. */
-export const reviewSkillTags = ["VOCABULARY", "GRAMMAR", "FLUENCY", "COHERENCE"] as const;
+/**
+ * Weak skills (`recommendations/weakness.ts`) that may point to a review. PRONUNCIATION points to the unit's
+ * PRONUNCIATION activity when `reviewMap` names none, so older snapshots need no change.
+ */
+export const reviewSkillTags = ["VOCABULARY", "GRAMMAR", "FLUENCY", "COHERENCE", "PRONUNCIATION"] as const;
 export type ReviewSkillTag = (typeof reviewSkillTags)[number];
+/** Tags a speaking REVIEW launch may carry (the `roadmap_launches.review_tag` check); pronunciation is never launched. */
+export const speakingReviewTags = ["VOCABULARY", "GRAMMAR", "FLUENCY", "COHERENCE"] as const;
+export type SpeakingReviewTag = (typeof speakingReviewTags)[number];
 
 type ActivityBase = {
   /** Stable across versions. A change to what must be learned raises `version`. */
