@@ -9,7 +9,7 @@ import { defaultT } from "../../i18n/translate";
 import { catalogUnits } from "../../modules/learning-path/catalog";
 import { buildOverview, mapSteps } from "../../modules/learning-path/overview";
 import type { Completion, LaunchState } from "../../modules/learning-path/step-status";
-import { catalogVersionOf, snapshotUnits } from "../../modules/learning-path/test-fixtures";
+import { catalogVersionOf, reviewWeakness, snapshotUnits } from "../../modules/learning-path/test-fixtures";
 import { planToday } from "../../modules/learning-path/today-plan";
 import type { StoredStep } from "../../modules/learning-path/types";
 import { CelebrationOverlay } from "./celebration";
@@ -24,15 +24,17 @@ const steps: StoredStep[] = snapshotUnits.slice(0, 3).map((unit, index) => ({
 const roadmap = { id: "r1", goalCode: "DAILY_COMMUNICATION", contentLevel: "A1", minutesPerDay: 15, revision: 1, createdAt: "2026-11-01T00:00:00Z" } as const;
 const graded: LaunchState = {
   launchId: "l1", stepId: steps[0].id, activityId: "A1_GREETINGS_SPEAKING", activityVersion: 1, sessionId: "s1",
-  sessionStatus: "COMPLETED", hasAssessment: true, recommendationTags: ["GRAMMAR"], createdAt: "2026-11-04T00:00:00Z",
+  sessionStatus: "COMPLETED", hasAssessment: true, createdAt: "2026-11-04T00:00:00Z",
 };
+/** The graded session s1 shows a recurring grammar weakness. */
+const weakGrammar = reviewWeakness({ s1: ["GRAMMAR"] });
 const done = (activityId: string, completionSource: Completion["completionSource"] = "ACKNOWLEDGED"): Completion =>
   ({ activityId, activityVersion: catalogVersionOf(activityId), completionSource, completedAt: "2026-11-04T00:00:00Z" });
 const stepOneDone = [done("A1_GREETINGS_VOCAB"), done("A1_GREETINGS_GRAMMAR"), done("A1_GREETINGS_SPEAKING", "SOURCE_SESSION")];
 
 describe("learning path views", () => {
   it("shows one today card for the current step, the review hint and the map, without level claims", () => {
-    const overview = buildOverview({ roadmap, steps, launches: [graded], completions: [...stepOneDone, done("A1_INTRO_VOCAB")] });
+    const overview = buildOverview({ roadmap, steps, launches: [graded], completions: [...stepOneDone, done("A1_INTRO_VOCAB")], weakness: weakGrammar });
     const html = renderToStaticMarkup(<RoadmapOverview overview={overview} />);
     expect(html).toContain("Bước 2: Giới thiệu bản thân");
     expect(html).toContain("Đã xong 1/3 bước");
@@ -208,8 +210,9 @@ describe("learning path views", () => {
   });
 
   it("shows a review box on a done task the latest speaking feedback points at, and a new-session review for speaking (report §3.6)", () => {
-    const launches: LaunchState[] = [{ ...graded, recommendationTags: ["GRAMMAR", "FLUENCY"] }];
-    const [step] = mapSteps([steps[0]], true, stepOneDone, launches);
+    const launches: LaunchState[] = [graded];
+    const weakness = reviewWeakness({ s1: ["GRAMMAR", "FLUENCY"] });
+    const [step] = mapSteps([steps[0]], true, stepOneDone, launches, [], weakness);
     const html = renderToStaticMarkup(<StepDetail step={step} t={defaultT} />);
     expect(html).toContain("Ôn lại theo nhận xét bài nói");
     expect(html).toContain("bạn nên củng cố ngữ pháp");
@@ -218,7 +221,24 @@ describe("learning path views", () => {
 
     const [reviewed] = mapSteps([steps[0]], true, stepOneDone, launches, [
       { sourceSessionId: "s1", targetActivityId: "A1_GREETINGS_GRAMMAR" }, { sourceSessionId: "s1", targetActivityId: "A1_GREETINGS_SPEAKING" },
-    ]);
+    ], weakness);
     expect(renderToStaticMarkup(<StepDetail step={reviewed} t={defaultT} />)).not.toContain("Ôn lại theo nhận xét bài nói");
+  });
+  it("lists the weak words of a pronunciation review, with a practice button only when the words can be practised", () => {
+    const weakness = reviewWeakness({ s1: [{ skill: "PRONUNCIATION", words: ["three", "think"] }] });
+    const [step] = mapSteps([steps[0]], true, stepOneDone, [graded], [], weakness);
+    const withPractice = {
+      ...step,
+      activities: step.activities.map((view) => view.review ? { ...view, review: { ...view.review, practiceAvailable: true } } : view),
+    };
+    let html = renderToStaticMarkup(<StepDetail step={withPractice} t={defaultT} />);
+    expect(html).toContain("Ôn phát âm theo bài nói");
+    expect(html).toContain("bạn nên luyện lại các từ: think, three.");
+    expect(html).toContain("Luyện các từ này");
+
+    html = renderToStaticMarkup(<StepDetail step={step} t={defaultT} />);
+    expect(html).toContain("think, three");
+    expect(html).not.toContain("Luyện các từ này");
+    expect(html).toContain("Các từ này chưa có bài luyện phát âm trong kho");
   });
 });

@@ -2,21 +2,7 @@ import { expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import {
-  collectRecentRecommendationTags,
-  mapGeneralResultExperience,
-} from "./repository";
-
-it("uses only tags recurring in both of the two most recent assessments", () => {
-  expect(collectRecentRecommendationTags([
-    { raw_output: { recommendation_tags: ["WORK", "VOCABULARY"] } },
-    { raw_output: { recommendation_tags: ["TRAVEL", "VOCABULARY"] } },
-    { raw_output: { recommendation_tags: ["WORK", "GRAMMAR"] } },
-  ])).toEqual(["VOCABULARY"]);
-  expect(collectRecentRecommendationTags([
-    { raw_output: { recommendation_tags: ["VOCABULARY"] } },
-  ])).toEqual([]);
-});
+import { mapGeneralResultExperience } from "./repository";
 
 it("uses an authoritative scalar XP total while zeroing a stale streak and recommending a topic", () => {
   const experience = mapGeneralResultExperience({
@@ -42,10 +28,8 @@ it("uses an authoritative scalar XP total while zeroing a stale streak and recom
       topic("family-id", "family-friends", "Family and friends", null),
       topic("shopping-id", "shopping", "Shopping", null),
     ],
-    recentAssessments: [
-      { raw_output: { recommendation_tags: ["FAMILY_AND_FRIENDS", "VOCABULARY"] } },
-      { raw_output: { recommendation_tags: ["FAMILY_AND_FRIENDS", "GRAMMAR"] } },
-    ],
+    // A recurring fluency weakness from the weakness profile matches the family topic.
+    weaknessTags: ["FLUENCY"],
   });
 
   expect(experience.streak).toEqual({ current: 0, longest: 8 });
@@ -69,7 +53,7 @@ it("uses today's snapshotted target after a prospective profile goal change", ()
     totalXp: 100,
     sessionXp: [{ amount: 95 }],
     topics: [],
-    recentAssessments: [],
+    weaknessTags: [],
   });
 
   expect(experience.dailyGoal).toEqual({ completed: 5, target: 5, achieved: true });

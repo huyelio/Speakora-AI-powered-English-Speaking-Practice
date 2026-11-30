@@ -46,4 +46,5 @@ export const reviewTagLabels: Record<ReviewSkillTag, string> = {
   GRAMMAR: msg("ngữ pháp"),
   FLUENCY: msg("độ trôi chảy"),
   COHERENCE: msg("cách sắp xếp ý"),
+  PRONUNCIATION: msg("phát âm"),
 };
