@@ -1,0 +1,656 @@
+\chapter{ĐẶT VẤN ĐỀ -- GIỚI THIỆU BÀI TOÁN}
+\tieudetrang{CHƯƠNG 1: ĐẶT VẤN ĐỀ}
+
+\section{Lý do chọn đề tài}
+
+Tiếng Anh ngày càng đóng vai trò quan trọng trong học tập, công việc và đời sống. Khả năng giao tiếp bằng tiếng Anh giúp mỗi người có thêm cơ hội trong phỏng vấn xin việc, trao đổi với đồng nghiệp, làm việc với đối tác nước ngoài hoặc xử lý các tình huống khi đi du lịch. Để giao tiếp hiệu quả, người học không chỉ cần nắm vững từ vựng, ngữ pháp mà còn phải có khả năng diễn đạt suy nghĩ, phản hồi và duy trì cuộc hội thoại một cách tự nhiên.
+
+Tuy nhiên, nhiều người dù đã học tiếng Anh trong thời gian dài vẫn gặp khó khăn khi giao tiếp thực tế. Nguyên nhân chủ yếu đến từ việc thiếu môi trường thực hành, tâm lý ngại mắc lỗi và chưa hình thành được phản xạ nói. Việc luyện tập với giáo viên hoặc người có kinh nghiệm thường bị giới hạn bởi thời gian và chi phí. Trong khi đó, tự luyện nói thông qua ghi âm hoặc các bài hội thoại mẫu lại thiếu sự tương tác và phản hồi cụ thể, khiến người học khó nhận biết lỗi sai và cải thiện kỹ năng của mình.
+
+Sự phát triển của các công nghệ trí tuệ nhân tạo như nhận dạng giọng nói, tổng hợp tiếng nói và mô hình ngôn ngữ lớn đã mở ra khả năng hỗ trợ người học luyện nói một cách linh hoạt hơn. Các công nghệ này cho phép xây dựng hệ thống có khả năng tương tác bằng ngôn ngữ tự nhiên, phân tích câu trả lời và đưa ra phản hồi về cách diễn đạt, ngữ pháp, từ vựng và phát âm.
+
+Xuất phát từ những vấn đề trên, nhóm lựa chọn đề tài ``Hệ thống học nói tiếng Anh sử dụng Trí tuệ nhân tạo'', với hệ thống được đặt tên là Speakora. Hệ thống hướng tới việc cung cấp môi trường tự luyện nói tiếng Anh thông qua các chủ đề và tình huống giao tiếp thực tế, kết hợp đánh giá và phản hồi bằng AI. Đồng thời, hệ thống hỗ trợ lưu trữ kết quả, theo dõi quá trình luyện tập và định hướng nội dung học phù hợp, giúp người học từng bước cải thiện khả năng giao tiếp tiếng Anh.
+
+\section{Bài toán và mục tiêu của đề tài}
+
+\noindent\textbf{Bài toán đặt ra}
+
+Việc cải thiện kỹ năng nói tiếng Anh đòi hỏi người học phải thực hành thường xuyên và nhận được phản hồi để điều chỉnh những hạn chế trong quá trình giao tiếp. Tuy nhiên, người tự học thường gặp khó khăn trong việc lựa chọn nội dung luyện tập phù hợp, phát hiện lỗi sai và đánh giá sự tiến bộ của bản thân. Do đó, bài toán đặt ra là xây dựng một hệ thống hỗ trợ người học luyện nói tiếng Anh một cách chủ động, có khả năng tương tác, phân tích bài nói và cung cấp phản hồi để người học cải thiện kỹ năng.
+
+Bên cạnh việc hỗ trợ luyện tập, hệ thống cần lưu trữ kết quả qua từng phiên học, giúp người học nhận biết điểm mạnh, điểm yếu và có cơ sở lựa chọn nội dung luyện tập tiếp theo. Việc đánh giá cũng cần phân biệt các yếu tố có thể phân tích từ nội dung lời nói như ngữ pháp, từ vựng với những yếu tố cần dữ liệu âm thanh như phát âm, nhằm bảo đảm phản hồi phù hợp với thông tin thu thập được.
+
+\medskip
+\noindent\textbf{Mục tiêu của đề tài}
+
+Mục tiêu tổng quát của đề tài là xây dựng một ứng dụng web tích hợp trí tuệ nhân tạo, hỗ trợ người học thực hành và cải thiện kỹ năng nói tiếng Anh. Các mục tiêu cụ thể bao gồm:
+
+\begin{itemize}
+    \item Xây dựng hệ thống quản lý tài khoản, hồ sơ cá nhân và mục tiêu học tập của người học.
+
+    \item Cung cấp các hình thức luyện nói theo chủ đề, luyện phát âm và thực hành hội thoại trong những tình huống giao tiếp thực tế.
+
+    \item Ứng dụng các công nghệ xử lý tiếng nói và mô hình ngôn ngữ để phân tích bài nói, đưa ra nhận xét và gợi ý cải thiện về ngữ pháp, từ vựng, phát âm và cách diễn đạt.
+
+    \item Lưu trữ kết quả luyện tập, hỗ trợ người học xem lại bài làm, theo dõi quá trình học và nhận biết những điểm cần cải thiện.
+
+    \item Hướng tới cá nhân hóa quá trình học thông qua việc đánh giá năng lực, xác định điểm mạnh, điểm yếu và đề xuất nội dung luyện tập phù hợp với từng người học.
+\end{itemize}
+
+\section{Đối tượng và phạm vi nghiên cứu}
+\noindent\textbf{Đối tượng nghiên cứu}
+
+Đề tài tập trung nghiên cứu quá trình học và rèn luyện kỹ năng nói tiếng Anh, đặc biệt là khả năng phát âm, sử dụng từ vựng, ngữ pháp, diễn đạt ý tưởng và phản xạ trong giao tiếp. Bên cạnh đó, đề tài tìm hiểu khả năng ứng dụng các công nghệ trí tuệ nhân tạo như nhận dạng tiếng nói, tổng hợp giọng nói và mô hình ngôn ngữ lớn trong việc hỗ trợ luyện tập, phân tích bài nói và cung cấp phản hồi cho người học.
+
+Đối tượng sử dụng hướng tới là những người có nhu cầu cải thiện kỹ năng giao tiếp tiếng Anh, từ người mới bắt đầu đến người đã có kiến thức nền tảng nhưng còn hạn chế về khả năng diễn đạt và phản xạ khi nói.
+
+\medskip
+\noindent\textbf{Phạm vi nghiên cứu}
+
+Về chức năng, đề tài tập trung xây dựng hệ thống học và luyện nói tiếng Anh trên nền tảng web. Hệ thống hỗ trợ người học luyện nói theo chủ đề, thực hành hội thoại với AI trong các tình huống giao tiếp, học từ vựng, luyện phát âm và nhận phản hồi sau mỗi bài luyện. Ngoài ra, hệ thống cung cấp các chức năng quản lý hồ sơ, lưu trữ lịch sử, theo dõi kết quả và đề xuất nội dung luyện tập. Việc đánh giá năng lực đầu vào và xây dựng lộ trình học cá nhân hóa được định hướng phát triển nhằm nâng cao hiệu quả học tập.
+
+Về công nghệ, đề tài tập trung vào thiết kế và phát triển ứng dụng web, xây dựng cơ sở dữ liệu, tổ chức quy trình xử lý bài nói và tích hợp các mô hình AI có sẵn thông qua API. Đồng thời, đề tài nghiên cứu phương pháp đánh giá chất lượng phản hồi và hiệu quả xử lý của các thành phần AI trong hệ thống.
+
+Đề tài giới hạn trong phạm vi hỗ trợ tự học và luyện nói tiếng Anh, không đi sâu vào đào tạo toàn diện các kỹ năng nghe, đọc, viết hoặc xây dựng mô hình AI từ đầu. Các kết quả đánh giá được sử dụng để hỗ trợ người học nhận biết và cải thiện những hạn chế trong quá trình luyện tập, không thay thế các chứng chỉ hoặc kỳ thi đánh giá năng lực tiếng Anh chính thức.
+
+\section{Giải pháp đề xuất}
+
+Để giải quyết những khó khăn trong quá trình tự luyện nói tiếng Anh, đề tài đề xuất xây dựng một hệ thống học tập trên nền tảng web, kết hợp các công nghệ trí tuệ nhân tạo nhằm hỗ trợ người học thực hành và nhận phản hồi. Hệ thống được thiết kế theo hướng cho phép người học chủ động lựa chọn nội dung, luyện tập bằng giọng nói và xem lại kết quả mà không phụ thuộc vào thời gian hay địa điểm học cố định.
+
+Quá trình luyện tập được tổ chức thông qua các bài nói theo chủ đề và hoạt động hội thoại với AI. Người học có thể nghe câu hỏi, ghi âm câu trả lời hoặc tương tác với AI trong các tình huống giao tiếp. Sau khi tiếp nhận bài nói, hệ thống sử dụng công nghệ nhận dạng tiếng nói để chuyển âm thanh thành văn bản, kết hợp mô hình ngôn ngữ để phân tích nội dung và đưa ra nhận xét về cách diễn đạt, ngữ pháp, từ vựng và khả năng phát triển ý. Đối với phát âm, hệ thống sử dụng dữ liệu âm thanh để cung cấp phản hồi phù hợp, thay vì chỉ đánh giá dựa trên bản chép lời.
+
+Bên cạnh các hoạt động luyện nói, hệ thống tích hợp chức năng học từ vựng và luyện phát âm nhằm hỗ trợ người học củng cố kiến thức cần thiết cho giao tiếp. Kết quả của các phiên luyện tập được lưu trữ để người học có thể nghe lại, xem những nhận xét trước đó và theo dõi quá trình học. Dựa trên hồ sơ và lịch sử luyện tập, hệ thống hỗ trợ đề xuất các chủ đề phù hợp với trình độ và nhu cầu của người học.
+
+Trên cơ sở đó, đề tài hướng tới phát triển một quy trình học tập có tính cá nhân hóa, trong đó kết quả luyện nói được sử dụng để nhận diện những kỹ năng còn hạn chế, lựa chọn nội dung ôn tập và điều chỉnh lộ trình học. Giải pháp không nhằm thay thế hoàn toàn giáo viên mà đóng vai trò là công cụ hỗ trợ tự học, giúp người học có thêm cơ hội thực hành và từng bước cải thiện khả năng giao tiếp tiếng Anh.
+
+\chapter{CƠ SỞ LÝ THUYẾT}
+
+\section{Cơ sở đánh giá kỹ năng nói tiếng Anh}
+
+Kỹ năng nói là khả năng sử dụng ngôn ngữ để diễn đạt thông tin, trình bày suy nghĩ và tương tác với người khác trong những tình huống giao tiếp. Việc đánh giá kỹ năng nói không chỉ dựa trên tính chính xác của từ vựng và ngữ pháp mà còn cần xem xét khả năng diễn đạt, duy trì hội thoại và mức độ dễ hiểu của lời nói.
+
+\medskip
+\subsection{Các tiêu chí đánh giá kỹ năng nói}
+
+Khung tham chiếu trình độ ngôn ngữ chung châu Âu (CEFR) phân chia năng lực sử dụng ngôn ngữ thành sáu mức từ A1 đến C2, dựa trên những mô tả về khả năng thực hiện các hoạt động giao tiếp. Đây là cơ sở để tham khảo khi xây dựng nội dung luyện tập và xác định độ khó của các nhiệm vụ nói~\cite{cefr}.
+
+Trong đánh giá kỹ năng nói, có thể xem xét bốn khía cạnh chính:
+
+\begin{itemize}
+    \item \textbf{Độ trôi chảy và mạch lạc:} Thể hiện khả năng duy trì lời nói, sắp xếp ý tưởng và liên kết nội dung trong quá trình giao tiếp. Các yếu tố như tốc độ nói, khoảng dừng và sự ngập ngừng cũng có ảnh hưởng đến độ trôi chảy.
+
+    \item \textbf{Từ vựng:} Đánh giá mức độ phù hợp, chính xác và đa dạng của từ ngữ được sử dụng. Người nói cần lựa chọn cách diễn đạt phù hợp với ngữ cảnh thay vì chỉ sử dụng nhiều từ vựng phức tạp.
+
+    \item \textbf{Ngữ pháp:} Xem xét khả năng sử dụng các cấu trúc câu và mức độ chính xác khi diễn đạt. Những lỗi ngữ pháp làm thay đổi ý nghĩa hoặc gây khó hiểu cần được phân biệt với các cách diễn đạt chưa tự nhiên.
+
+    \item \textbf{Phát âm:} Liên quan đến cách phát âm các âm, từ, trọng âm và ngữ điệu. Khả năng phát âm rõ ràng giúp người nghe hiểu được nội dung và hỗ trợ quá trình giao tiếp.
+\end{itemize}
+
+Các tiêu chí trên cũng được sử dụng trong một số hệ thống đánh giá năng lực nói như IELTS Speaking~\cite{ielts-speaking}. Tuy nhiên, đối với hoạt động luyện giao tiếp tiếng Anh tổng quát, việc đánh giá cần chú trọng khả năng truyền đạt ý nghĩa và sử dụng ngôn ngữ phù hợp với tình huống, thay vì chỉ hướng đến một thang điểm thi cụ thể.
+
+\medskip
+\subsection{Cơ sở đánh giá bài nói bằng trí tuệ nhân tạo}
+
+Việc đánh giá tự động cần dựa trên dữ liệu phù hợp với từng tiêu chí. Bản chép lời có thể được sử dụng để phân tích ngữ pháp, từ vựng và cách tổ chức nội dung. Trong khi đó, những đặc điểm như phát âm, nhịp nói và khoảng dừng cần được xem xét từ dữ liệu âm thanh.
+
+Do kết quả nhận dạng tiếng nói có thể xuất hiện sai lệch, nội dung được chuyển đổi từ âm thanh không phải lúc nào cũng phản ánh chính xác lời nói của người học. Vì vậy, phản hồi tự động cần gắn với những bằng chứng thu thập được và tránh đưa ra nhận xét về các khía cạnh chưa có đủ dữ liệu. Đây là cơ sở quan trọng để xây dựng cơ chế đánh giá bài nói trong hệ thống.
+
+\section{Các công nghệ xử lý tiếng nói}
+
+Xử lý tiếng nói là một lĩnh vực của trí tuệ nhân tạo, tập trung vào việc phân tích, nhận dạng và tạo ra tín hiệu lời nói. Trong hệ thống luyện nói tiếng Anh, các công nghệ này được sử dụng để tiếp nhận bản ghi âm, chuyển lời nói thành văn bản, cung cấp giọng đọc mẫu và hỗ trợ phân tích phát âm.
+
+\medskip
+\subsection{Thu nhận và xử lý dữ liệu âm thanh}
+
+Âm thanh được thu nhận từ micro và chuyển thành dữ liệu số để lưu trữ hoặc xử lý. Những đặc điểm như tần số lấy mẫu, số kênh, định dạng và phương pháp mã hóa có ảnh hưởng đến dung lượng cũng như chất lượng âm thanh.
+
+Đối với ứng dụng web, trình duyệt có thể sử dụng MediaRecorder API để ghi lại âm thanh từ thiết bị của người học. API này hỗ trợ ghi dữ liệu từ luồng phương tiện trên trình duyệt~\cite{mediarecorder}. Dữ liệu sau khi ghi được gửi đến máy chủ để kiểm tra, lưu trữ và chuyển đến các thành phần xử lý tiếng nói.
+
+Chất lượng bản ghi có thể bị ảnh hưởng bởi tiếng ồn, âm lượng hoặc chất lượng micro. Do đó, việc kiểm tra dữ liệu đầu vào là cần thiết để hạn chế những trường hợp bản ghi không đủ điều kiện phân tích.
+
+\medskip
+\subsection{Nhận dạng tiếng nói (Speech-to-Text)}
+
+Nhận dạng tiếng nói tự động (Automatic Speech Recognition -- ASR) là công nghệ chuyển đổi tín hiệu âm thanh chứa lời nói thành văn bản. Trong ứng dụng luyện nói, công nghệ Speech-to-Text (STT) cho phép hệ thống thu được nội dung câu trả lời để tiếp tục phân tích bằng mô hình ngôn ngữ.
+
+Độ chính xác của STT phụ thuộc vào nhiều yếu tố như chất lượng âm thanh, giọng địa phương, tốc độ nói và khả năng nhận diện từ của mô hình. Một chỉ số thường được sử dụng để đánh giá kết quả nhận dạng là tỷ lệ lỗi từ (Word Error Rate -- WER), được xác định theo công thức~\cite{wer}:
+
+\begin{equation}
+    \mathrm{WER} = \frac{S + D + I}{N}, \qquad N > 0.
+    \label{eq:wer}
+\end{equation}
+
+Trong đó, $S$ là số từ bị thay thế, $D$ là số từ bị thiếu, $I$ là số từ được chèn thêm và $N$ là tổng số từ trong bản chép lời tham chiếu. Các giá trị được xác định từ phép căn chỉnh chuỗi từ giữa kết quả nhận dạng và bản tham chiếu. Chỉ số WER càng thấp cho thấy kết quả nhận dạng càng gần với văn bản tham chiếu. Khi đối chiếu các hệ thống, cần thống nhất cách chuẩn hóa chữ hoa, dấu câu và tách từ.
+
+Cần lưu ý rằng WER phản ánh chất lượng nhận dạng tiếng nói, không phải thước đo trực tiếp về khả năng giao tiếp của người học.
+
+Ngoài ra, kỹ thuật phát hiện hoạt động giọng nói (Voice Activity Detection -- VAD) có thể được sử dụng để xác định những đoạn âm thanh chứa tiếng nói, hỗ trợ nhận biết khoảng im lặng hoặc giới hạn đoạn cần xử lý.
+
+\medskip
+\subsection{Tổng hợp tiếng nói (Text-to-Speech)}
+
+Tổng hợp tiếng nói (Text-to-Speech -- TTS) là công nghệ chuyển văn bản thành âm thanh có thể nghe được. Trong quá trình học tiếng Anh, TTS hỗ trợ người học nghe cách đọc từ vựng, câu hỏi hoặc lời phản hồi của hệ thống.
+
+Việc sử dụng TTS giúp người học tiếp cận giọng đọc mẫu và luyện nghe trong quá trình thực hành nói. Tuy nhiên, chất lượng giọng đọc cần bảo đảm độ rõ ràng, tốc độ phù hợp và khả năng thể hiện ngữ điệu tự nhiên.
+
+\medskip
+\subsection{Phân tích và đánh giá phát âm}
+
+Phân tích phát âm sử dụng dữ liệu âm thanh để xem xét mức độ chính xác khi người học phát âm các từ hoặc âm tiết. Đối với bài luyện đọc có nội dung cho trước, hệ thống có thể đối chiếu bản ghi với văn bản tham chiếu để xác định những phần cần cải thiện.
+
+Khác với nhận dạng tiếng nói, mục tiêu của phân tích phát âm không chỉ là xác định người học đã nói gì mà còn xem xét cách người học tạo ra lời nói. Do đó, một bản chép lời chính xác chưa đủ để kết luận rằng người học phát âm đúng. Kết quả đánh giá cần dựa trên dữ liệu âm thanh và phạm vi phân tích mà công nghệ hỗ trợ. Chẳng hạn, dịch vụ Pronunciation Assessment của Azure Speech hỗ trợ phân tích phát âm từ bản ghi với cấu hình phù hợp cho nhiệm vụ luyện tập~\cite{azure-pronunciation}.
+
+\section{Mô hình ngôn ngữ lớn và AI hội thoại}
+
+Mô hình ngôn ngữ lớn (Large Language Model -- LLM) là mô hình trí tuệ nhân tạo được huấn luyện trên lượng dữ liệu văn bản lớn, có khả năng xử lý và sinh ngôn ngữ tự nhiên. Nhiều mô hình ngôn ngữ hiện đại sử dụng kiến trúc Transformer, với cơ chế chú ý (Attention) giúp mô hình hóa mối liên hệ giữa các thành phần trong chuỗi dữ liệu~\cite{transformer}.
+
+Nhờ khả năng hiểu ngữ cảnh và tạo phản hồi linh hoạt, LLM có thể được ứng dụng để hỗ trợ luyện nói tiếng Anh, đặc biệt trong việc phân tích nội dung câu trả lời và mô phỏng các cuộc hội thoại.
+
+\medskip
+\subsection{Ứng dụng mô hình ngôn ngữ trong đánh giá bài nói}
+
+Trong bài toán đánh giá kỹ năng nói, mô hình ngôn ngữ có thể tiếp nhận câu hỏi, ngữ cảnh và bản chép lời của người học để đưa ra nhận xét về cách diễn đạt, từ vựng, ngữ pháp và sự liên kết nội dung.
+
+Để kết quả đánh giá có tính nhất quán, mô hình cần được cung cấp chỉ dẫn rõ ràng về nhiệm vụ, tiêu chí và định dạng phản hồi. Kỹ thuật thiết kế chỉ dẫn (Prompt Engineering) được sử dụng nhằm định hướng mô hình tạo ra nội dung phù hợp với yêu cầu của hệ thống.
+
+Phản hồi có thể được tổ chức dưới dạng dữ liệu có cấu trúc, chẳng hạn JSON, để tách biệt các tiêu chí đánh giá, điểm mạnh, điểm cần cải thiện và gợi ý luyện tập. Tuy nhiên, một kết quả đúng định dạng không đồng nghĩa với việc nhận xét hoàn toàn chính xác. Vì vậy, cần có bước kiểm tra tính hợp lệ và đối chiếu nội dung phản hồi với dữ liệu bài nói.
+
+\medskip
+\subsection{Ứng dụng mô hình ngôn ngữ trong hội thoại}
+
+AI hội thoại cho phép người học thực hành giao tiếp thông qua việc trao đổi với một tác nhân được mô phỏng bằng mô hình ngôn ngữ. Tùy theo tình huống, AI có thể đảm nhận các vai trò như nhân viên phục vụ, khách hàng, người phỏng vấn hoặc người tham gia một cuộc trò chuyện thông thường.
+
+Để duy trì cuộc hội thoại có ý nghĩa, mô hình cần được cung cấp thông tin về tình huống, vai trò, mục tiêu giao tiếp và lịch sử các lượt trao đổi. Nhờ đó, phản hồi có thể bám sát nội dung người học vừa trình bày thay vì đưa ra những câu trả lời rời rạc.
+
+Trong môi trường học tập, AI hội thoại cần sử dụng ngôn ngữ phù hợp với trình độ người học và hỗ trợ duy trì tương tác. Việc sửa lỗi và đánh giá có thể được thực hiện sau khi kết thúc bài luyện nhằm tránh làm gián đoạn quá trình giao tiếp.
+
+\section{Cá nhân hóa trong học tập}
+
+Cá nhân hóa học tập hướng tới điều chỉnh nội dung, mức độ khó và hoạt động luyện tập dựa trên thông tin về từng người học. Mô hình người học cung cấp cơ sở để hệ thống đưa ra các điều chỉnh này~\cite{learner-models}. Đối với kỹ năng nói tiếng Anh, người học có thể khác nhau về trình độ, mục tiêu sử dụng ngôn ngữ và những hạn chế cần cải thiện. Vì vậy, một kế hoạch luyện tập chung chưa chắc phù hợp với tất cả người học.
+
+\medskip
+\subsection{Hồ sơ và mô hình người học}
+
+Hồ sơ người học lưu trữ các thông tin như trình độ tự đánh giá, mục tiêu học tập và thời gian luyện tập. Đây là cơ sở ban đầu để hệ thống lựa chọn nội dung phù hợp.
+
+Tuy nhiên, trình độ tự khai báo có thể khác với năng lực thực tế. Để có cơ sở đánh giá rõ ràng hơn, hệ thống có thể tổ chức bài đánh giá đầu vào nhằm ghi nhận khả năng nói ban đầu của người học. Kết quả này được sử dụng làm mốc tham chiếu (baseline) cho việc theo dõi quá trình cải thiện về sau.
+
+Mô hình người học (Learner Model) biểu diễn những thông tin cần thiết để hệ thống thích ứng với từng người học~\cite{learner-models}. Thông tin được tổng hợp bao gồm mục tiêu, kết quả luyện tập, điểm mạnh, điểm yếu và những lỗi thường gặp. Các nhận định về năng lực cần được xây dựng từ kết quả thực hành và có thể được cập nhật khi người học hoàn thành các bài luyện mới.
+
+\medskip
+\subsection{Đề xuất nội dung và lộ trình học tập}
+
+Dựa trên thông tin hồ sơ và lịch sử học tập, hệ thống có thể đề xuất những chủ đề hoặc hoạt động luyện tập phù hợp. Việc lựa chọn nội dung có thể dựa trên các tiêu chí như trình độ, mục tiêu giao tiếp, những chủ đề đã học và các kỹ năng cần cải thiện.
+
+Một hướng tiếp cận là sử dụng hệ thống đề xuất dựa trên quy tắc (Rule-based Recommendation). Phương pháp này cho phép xác định thứ tự ưu tiên của các bài luyện thông qua những điều kiện được thiết lập trước, đồng thời giúp giải thích lý do một nội dung được lựa chọn.
+
+Trong học tập thích ứng (Adaptive Learning), hệ thống điều chỉnh nội dung hoặc hoạt động dựa trên thông tin cập nhật về người học~\cite{learner-models}. Lộ trình học thích ứng là một cách tổ chức các hoạt động theo định hướng này. Theo đó, kết quả luyện tập mới được sử dụng để cập nhật thông tin năng lực và điều chỉnh các hoạt động học tiếp theo. Quá trình này tạo thành một vòng lặp gồm luyện tập, đánh giá, xác định hạn chế và ôn tập, nhằm hỗ trợ người học cải thiện kỹ năng theo thời gian.
+
+\section{Các công nghệ phát triển hệ thống}
+
+\medskip
+\subsection{TypeScript, React và Next.js}
+
+TypeScript là ngôn ngữ phát triển dựa trên JavaScript, bổ sung cơ chế kiểm tra kiểu dữ liệu nhằm hỗ trợ phát hiện lỗi trong quá trình lập trình. Việc sử dụng TypeScript giúp định nghĩa rõ cấu trúc dữ liệu và giao tiếp giữa các thành phần của hệ thống.
+
+React là thư viện JavaScript được sử dụng để xây dựng giao diện người dùng dựa trên các thành phần có thể tái sử dụng. React phù hợp với những giao diện cần cập nhật trạng thái thường xuyên như ghi âm, hiển thị câu hỏi, quản lý phiên luyện tập và trình bày kết quả.
+
+Next.js là framework được xây dựng trên React, hỗ trợ phát triển ứng dụng web với nhiều phương thức kết xuất và tổ chức định tuyến. Với App Router, Next.js cho phép kết hợp các thành phần giao diện và xử lý phía máy chủ trong cùng dự án; việc phân chia Server Components và Client Components giúp tổ chức trách nhiệm theo nơi thực thi~\cite{next-components}. Các điểm tiếp nhận HTTP được tổ chức bằng Route Handlers.
+
+\medskip
+\subsection{PostgreSQL và Supabase}
+
+PostgreSQL là hệ quản trị cơ sở dữ liệu quan hệ mã nguồn mở, hỗ trợ giao dịch, ràng buộc toàn vẹn và các phương thức truy vấn dữ liệu. Trong hệ thống học tập, PostgreSQL được sử dụng để lưu trữ thông tin tài khoản, hồ sơ, nội dung luyện tập, lịch sử và kết quả đánh giá.
+
+Supabase là nền tảng cung cấp các dịch vụ backend dựa trên PostgreSQL, bao gồm xác thực người dùng, lưu trữ tệp và quản lý dữ liệu. Supabase Auth hỗ trợ các chức năng xác thực tài khoản, trong khi Supabase Storage được sử dụng để lưu trữ các bản ghi âm của người học.
+
+Ngoài ra, cơ chế Row Level Security (RLS) của PostgreSQL cho phép kiểm soát quyền truy cập dữ liệu ở cấp bản ghi. Tuy nhiên, quyền dịch vụ đặc biệt có thể vượt qua RLS; do đó, máy chủ vẫn phải xác thực người dùng và kiểm tra quyền sở hữu trước khi thực hiện thao tác đặc quyền~\cite{supabase-rls}. Quyền truy cập bản ghi dữ liệu và quyền truy cập tệp âm thanh cần được kiểm soát đồng thời.
+
+\medskip
+\subsection{Xử lý nền và tích hợp dịch vụ AI}
+
+Một số tác vụ như nhận dạng tiếng nói và đánh giá bài luyện có thể cần nhiều thời gian xử lý. Nếu thực hiện toàn bộ trong một yêu cầu HTTP, người học phải chờ đến khi các dịch vụ AI hoàn thành mới có thể tiếp tục thao tác.
+
+Đối với bài luyện nói theo câu hỏi, tiến trình xử lý nền (Background Worker) cho phép tách nhận dạng và đánh giá khỏi yêu cầu tiếp nhận bản ghi. Công việc được lưu bền vững trong cơ sở dữ liệu để theo dõi trạng thái và hỗ trợ thử lại. Các tương tác cần phản hồi theo lượt, như hội thoại, cần cơ chế điều phối và cập nhật trạng thái phù hợp với độ trễ mong muốn; không nhất thiết áp dụng cùng một cách xử lý cho mọi chức năng.
+
+Việc tích hợp AI được thực hiện thông qua các giao diện dịch vụ, cho phép gửi dữ liệu đến nhà cung cấp và tiếp nhận kết quả theo cấu trúc thống nhất. Trong phạm vi triển khai, các dịch vụ OpenAI được sử dụng cho một số tác vụ nhận dạng tiếng nói, tổng hợp tiếng nói và xử lý ngôn ngữ, trong khi Azure Speech hỗ trợ phân tích phát âm~\cite{azure-pronunciation}.
+
+Cách tổ chức này giúp tách biệt phần xử lý nghiệp vụ với từng nhà cung cấp AI, đồng thời tạo điều kiện cho việc kiểm thử, so sánh và thay thế dịch vụ khi cần thiết.
+
+\chapter{THIẾT KẾ XỬ LÝ AI VÀ CÁ NHÂN HÓA CHO HỆ THỐNG}
+\label{chap:ai-design}
+\tieudetrang{CHƯƠNG 3: THIẾT KẾ AI VÀ CÁ NHÂN HÓA}
+
+\section{Kiến trúc tổng thể của hệ thống AI}
+
+\subsection{Phân chia các nhiệm vụ xử lý AI}
+
+Các nhiệm vụ AI trong hệ thống được chia thành năm nhóm chính: nhận dạng tiếng nói, đánh giá nội dung bài nói, phân tích phát âm, tạo phản hồi hội thoại và tổng hợp tiếng nói.
+
+\begin{itemize}
+    \item \textbf{Nhận dạng tiếng nói (STT):} Tiếp nhận bản ghi âm của người học và chuyển đổi thành văn bản. Bản chép lời được sử dụng để hiển thị nội dung câu trả lời và làm đầu vào cho các bước phân tích tiếp theo.
+
+    \item \textbf{Đánh giá nội dung bài nói:} Sử dụng câu hỏi, ngữ cảnh và bản chép lời để phân tích ngữ pháp, từ vựng, cách diễn đạt và sự liên kết ý. Kết quả bao gồm nhận xét về bài làm, những điểm cần cải thiện và gợi ý luyện tập.
+
+    \item \textbf{Phân tích phát âm:} Sử dụng dữ liệu âm thanh cùng văn bản tham chiếu để đánh giá cách phát âm. Kết quả có thể cung cấp thông tin ở mức từ hoặc âm tiết, tùy thuộc vào dữ liệu do dịch vụ phân tích trả về.
+
+    \item \textbf{AI hội thoại:} Sử dụng bối cảnh tình huống và lịch sử trao đổi để tạo lời đáp phù hợp. Thành phần này hỗ trợ duy trì cuộc hội thoại, đồng thời ghi nhận những mục tiêu giao tiếp được xác định trong phiên luyện.
+
+    \item \textbf{Tổng hợp tiếng nói (TTS):} Chuyển văn bản thành âm thanh để người học nghe câu hỏi, từ vựng mẫu hoặc lời đáp của AI.
+\end{itemize}
+
+Việc phân chia nhiệm vụ giúp xác định rõ phạm vi đánh giá của từng thành phần. Chẳng hạn, mô hình ngôn ngữ có thể nhận xét nội dung và cách sử dụng ngôn ngữ từ bản chép lời, nhưng không đủ dữ liệu để đánh giá phát âm. Ngược lại, kết quả phân tích phát âm không được sử dụng thay thế cho nhận xét về ngữ pháp hoặc khả năng phát triển ý.
+
+Đối với bài luyện nói theo chủ đề, hệ thống sử dụng bản chép lời để đánh giá nội dung, đồng thời khai thác kết quả phân tích âm thanh để bổ sung phản hồi phát âm khi có dữ liệu hợp lệ. Hai nguồn kết quả được xử lý và kiểm tra riêng. Các chỉ số âm thanh hợp lệ có thể bổ sung ngữ cảnh đánh giá; phản hồi nội dung và phát âm được tổng hợp khi chuẩn bị dữ liệu hiển thị.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{images/ai-components.png}
+    \caption{Các thành phần xử lý AI}
+    \label{fig:ai-components}
+\end{figure}
+
+\subsection{Tổ chức xử lý và tích hợp dịch vụ AI}
+
+Hệ thống được tổ chức theo kiến trúc đơn khối mô-đun, gồm ứng dụng Next.js và tiến trình xử lý nền dùng chung lớp tích hợp AI. Trong Hình~\ref{fig:ai-components}, Web UI tiếp nhận thao tác và hiển thị kết quả; Application Services điều phối nghiệp vụ, kiểm tra quyền truy cập và quản lý phiên. Processing Worker xử lý tác vụ nền; AI Gateway đóng gói giao tiếp với nhà cung cấp; Result Validator kiểm tra cấu trúc và bằng chứng của kết quả. Các thành phần thể hiện trách nhiệm logic, không nhất thiết là các dịch vụ triển khai độc lập.
+
+Đối với bài luyện nói theo câu hỏi, máy chủ lưu bản ghi vào kho riêng tư và đăng ký tác vụ trong PostgreSQL trước khi xác nhận tiếp nhận. Worker thực hiện nhận dạng tiếng nói cho từng câu trả lời và đánh giá phiên khi đã đủ bản chép lời. Trạng thái tác vụ được lưu để theo dõi và thử lại; các thao tác ghi kết quả cần bảo đảm không tạo dữ liệu trùng lặp khi xử lý lại. Hội thoại AI và luyện phát âm từ được xử lý trực tiếp theo yêu cầu, không đi qua hàng đợi này.
+
+AI Gateway sử dụng các giao diện riêng cho STT, TTS, đánh giá nội dung, hội thoại và phân tích phát âm. OpenAI cung cấp các chức năng xử lý tiếng nói và ngôn ngữ; Azure Speech phục vụ phân tích phát âm~\cite{azure-pronunciation}. Mỗi nhiệm vụ có hợp đồng dữ liệu riêng, giúp nghiệp vụ không phụ thuộc trực tiếp vào định dạng phản hồi của nhà cung cấp.
+
+Kết quả được kiểm tra trước khi lưu hoặc hiển thị: ví dụ trích dẫn phải có trong bản chép lời, nhãn phân loại phải thuộc tập cho phép và chi tiết phát âm chỉ sử dụng dữ liệu thực sự được cung cấp. Các lời gọi AI được thực hiện phía máy chủ; việc đọc bản ghi và kết quả phải kiểm tra quyền truy cập đối với phiên.
+
+\section{Thiết kế đánh giá bài nói và năng lực đầu vào}
+
+\subsection{Quy trình xử lý và chuẩn bị ngữ cảnh đánh giá}
+
+Đối với bài luyện nói theo chủ đề, quá trình đánh giá được thực hiện sau khi các câu trả lời trong phiên đã hoàn thành bước nhận dạng tiếng nói. Tiến trình xử lý nền lấy danh sách câu hỏi và bản chép lời tương ứng, sau đó sắp xếp theo đúng thứ tự của phiên luyện tập.
+
+Trước khi gửi dữ liệu đến mô hình ngôn ngữ, hệ thống kiểm tra số lượng cặp câu hỏi -- câu trả lời so với số câu hỏi được xác định khi tạo phiên. Nếu dữ liệu chưa đầy đủ, hệ thống không tiến hành đánh giá từ một tập câu trả lời thiếu mà cần xử lý trạng thái tương ứng.
+
+Ngữ cảnh đánh giá được xây dựng từ ba thành phần chính: yêu cầu của bài luyện, nội dung câu hỏi và bản chép lời của người học. Việc giữ lại câu hỏi giúp mô hình hiểu nhiệm vụ giao tiếp, từ đó đưa ra nhận xét phù hợp với nội dung được yêu cầu. Khi có dữ liệu hợp lệ, ngữ cảnh được bổ sung các chỉ số phân tích âm thanh để hỗ trợ nhận xét về diễn tiến lời nói; bản chép lời không được dùng để tự suy ra tốc độ nói hoặc khoảng dừng.
+
+Hệ thống hỗ trợ hai chế độ đánh giá:
+
+\begin{itemize}
+    \item \textbf{General English:} Tập trung nhận xét khả năng sử dụng từ vựng, ngữ pháp, cách diễn đạt và sự liên kết ý trong các tình huống giao tiếp thông thường. Phản hồi được trình bày bằng tiếng Việt và có thể bổ sung cách diễn đạt bằng tiếng Anh để người học tham khảo.
+
+    \item \textbf{IELTS Speaking:} Phân tích câu trả lời theo định hướng luyện thi, đưa ra nhận xét và mức điểm ước lượng dựa trên bản chép lời. Do không sử dụng đầy đủ bằng chứng âm thanh để đánh giá tất cả tiêu chí, kết quả này chỉ mang tính tham khảo và không tương đương với điểm thi chính thức.
+\end{itemize}
+
+Bản chép lời được giữ nguyên theo kết quả nhận dạng để phục vụ việc đối chiếu với bài làm. Các câu sửa lỗi hoặc cách diễn đạt tốt hơn được lưu trong nội dung phản hồi riêng, không thay thế câu trả lời gốc của người học.
+
+\subsection{Cấu trúc phản hồi và kiểm tra tính hợp lệ}
+
+Để kết quả đánh giá có thể được xử lý và hiển thị thống nhất, hệ thống yêu cầu mô hình ngôn ngữ tạo phản hồi theo cấu trúc dữ liệu đã định nghĩa. Đối với General English, kết quả được tổ chức thành các nhóm thông tin gồm nhận xét tổng quan, nhận xét theo tiêu chí, điểm mạnh, điểm cần cải thiện và gợi ý luyện tập tiếp theo.
+
+Ba nhóm nhận xét nội dung tập trung vào tổ chức và liên kết ý, từ vựng và ngữ pháp. Với nhóm độ trôi chảy và mạch lạc, bản chép lời chỉ cung cấp bằng chứng về tổ chức nội dung; nhận xét về nhịp nói, khoảng dừng và sự ngập ngừng cần có dữ liệu âm thanh phù hợp. Mỗi tiêu chí có phần nhận xét ngắn và tối đa một ví dụ minh họa. Ví dụ có thể bao gồm câu gốc trích từ bản chép lời và câu sửa hoặc cách diễn đạt được đề xuất.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|p{0.28\textwidth}|p{0.61\textwidth}|}
+        \hline
+        \textbf{Trường dữ liệu} &
+        \textbf{Nội dung và điều kiện kiểm tra} \\
+        \hline
+
+        \texttt{overall\_feedback} &
+        Nhận xét tổng quan về bài nói; nội dung không được rỗng. \\
+        \hline
+
+        \texttt{criteria} &
+        Chứa ba nhóm nhận xét về mạch lạc, từ vựng và ngữ pháp; không chấp nhận tiêu chí ngoài cấu trúc quy định. \\
+        \hline
+
+        \texttt{summary} &
+        Nhận xét ngắn cho từng tiêu chí, tối đa 240 ký tự. \\
+        \hline
+
+        \texttt{example.original} &
+        Câu hoặc đoạn trích từ bài làm, tối đa 160 ký tự và phải xuất hiện trong tập bản chép lời. \\
+        \hline
+
+        \texttt{example.corrected} &
+        Câu sửa hoặc cách diễn đạt gợi ý; có thể không có giá trị, tối đa 160 ký tự khi được cung cấp. \\
+        \hline
+
+        \texttt{strengths},
+        \texttt{improvements},
+        \texttt{next\_steps} &
+        Các danh sách mô tả điểm mạnh, nội dung cần cải thiện và hành động luyện tập tiếp theo. \\
+        \hline
+
+        \texttt{useful\_phrase} &
+        Cụm từ tiếng Anh được gợi ý cho người học, không rỗng và tối đa 160 ký tự. \\
+        \hline
+
+        \texttt{recommendation\_tags} &
+        Các nhãn hỗ trợ đề xuất nội dung luyện tập, thuộc tập giá trị cho phép và không trùng lặp. \\
+        \hline
+    \end{tabular}
+    \caption{Cấu trúc phản hồi đánh giá General English}
+    \label{tab:general-assessment-schema}
+\end{table}
+
+Sau khi nhận phản hồi, hệ thống kiểm tra cấu trúc, trường bắt buộc và điều kiện trong bảng. Trường \texttt{example.original} được đối chiếu bằng phép tìm chuỗi con trong bản chép lời. Cách này loại được ví dụ không có trong bài làm, nhưng chưa chứng minh ví dụ được gắn đúng câu hỏi hoặc nhận xét chính xác về chuyên môn.
+
+Kết quả hợp lệ được lưu cùng nhà cung cấp, mô hình và phiên bản chỉ dẫn để truy vết. Phản hồi không hợp lệ được xử lý theo cơ chế lỗi và thử lại của tác vụ, không công bố như kết quả hoàn chỉnh.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/assessment-feedback-activity.png}
+    \caption{Sơ đồ hoạt động của quy trình tạo và kiểm tra phản hồi bài nói}
+    \label{fig:assessment-feedback}
+\end{figure}
+
+\subsection{Chuẩn hóa và lựa chọn phản hồi phát âm}
+
+Hệ thống sử dụng Azure Speech để phân tích phát âm từ âm thanh và thông tin tham chiếu phù hợp với nhiệm vụ. Bài đọc có nội dung cho trước được đối chiếu với văn bản mẫu; bài nói tự do được xử lý theo chế độ tương ứng, không mặc định phải khớp một câu trả lời cố định~\cite{azure-pronunciation}.
+
+Tùy chế độ và cấu hình, kết quả có thể gồm độ chính xác phát âm, độ trôi chảy, điểm tổng thể và chi tiết ở cấp từ, âm tiết hoặc âm vị. Độ đầy đủ của lời đọc chỉ được sử dụng khi có văn bản tham chiếu phù hợp~\cite{azure-pronunciation}. Dữ liệu được chuẩn hóa sang cấu trúc nội bộ; trường không được cung cấp được ghi nhận là thiếu dữ liệu, không tự tạo phiên âm hoặc mốc thời gian.
+
+Đối với General English, phản hồi phát âm được tổng hợp từ kết quả đã lưu, không gọi lại dịch vụ khi mở trang kết quả. Số câu có phân tích hợp lệ được hiển thị để làm rõ phạm vi phản hồi. Hệ thống lựa chọn tối đa ba từ cần cải thiện dựa trên mức độ chính xác và dấu hiệu lỗi có trong dữ liệu, đồng thời loại bỏ các từ trùng lặp.
+
+Đối với luyện phát âm từ riêng lẻ, văn bản tham chiếu là từ cần đọc. Kết quả phục vụ nhận xét và lựa chọn từ cần luyện lại, không tự động quy đổi thành năng lực nói tổng thể hoặc điểm IELTS Speaking.
+
+Phản hồi nội dung và phát âm được lưu, kiểm tra theo nguồn bằng chứng riêng. Khi phần phân tích phát âm không có đủ dữ liệu, hệ thống ghi rõ trạng thái này và vẫn có thể hiển thị phản hồi nội dung hợp lệ.
+
+\subsection{Thiết kế đánh giá năng lực đầu vào}
+
+Đánh giá năng lực đầu vào được đề xuất nhằm xác định khả năng nói ban đầu của người học trước khi xây dựng kế hoạch luyện tập. Việc chỉ sử dụng trình độ tự khai báo có thể dẫn đến lựa chọn bài học quá dễ hoặc quá khó, đặc biệt đối với những người chưa biết rõ năng lực của bản thân.
+
+Khác với bài luyện nói thông thường, đánh giá đầu vào cần thu thập bằng chứng từ nhiều nhiệm vụ để nhận xét các khía cạnh kỹ năng khác nhau. Bộ nhiệm vụ kết hợp bài đọc có nội dung tham chiếu, câu hỏi nói mở và hoạt động hội thoại ngắn.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|p{0.23\textwidth}|p{0.31\textwidth}|p{0.35\textwidth}|}
+        \hline
+        \textbf{Nhiệm vụ} &
+        \textbf{Yêu cầu thực hiện} &
+        \textbf{Thông tin thu thập} \\
+        \hline
+
+        Đọc câu mẫu &
+        Người học đọc một số câu tiếng Anh có nội dung cho trước. &
+        Dữ liệu phát âm đối chiếu với văn bản tham chiếu. \\
+        \hline
+
+        Trả lời câu hỏi mở &
+        Người học giới thiệu bản thân hoặc mô tả một hoạt động quen thuộc trong cuộc sống. &
+        Bằng chứng về ngữ pháp, từ vựng và khả năng tổ chức ý. \\
+        \hline
+
+        Hội thoại tình huống &
+        Người học thực hiện một số lượt trao đổi trong tình huống giao tiếp đơn giản. &
+        Bằng chứng về khả năng phản hồi, duy trì nội dung và sử dụng ngôn ngữ trong ngữ cảnh. \\
+        \hline
+    \end{tabular}
+    \caption{Bộ nhiệm vụ đánh giá năng lực đầu vào}
+    \label{tab:placement-tasks}
+\end{table}
+
+Bộ nhiệm vụ cần có chỉ dẫn rõ ràng, số lượng, thời lượng và tiêu chí đủ bằng chứng cho từng kỹ năng. Nếu đánh giá tăng dần độ khó, điều kiện chuyển mức cần được xác định và kiểm chứng trước khi triển khai.
+
+Quy trình gồm tiếp nhận hồ sơ và mục tiêu, chọn nhiệm vụ, thu bản ghi, nhận dạng tiếng nói và phân tích theo từng nguồn dữ liệu. Bài đọc sử dụng âm thanh và văn bản mẫu để phân tích phát âm; câu hỏi mở và hội thoại cung cấp bản chép lời, ngữ cảnh cùng các chỉ số âm thanh phù hợp. Kết quả được kiểm tra trước khi tổng hợp thành mức tham chiếu ban đầu (baseline), trong đó mỗi nhận định gắn với nhiệm vụ và bằng chứng nguồn.
+
+Bản ghi không hợp lệ được yêu cầu ghi lại. Khi nhiệm vụ bị bỏ qua hoặc phân tích chưa đủ dữ liệu, hệ thống lưu trạng thái thiếu bằng chứng theo kỹ năng và thông báo phần cần bổ sung; không mặc định quy thành năng lực thấp. Các bằng chứng hợp lệ đã thu được vẫn được giữ để tiếp tục đánh giá.
+
+Baseline được lưu riêng với trình độ tự khai báo và dùng để khởi tạo mô hình người học, đề xuất kế hoạch ban đầu. Việc so sánh tiến bộ cần xét độ khó nhiệm vụ và tiêu chí đánh giá; quy đổi sang CEFR hoặc mức thành thạo cần dữ liệu kiểm chứng. Khi thiếu bằng chứng, lần xử lý kết thúc và có thể được tiếp tục khi người học bổ sung nhiệm vụ.
+
+Việc kiểm thử phân loại trình độ cần xác định số nhiệm vụ, thời lượng và ngưỡng đủ bằng chứng theo bộ tiêu chí đánh giá.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth,height=0.82\textheight,keepaspectratio]{images/placement-assessment-activity.png}
+    \caption{Sơ đồ hoạt động của quy trình đánh giá năng lực đầu vào}
+    \label{fig:placement-assessment}
+\end{figure}
+
+\section{Thiết kế mô hình người học}
+
+\subsection{Cấu trúc dữ liệu của mô hình người học}
+
+Mô hình người học được thiết kế theo hướng tách biệt thông tin do người học cung cấp với kết quả đánh giá thu được từ quá trình thực hành. Cách tổ chức này giúp tránh việc sử dụng trình độ tự khai báo hoặc số lượng hoạt động như những thước đo trực tiếp về năng lực nói.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|p{0.23\textwidth}|p{0.32\textwidth}|p{0.34\textwidth}|}
+        \hline
+        \textbf{Thành phần} &
+        \textbf{Thông tin lưu trữ} &
+        \textbf{Vai trò} \\
+        \hline
+
+        Hồ sơ người học &
+        Trình độ A1--C2, nguồn xác định trình độ và mục đích học. &
+        Xác định nhu cầu và điều kiện học tập ban đầu. \\
+        \hline
+
+        Mục tiêu luyện tập &
+        Số câu trả lời mục tiêu và số phút luyện tập mỗi ngày. &
+        Xác định khối lượng luyện tập mong muốn. \\
+        \hline
+
+        Hồ sơ kỹ năng &
+        Nhận xét theo từng kỹ năng, thời điểm đánh giá và trạng thái bằng chứng. &
+        Theo dõi các khía cạnh năng lực đã được đánh giá. \\
+        \hline
+
+        Bằng chứng học tập &
+        Nguồn bài làm, tiêu chí đánh giá, kết quả phân tích và phiên bản xử lý. &
+        Làm căn cứ cho các nhận định về năng lực người học. \\
+        \hline
+
+        Lỗi và điểm yếu &
+        Loại lỗi, ngữ cảnh xuất hiện, số lần ghi nhận và nội dung cần cải thiện. &
+        Hỗ trợ xác định những vấn đề cần ôn tập. \\
+        \hline
+
+        Mức độ thành thạo &
+        Trạng thái thành thạo đối với từng mục học cụ thể. &
+        Hỗ trợ lựa chọn bài học và điều chỉnh lộ trình khi có đủ dữ liệu đánh giá. \\
+        \hline
+    \end{tabular}
+    \caption{Các thành phần dữ liệu của mô hình người học}
+    \label{tab:learner-model-data}
+\end{table}
+
+Trình độ được biểu diễn thống nhất bằng A1--C2 qua thuộc tính \texttt{currentLevel}. Thuộc tính \texttt{levelSource} phân biệt nguồn tự khai báo và đánh giá; khi chưa xác định được trình độ, giá trị được để trống. Nhãn A1--C2 từ đánh giá tự động là mức ước lượng, cần tiêu chí đối sánh và kiểm chứng trước khi sử dụng để kết luận năng lực theo CEFR.
+
+Hồ sơ kỹ năng phản ánh nhận định rút ra từ thực hành. Mỗi nhận định cần gắn với bằng chứng nguồn, thời điểm và mức đầy đủ dữ liệu. Kỹ năng chưa đủ bằng chứng được ghi nhận là chưa đủ dữ liệu, thay vì gán mức năng lực thấp.
+
+Bằng chứng liên kết tới bài làm và phiên bản đánh giá, còn các lần quan sát lỗi giữ ngữ cảnh để nhận diện vấn đề lặp lại. Mức thành thạo được xác định theo từng mục học và chỉ cập nhật khi có quy tắc tổng hợp cùng bằng chứng đủ điều kiện.
+
+Sơ đồ lớp mô tả các thành phần thông tin và quan hệ nghiệp vụ ở mức khái niệm.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth,height=0.78\textheight,keepaspectratio]{images/learner-model-class.png}
+    \caption{Sơ đồ lớp khái niệm của mô hình người học}
+    \label{fig:learner-model-class}
+\end{figure}
+
+Mỗi \texttt{LearnerProfile} liên kết với tối đa một \texttt{LearningGoal}, gồm mục tiêu số câu trả lời và số phút học mỗi ngày, cùng nhiều \texttt{SkillProfile} và \texttt{LearningItemMastery}. Mỗi hồ sơ kỹ năng thuộc một người học và tổng hợp nhiều \texttt{LearningEvidence}; mỗi bằng chứng thuộc một hồ sơ kỹ năng, ghi nhận kết quả theo tiêu chí và có thể chứa nhiều \texttt{MistakeObservation}. Cùng một bài làm có thể tạo bằng chứng riêng cho các kỹ năng khác nhau, được liên kết qua loại và định danh nguồn.
+
+\texttt{LearningItemMastery} biểu diễn mức thành thạo của một mục học, chẳng hạn một từ hoặc cấu trúc, và được cập nhật từ các bằng chứng liên quan theo quy tắc tổng hợp. Mỗi người học có tối đa một hồ sơ cho mỗi kỹ năng và một trạng thái thành thạo cho mỗi cặp loại mục học -- định danh mục học. Sơ đồ chỉ trình bày các thuộc tính chính; mục đích học có thể gồm nhiều lựa chọn, còn số lần lặp lỗi được tổng hợp từ các quan sát độc lập.
+
+\subsection{Nguyên tắc tổng hợp và cập nhật năng lực}
+
+Mô hình được cập nhật từ kết quả hợp lệ, thuộc đúng người học và có đủ bằng chứng cho kỹ năng tương ứng. Một hoạt động có thể cung cấp bằng chứng cho một số kỹ năng dù chưa đủ để kết luận toàn bộ năng lực nói. Tự đánh giá nhớ thẻ từ, điểm phát âm từ và hoàn thành mục tiêu hội thoại vì vậy được lưu theo ý nghĩa riêng, không gộp trực tiếp thành một điểm năng lực.
+
+Nhận định về lỗi lặp lại cần dựa trên nhiều bài làm độc lập và xét khả năng sai lệch của STT. Xử lý lại cùng bài phải cập nhật hoặc thay thế phiên bản bằng chứng tương ứng, không tăng số lần quan sát. Lịch sử đánh giá được giữ để truy vết; mỗi lần tổng hợp cần xác định rõ kết quả đang có hiệu lực.
+
+Quá trình cập nhật mô hình được thiết kế theo các bước:
+
+\begin{enumerate}
+    \item Tiếp nhận kết quả từ bài đánh giá hoặc hoạt động luyện tập.
+    \item Kiểm tra tính hợp lệ và xác định nguồn bằng chứng.
+    \item Phân loại kết quả theo kỹ năng hoặc nội dung học.
+    \item Ghi nhận những lỗi và vấn đề cần cải thiện.
+    \item Tổng hợp các bằng chứng liên quan đã được lưu trước đó.
+    \item Cập nhật nhận định về kỹ năng khi có đủ cơ sở đánh giá.
+    \item Cung cấp thông tin cho cơ chế đề xuất và điều chỉnh lộ trình học.
+\end{enumerate}
+
+Trước khi triển khai cập nhật tự động, cần xác định cách phân loại cùng loại lỗi, khoảng lịch sử được xét, ngưỡng đủ bằng chứng và cách xử lý các phiên bản đánh giá khác nhau. Khi chưa có công thức thành thạo và dữ liệu kiểm chứng, mô hình sử dụng nhận xét cùng trạng thái bằng chứng để hỗ trợ đề xuất, chưa tự quy đổi thành điểm năng lực tổng hợp.
+
+
+
+\section{Thiết kế đề xuất nội dung và lộ trình học}
+
+\subsection{Tổ chức nội dung và cấu trúc đơn vị học}
+
+Nội dung học được tổ chức theo các mục tiêu giao tiếp như sinh hoạt hằng ngày, du lịch hoặc giao tiếp trong công việc. Mỗi lộ trình gồm nhiều giai đoạn; mỗi giai đoạn gồm các đơn vị học (\textit{Learning Unit}) có mục tiêu, độ khó và quan hệ kiến thức rõ ràng. Một đơn vị học kết hợp kiến thức nền tảng với các hoạt động vận dụng vào tình huống giao tiếp.
+
+\begin{itemize}
+    \item \textbf{Mục tiêu giao tiếp:} Nhiệm vụ người học cần thực hiện được, chẳng hạn giới thiệu bản thân, gọi món hoặc trình bày kinh nghiệm làm việc.
+    \item \textbf{Từ vựng theo ngữ cảnh:} Các từ, cụm từ cần thiết, kèm nghĩa, ví dụ và âm thanh mẫu.
+    \item \textbf{Ngữ pháp và mẫu câu:} Cấu trúc phục vụ mục tiêu giao tiếp, được giải thích và luyện tập trong ngữ cảnh.
+    \item \textbf{Nghe mẫu và luyện phát âm:} Nghe từ, câu mẫu; ghi âm và nhận phản hồi từ dữ liệu âm thanh.
+    \item \textbf{Luyện tập có hướng dẫn:} Hoàn thành câu, lựa chọn cách diễn đạt hoặc trả lời theo gợi ý để củng cố kiến thức.
+    \item \textbf{Thực hành giao tiếp:} Vận dụng kiến thức qua bài nói độc lập hoặc hội thoại với AI.
+    \item \textbf{Phản hồi và ôn tập:} Xem nhận xét, xác định nội dung cần cải thiện và thực hiện hoạt động củng cố.
+\end{itemize}
+
+Mỗi đơn vị học có mã định danh, mục tiêu, kỹ năng liên quan, mức độ khó, thời lượng ước tính, điều kiện tiên quyết và tiêu chí đạt mục tiêu. Mỗi hoạt động có loại bài, nội dung, thứ tự, thời lượng và điều kiện hoàn thành. Một đơn vị có thể được chia thành nhiều buổi; không yêu cầu người học thực hiện đủ mọi loại hoạt động trong một ngày.
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|p{0.28\textwidth}|p{0.61\textwidth}|}
+        \hline
+        \textbf{Thành phần} & \textbf{Nội dung minh họa} \\
+        \hline
+        Đơn vị học & Gọi đồ uống tại quán cà phê. \\
+        \hline
+        Mục tiêu & Gọi đồ uống, hỏi giá và phản hồi câu hỏi của nhân viên. \\
+        \hline
+        Từ vựng & Coffee, tea, milk, size, price và các cụm từ gọi món. \\
+        \hline
+        Ngữ pháp và mẫu câu & Yêu cầu lịch sự với ``I'd like...'', ``Can I have...?'' và câu hỏi về giá. \\
+        \hline
+        Nghe mẫu và phát âm & Nghe và luyện đọc các từ, câu sử dụng trong tình huống. \\
+        \hline
+        Luyện có hướng dẫn & Hoàn thành câu gọi món và trả lời câu hỏi về loại đồ uống, kích thước. \\
+        \hline
+        Thực hành giao tiếp & Hội thoại với AI đóng vai nhân viên quán cà phê. \\
+        \hline
+        Tiêu chí đạt mục tiêu & Truyền đạt được món và lựa chọn mong muốn, hỏi giá và trả lời được câu hỏi làm rõ. \\
+        \hline
+        Ôn tập & Luyện lại từ phát âm chưa tốt hoặc cấu trúc dùng chưa chính xác. \\
+        \hline
+    \end{tabular}
+    \caption{Ví dụ đơn vị học theo tình huống giao tiếp}
+    \label{tab:learning-unit-example}
+\end{table}
+
+Quan hệ tiên quyết xác định nội dung cần đạt trước khi học một đơn vị khác. Điều kiện bắt buộc được kiểm tra trước khi mở đơn vị; nội dung khuyến nghị chỉ ảnh hưởng đến thứ tự ưu tiên. Bằng chứng thành thạo phù hợp có thể được dùng để xác nhận điều kiện đã đạt mà không yêu cầu học lại toàn bộ. Các quan hệ bắt buộc không được tạo chu trình khiến người học không thể bắt đầu.
+
+Hoàn thành hoạt động và đạt mục tiêu đơn vị học được ghi nhận riêng. Việc xem nội dung, tự đánh giá nhớ từ hoặc làm đủ bài không tự chứng minh khả năng giao tiếp. Mục tiêu đơn vị được xác nhận từ kết quả thực hành theo tiêu chí tương ứng. Khi còn thiếu bằng chứng, hệ thống giao nhiệm vụ bổ sung; khi có hạn chế cụ thể, hệ thống chọn hoạt động củng cố rồi đánh giá lại phần liên quan. Các lỗi không cản trở mục tiêu giao tiếp vẫn được lưu để ôn tập, không mặc định chặn toàn bộ tiến trình.
+
+\hinhchobosung{Mô hình tổ chức nội dung và lộ trình học}{fig:learning-path-structure}{Vẽ Class Diagram ở mức khái niệm: lộ trình gồm các giai đoạn, giai đoạn gồm các đơn vị học, đơn vị gồm các hoạt động. Thể hiện quan hệ tiên quyết giữa các đơn vị và tách cấu trúc nội dung dùng chung khỏi lộ trình, tiến độ của từng người học. Ghi rõ hoàn thành hoạt động khác với đạt mục tiêu đơn vị; liên kết kết quả với bằng chứng trong mô hình người học.}
+
+\subsection{Khởi tạo lộ trình cá nhân hóa}
+
+Lộ trình được khởi tạo từ mục tiêu giao tiếp, quỹ thời gian, kết quả đánh giá đầu vào và mô hình người học. Hệ thống lựa chọn điểm bắt đầu theo bằng chứng của từng kỹ năng, thay vì sử dụng một mức trình độ chung để quyết định mọi nội dung.
+
+\begin{enumerate}
+    \item Xác định mục tiêu giao tiếp và thời gian học hằng ngày từ hồ sơ.
+    \item Đọc baseline, hồ sơ kỹ năng, nội dung đã thành thạo và những điểm cần cải thiện.
+    \item Chọn các giai đoạn và đơn vị học phục vụ mục tiêu giao tiếp.
+    \item Bổ sung các đơn vị tiên quyết cần thiết; xác nhận những điều kiện đã có bằng chứng đạt yêu cầu.
+    \item Xác định điểm bắt đầu và sắp xếp các đơn vị theo quan hệ tiên quyết, nhu cầu củng cố và độ khó tăng dần.
+    \item Lưu lộ trình cá nhân cùng trạng thái từng đơn vị, lý do lựa chọn và bằng chứng liên quan.
+\end{enumerate}
+
+Trong tập đơn vị đã đủ điều kiện học, hệ thống ưu tiên nội dung củng cố điểm yếu đang ảnh hưởng đến mục tiêu, tiếp đến là nội dung thuộc giai đoạn hiện tại và nội dung mới của giai đoạn kế tiếp. Khi các tiêu chí tương đương, thứ tự nội dung được biên soạn và mã định danh giúp duy trì kết quả ổn định. Độ khó phù hợp và điều kiện tiên quyết được kiểm tra trước bước xếp hạng.
+
+Kỹ năng chưa đủ bằng chứng được bổ sung nhiệm vụ kiểm tra phù hợp trước khi quyết định miễn học hoặc chuyển sang nội dung khó hơn. Trình độ tự khai báo chỉ cung cấp ngữ cảnh ban đầu; kết quả ở một kỹ năng không tự động xác nhận thành thạo ở các kỹ năng còn lại.
+
+Hai người học có năng lực tương đương có thể nhận lộ trình khác nhau. Mục tiêu giao tiếp hằng ngày ưu tiên các tình huống sinh hoạt; mục tiêu phỏng vấn ưu tiên giới thiệu kinh nghiệm, mô tả công việc và trả lời câu hỏi phỏng vấn. Những đơn vị nền tảng dùng chung có thể xuất hiện trong cả hai lộ trình.
+
+\subsection{Xây dựng kế hoạch ngày và điều chỉnh lộ trình}
+
+\subsubsection{Lựa chọn hoạt động trong ngày}
+
+Kế hoạch học hằng ngày (\textit{Daily Plan}) lấy hoạt động từ lộ trình cá nhân và nội dung ôn tập liên quan. Mỗi mục kế hoạch liên kết với đơn vị học, kỹ năng hướng tới, thời lượng ước tính và lý do lựa chọn.
+
+Các hoạt động được chọn theo thứ tự: tiếp tục hoạt động đang làm, ôn điểm yếu liên quan đến giai đoạn hiện tại, rồi học hoạt động tiếp theo đã đủ điều kiện. Bên trong một đơn vị, các bước có quan hệ phụ thuộc được giữ đúng thứ tự. Hoạt động củng cố có thể được xen vào trước bước thực hành giao tiếp khi người học cần bổ sung kiến thức.
+
+Hệ thống cộng thời lượng ước tính để chọn khối lượng phù hợp với quỹ thời gian ngày. Hoạt động dài chỉ được chia tại các điểm dừng đã xác định trong nội dung; phần chưa thực hiện được chuyển sang kế hoạch tiếp theo. Thời lượng là căn cứ phân bổ, không phải thời hạn buộc người học kết thúc bài.
+
+Ví dụ, kế hoạch 10 phút cho đơn vị gọi đồ uống có thể gồm 2 phút ôn từ, 2 phút luyện mẫu câu, 2 phút phát âm, 3 phút hội thoại và 1 phút xem phản hồi. Một ngày khác có thể chỉ tập trung vào ôn phát âm và hội thoại, tùy tiến độ và kết quả đã lưu.
+
+Người học được bỏ qua hoạt động hoặc chọn bài ngoài kế hoạch. Bỏ qua không được ghi nhận là hoàn thành và không làm thỏa mãn điều kiện tiên quyết. Kết quả bài ngoài kế hoạch vẫn được dùng làm bằng chứng nếu đáp ứng tiêu chí và thuộc đúng nội dung cần đánh giá. Số câu trả lời, XP và chuỗi ngày học được theo dõi riêng với tiến độ đạt mục tiêu của lộ trình.
+
+\subsubsection{Cập nhật sau luyện tập}
+
+Sau mỗi hoạt động, hệ thống lưu kết quả và cập nhật mô hình người học theo nguyên tắc ở Mục 3.3. Việc điều chỉnh lộ trình sử dụng kết quả đang có hiệu lực và gắn với nguồn bằng chứng để xử lý lại cùng bài không tạo thêm một lần quan sát.
+
+\begin{itemize}
+    \item \textbf{Đủ bằng chứng đạt mục tiêu:} Xác nhận đơn vị đã đạt và mở các đơn vị có điều kiện tiên quyết tương ứng.
+    \item \textbf{Thiếu bằng chứng:} Bổ sung nhiệm vụ đánh giá phần còn thiếu, giữ nguyên các kết quả hợp lệ đã có.
+    \item \textbf{Còn hạn chế cần củng cố:} Thêm hoạt động ôn tập phù hợp, sau đó quay lại nhiệm vụ thực hành hoặc đánh giá liên quan.
+    \item \textbf{Thay đổi mục tiêu hoặc thời gian học:} Sắp xếp lại nội dung chưa thực hiện và điều chỉnh khối lượng của kế hoạch tiếp theo.
+\end{itemize}
+
+Các hoạt động đã hoàn thành và bằng chứng nguồn được giữ lại khi điều chỉnh. Hệ thống ưu tiên thay đổi phần chưa thực hiện; một lỗi riêng lẻ không làm thay đổi toàn bộ lộ trình. Việc tăng độ khó hoặc rút ngắn nội dung cần đáp ứng tiêu chí của đơn vị và quy tắc tổng hợp bằng chứng, không chỉ dựa vào số bài đã làm. Các ngưỡng xác nhận thành thạo cần được kiểm chứng theo loại nhiệm vụ trước khi dùng để kết luận năng lực.
+
+\hinhchobosung{Quy trình khởi tạo và cập nhật lộ trình cá nhân hóa}{fig:learning-path-adaptation}{Vẽ Activity Diagram: nhận mục tiêu, thời gian và baseline; đọc mô hình người học; chọn đơn vị và bổ sung tiên quyết; xác định điểm bắt đầu; lưu lộ trình; chọn hoạt động theo thời gian ngày; người học thực hiện; kiểm tra kết quả và cập nhật bằng chứng. Phân nhánh đủ bằng chứng đạt mục tiêu, thiếu bằng chứng hoặc cần củng cố; tương ứng mở đơn vị tiếp theo, bổ sung nhiệm vụ hoặc ôn rồi đánh giá lại. Giữ kết quả đã hoàn thành khi điều chỉnh phần còn lại.}
+
+\section{Thiết kế hội thoại AI và phản hồi cho người học}
+
+\subsection{Cấu trúc tình huống và ngữ cảnh hội thoại}
+
+Tình huống thử nghiệm được định nghĩa trong \path{src/modules/conversation/scenario.ts}, gồm vai trò người học, vai trò AI, mô tả, lời mở đầu và mục tiêu giao tiếp. Phiên lưu bản chụp tình huống cùng lịch sử tin nhắn có thứ tự. Ngữ cảnh gửi tới provider được tạo từ các lượt có nội dung đã lưu, không phụ thuộc vào lịch sử do trình duyệt tự khai báo.
+
+\texttt{OpenAIConversationProvider.reply(history, goals)} nhận lịch sử và các mục tiêu đã đạt. Chỉ dẫn yêu cầu AI đóng vai hành khách, dùng câu ngắn phù hợp mức sơ cấp hoặc trung cấp, bám lời người học và hỏi tiếp tối đa một câu mỗi lượt. Mức ngôn ngữ của tình huống được xác định trong cấu hình chỉ dẫn hội thoại.
+
+Hai mục tiêu là nói điểm đến cùng lý do chuyến đi và nêu một điều mong đợi ở chuyến đi. Chỉ dẫn yêu cầu nhận diện mục tiêu từ lời người học; lời gợi ý của AI không được dùng như bằng chứng người học đã hoàn thành. Đây là yêu cầu đối với mô hình, chưa phải phép kiểm chứng ngữ nghĩa độc lập bảo đảm nhận diện mục tiêu luôn đúng.
+
+\subsection{Hợp đồng lời đáp và điều phối tương tác}
+
+Provider trả hai trường \texttt{reply} và \texttt{completedGoals}. Hàm \texttt{parseConversationReply()} kiểm tra lời đáp có nội dung, không quá 1.000 ký tự và chỉ có các mã mục tiêu được định nghĩa. Hàm \texttt{mergeGoals()} hợp nhất mục tiêu mới với mục tiêu cũ để giữ tiến độ đã ghi nhận.
+
+Luồng xử lý lưu bản chép lời trước khi gọi tạo lời đáp. Service lấy lịch sử, gọi provider, kiểm tra kết quả rồi lưu lượt AI qua RPC. Việc giữ quyền xử lý và kiểm tra token thuộc lớp điều phối dữ liệu được trình bày ở Chương~\ref{chap:system-design}, không được giao cho mô hình tự quyết định. Đạt đủ mục tiêu chỉ cập nhật tiến độ; người học chủ động kết thúc phiên.
+
+Chỉ dẫn hội thoại hiện không yêu cầu sửa ngữ pháp, chấm điểm hoặc giải thích lỗi trong lời đáp. Điều này giữ vai trò hội thoại nhất quán, tránh biến mọi lượt trao đổi thành bài chữa lỗi. Phản hồi đánh giá kỹ năng, nếu bổ sung sau hội thoại, phải là tác vụ có hợp đồng riêng và bằng chứng riêng; chưa xem như đã có assessment cho phiên hội thoại.
+
+\subsection{Tổ chức phản hồi sau bài luyện}
+
+Đối với General English, giao diện đặt kết quả hoàn thành và phản hồi chính trước, tiếp theo là phát âm, các tiêu chí và gợi ý luyện tập. Câu hỏi, bản chép lời và nghe lại được giữ trong phần xem bài để người học có thể kiểm chứng khi cần. Phần nghe chỉ tải âm thanh khi người học chủ động chọn phát.
+
+Gợi ý luyện từ trong kết quả General là hướng dẫn đọc dựa trên chi tiết đã lưu; không tự tạo một bản ghi hoặc đánh giá mới. Chức năng luyện phát âm từ là luồng riêng có nộp âm thanh và lưu attempt. Phân biệt hai trải nghiệm này giúp báo cáo không mô tả thao tác mở hướng dẫn như một lần luyện đã được phân tích.
+
+\section{Cơ chế ôn tập, cập nhật và thích nghi}
+
+\subsection{Luyện lại từ cần cải thiện}
+
+Chức năng phát âm từ tổ chức ôn tập dựa trên kết quả của từng lần luyện. Sau khi phiên hoàn thành, hệ thống xét kết quả thành công gần nhất của từng mục. Hàm \texttt{isWeakPronunciationResult()} đánh dấu từ cần luyện lại khi độ chính xác tổng thể dưới 80, hoặc có âm tiết dưới 70, hoặc có âm tiết bị thiếu hay thừa. Các điều kiện này được áp dụng trực tiếp lên kết quả chuẩn hóa đã lưu.
+
+Cần phân biệt điều kiện chọn từ ôn với nhãn hiển thị điểm. Hàm \texttt{classifyPronunciationScore()} chia điểm tổng thể thành GOOD từ 85, PRACTICE từ 70 đến dưới 85 và WEAK dưới 70. Vì điều kiện ôn còn xét âm tiết, một từ không mang nhãn WEAK vẫn có thể được chọn để luyện lại. Các ngưỡng là quy tắc lựa chọn nội dung ôn tập, không phải mức năng lực ngôn ngữ đã được hiệu chuẩn.
+
+\texttt{createWeakPronunciationSession()} đọc phiên nguồn thuộc người học, chọn các mục đủ điều kiện và gọi RPC tạo phiên mới có liên kết nguồn. Kết quả mới được lưu ở phiên mới, không ghi đè lịch sử phiên cũ. Vòng lặp này phục vụ luyện từ trong phạm vi dữ liệu đã có; chưa bao gồm lập lịch ôn cách quãng hoặc cập nhật Learner Model.
+
+\subsection{Chuyển lỗi thành bài luyện}
+
+Cơ chế ôn tập theo lỗi (Smart Review) liên kết việc phát hiện vấn đề với hoạt động thực hành tiếp theo. Quy trình cần xác định bằng chứng lỗi, phân loại nội dung cần ôn, chọn hoặc tạo nhiệm vụ phù hợp, ghi nhận bài làm mới rồi so sánh theo cùng tiêu chí. Không được coi văn bản gợi ý chung của mô hình là một bài ôn đã được tạo và phân phối thành công.
+
+Nhiệm vụ ôn có thể yêu cầu kể lại một sự kiện để luyện quá khứ hoặc đọc một từ cần cải thiện phát âm. Nếu dùng AI tạo đề, đầu ra phải được kiểm tra độ phù hợp với kỹ năng, mức độ và nguồn lỗi; phiên ôn cần lưu bản chụp đề và liên kết bằng chứng đã dẫn tới lựa chọn. Thông tin nhiệm vụ ôn cần liên kết với bằng chứng nguồn để truy vết lý do lựa chọn và kết quả luyện lại.
+
+\hinhchobosung{Vòng lặp chuyển bằng chứng thành nội dung ôn tập}{fig:smart-review-target}{Vẽ Activity Diagram cho quy trình thiết kế: kết quả có bằng chứng, phân loại vấn đề, chọn nhiệm vụ ôn, tạo phiên, làm bài, phân tích, đối chiếu tiêu chí và cập nhật Learner Model. Ghi rõ vòng luyện lại từ cần cải thiện là một phạm vi con; không biểu diễn mọi mũi tên như tích hợp đã hoàn thành.}
+
+\subsection{Điều kiện cập nhật và đánh giá hiệu quả}
+
+Thích nghi cần dựa trên kết quả đủ điều kiện so sánh. Các bài khác chủ đề, độ khó hoặc cách chấm có thể tạo chênh lệch không xuất phát từ năng lực; vì vậy, cập nhật phải xét nhiệm vụ và phiên bản đánh giá. Kết quả thiếu dữ liệu không được sử dụng để giảm mức kỹ năng theo cách mặc định.
+
+Mỗi sự kiện cập nhật cần định danh nguồn để retry không tạo thêm một lần quan sát, đồng thời giữ khả năng truy lại trước và sau cập nhật. Các ngưỡng tăng độ khó, giảm độ khó hoặc coi lỗi đã khắc phục phải được xác định qua thử nghiệm. Việc ghi tiến độ, XP và cập nhật năng lực phải có quy tắc riêng, đồng thời bảo đảm một hoạt động nguồn không được ghi nhận lặp.
+
+% TODO: \noindent\textbf{[CẦN BỔ SUNG Ở CHƯƠNG 5]} Tình huống đối chiếu đề xuất với hồ sơ và lịch sử, kiểm thử lựa chọn từ yếu, kiểm tra ví dụ phản hồi có trong transcript, đánh giá mức phù hợp của lời đáp và nhận diện mục tiêu hội thoại. Với Learner Model và roadmap chưa triển khai, chỉ trình bày tiêu chí đánh giá dự kiến, không báo cáo kết quả thực nghiệm đã đạt.
+

@@ -1,0 +1,2443 @@
+=== PDF PAGE 1 ===
+ 
+ĐỒ ÁN TỐT NGHIỆP ĐẠI HỌC 
+HỆ THỐNG HỖ TRỢ THIẾT KẾ CƠ SỞ DỮ LIỆU SỬ DỤNG 
+MÔ HÌNH NGÔN NGỮ LỚN 
+Nhóm sinh viên thực hiện 
+:  
+Họ và tên 
+ 
+Mã sinh viên 
+Nguyễn Hoàng Hiệp 
+ 
+B21DCCN343 
+Trương Xuân Đức 
+B21DCCN258 
+Giảng viên hướng dẫn 
+PGS.TS. Nguyễn Trọng Khánh 
+Khóa 
+: 2021-2026 
+Hệ 
+: Đại học chính quy 
+Chuyên ngành 
+: Công nghệ phần mềm 
+ 
+ 
+ 
+Hà Nội, 2025
+ 
+ 
+
+=== PDF PAGE 2 ===
+LỜI CẢM ƠN 
+Nhóm chúng em xin gửi lời cảm ơn chân thành đến Thầy Nguyễn Trọng Khánh, 
+người đã tận tình hướng dẫn, chỉ bảo nhóm trong suốt quá trình thực hiện đồ án. Sự tận 
+tâm và những kiến thức quý báu của Thầy đã giúp nhóm vượt qua những khó khăn để 
+hoàn thành công việc một cách tốt nhất.  
+Chúng em cũng xin chân thành cảm ơn các thầy cô trong Khoa Công Nghệ Thông Tin 
+I đã luôn truyền đạt những kiến thức quan trọng trong suốt thời gian học tập tại trường. 
+Đây là nền tảng vững chắc giúp nhóm có thể áp dụng vào đồ án và trong công việc sau 
+khi ra trường.  
+Cuối cùng, nhóm xin chân thành cảm ơn gia đình và bạn bè, những người đã luôn 
+đồng hành, động viên, giúp đỡ và tạo mọi điều kiện thuận lợi để nhóm có thể tập trung 
+hoàn thành đồ án tốt nghiệp. 
+Vì kiến thức và kinh nghiệm của bản thân còn hạn chế nên dù đã cố gắng hết sức, đồ 
+án của nhóm khó tránh khỏi những thiếu sót. Chúng em rất mong nhận được những ý kiến 
+đóng góp quý báu từ các Thầy, Cô để đồ án được hoàn thiện hơn.  
+Tập thể nhóm sinh viên xin trân thành cảm ơn! 
+Hà Nội, ngày 10 tháng 11 năm 2025 
+Sinh viên đại diện 
+Nguyễn Hoàng Hiệp 
+ 
+ 
+
+=== PDF PAGE 3 ===
+MỤC LỤC 
+DANH MỤC HÌNH ẢNH, BIỂU ĐỒ.................................................................................. 
+KÝ HIỆU VÀ THUẬT NGỮ............................................................................................... 
+PHÂN CÔNG CÔNG VIỆC................................................................................................ 
+CHƯƠNG 1: ĐẶT VẤN ĐỀ - GIỚI THIỆU BÀI TOÁN...............................................1 
+1.1. Nhu cầu sử dụng AI trong quá trình phân tích thiết kế............................................1 
+1.2. Các hệ thống liên quan và khả năng đáp ứng nhu cầu.............................................1 
+1.3. Tổng quan về các mô hình ngôn ngữ lớn nguồn mở................................................2 
+1.4. Kết luận....................................................................................................................3 
+CHƯƠNG 2: CƠ SỞ LÝ THUYẾT..................................................................................4 
+2.1. Spring Framework....................................................................................................4 
+2.2. ReactJS với React Flow........................................................................................... 5 
+2.3. Hệ quản trị cơ sở dữ liệu MySQL............................................................................5 
+2.4. Giao thức WebSocket...............................................................................................6 
+2.5. Kiến trúc Microservices...........................................................................................6 
+2.6. Mô hình LLM Llama-3.1-8B-Instruct và phương pháp finetune LLM................... 7 
+2.7. Unsloth...................................................................................................................10 
+2.8. Kết luận.................................................................................................................. 11 
+CHƯƠNG 3: FINETUNE MÔ HÌNH LLM CHO HỆ THỐNG................................. 12 
+3.1. Phương pháp tổng quan và mục tiêu nghiên cứu...................................................12 
+3.2. Xây dựng và xử lý dữ liệu huấn luyện...................................................................12 
+3.3. Thực nghiệm cài đặt...............................................................................................17 
+3.4. Kết quả và đánh giá................................................................................................20 
+3.5. Kết luận..................................................................................................................27 
+CHƯƠNG 4: PHÂN TÍCH YÊU CẦU VÀ THIẾT KẾ HỆ THỐNG.........................28 
+4.1. Tổng quan về hệ thống và nghiệp vụ..................................................................... 28 
+4.2. Phân tích yêu cầu chức năng..................................................................................29 
+4.3. Phân tích yêu cầu phi chức năng............................................................................42 
+4.4. Phân tích sơ đồ lớp.................................................................................................42 
+4.5. Thiết kế cơ sở dữ liệu hệ thống..............................................................................44 
+4.6. Thiết kế sơ đồ tuần tự cho từng chức năng............................................................50 
+4.7. Kết luận..................................................................................................................61 
+CHƯƠNG 5: CÀI ĐẶT VÀ KIỂM THỬ HỆ THỐNG................................................ 62 
+5.1. Kiến trúc hệ thống..................................................................................................62 
+5.2. Thử nghiệm và đánh giá.........................................................................................63 
+5.3. Kết luận..................................................................................................................65 
+CHƯƠNG 6: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN...............................................66 
+ 
+
+=== PDF PAGE 4 ===
+6.1. Kết luận..................................................................................................................66 
+6.2. Các hạn chế và hướng phát triển............................................................................66 
+DANH MỤC TÀI LIỆU THAM KHẢO........................................................................ 68 
+ 
+ 
+
+=== PDF PAGE 5 ===
+DANH MỤC HÌNH ẢNH, BIỂU ĐỒ 
+Hình 1. Luồng hoạt động của Spring Boot...........................................................................4 
+Hình 2. Hình minh họa React Flow......................................................................................5 
+Hình 3. Hình minh họa Web Socket..................................................................................... 6 
+Bảng 1. So sánh các thông số của các mô hình Llama 8B, 70B, 405B [5].......................... 8 
+Bảng 2. So sánh benchmark giữa Llama 8B với các model llm phổ biến [5]......................8 
+Hình 4. Kỹ thuật finetune LoRA.......................................................................................... 9 
+Hình 5. Hình minh họa công cụ Unsloth............................................................................10 
+Hình 6. Hình minh họa triển khai n8n................................................................................13 
+Hình 7. Random các chủ đề tạo dữ liệu..............................................................................14 
+Hình 8. Minh họa luồng xây dựng mẫu dữ liệu..................................................................15 
+Hình 9. Bộ dữ liệu thu thập được nạp vào Google Sheet................................................... 15 
+Hình 10. Danh sách các mô hình LLM tiềm năng cho hệ thống........................................17 
+Hình 11. Template dữ liệu sử dụng trong finetune............................................................. 19 
+Hình 12. Phiên bản mô hình hoàn thiện............................................................................. 20 
+Hình 13. Các thông số theo dõi quá trình finetune trên wandb..........................................21 
+Bảng 3. Thông số finetune Llama-3.1-8B.......................................................................... 21 
+Bảng 4. Thống kê cơ bản quá trình finetune Llama-3.1-8B...............................................22 
+Hình 14. Một số thống kê đánh giá về mô hình sau finetune.............................................25 
+Hình 15. Sơ đồ yêu cầu chức năng.....................................................................................29 
+Hình 16. Sơ đồ usecase hệ thống........................................................................................29 
+Bảng 7. Đặc tả usecase Đăng nhập.....................................................................................30 
+Bảng 8. Đặc tả usecase Quản lý diagram··.........................................................................32 
+Bảng 9. Đặc tả usecase Thiết kế diagram...........................................................................36 
+Bảng 10. Đặc tả usecase Cộng tác......................................................................................39 
+Bảng 11. Đặc tả usecase Xem lịch sử thiết kế....................................................................39 
+Bảng 12. Đặc tả usecase Sử dụng chatbot..........................................................................41 
+Bảng 13. Đặc tả usecase Xem dữ liệu thống kê hệ thống...................................................41 
+Hình 17. Sơ đồ yêu cầu phi chức năng...............................................................................42 
+Hình 18. Sơ đồ lớp thực thể................................................................................................42 
+Hình 19. Sơ đồ lớp sau khi chia services............................................................................43 
+Hình 20. Thiết kế cơ sở dữ liệu.......................................................................................... 44 
+Bảng 14. Giải thích các trường của bảng Account.............................................................44 
+Bảng 15. Giải thích các trường của bảng Collaboration.....................................................45 
+Bảng 16. Giải thích các trường của bảng Diagram.............................................................46 
+Bảng 17. Giải thích các trường của bảng DatabaseDiagram..............................................46 
+Bảng 18. Giải thích các trường của bảng Model................................................................47 
+ 
+
+=== PDF PAGE 6 ===
+Bảng 19. Giải thích các trường của bảng Attribute............................................................47 
+Bảng 20. Giải thích các trường của bảng Connection........................................................48 
+Bảng 21. Giải thích các trường của bảng Chat...................................................................48 
+Bảng 22. Giải thích các trường của bảng Migration...........................................................49 
+Hình 21. Thiết kế cơ sở dữ liệu sau khi phân tách services................................................49 
+Hình 22. Sơ đồ tuần tự chức năng đăng nhập.....................................................................50 
+Hình 23. Sơ đồ tuần tự chức năng quản lý diagram........................................................... 51 
+Hình 24. Sơ đồ tuần tự chức năng quản lý diagram........................................................... 51 
+Hình 25. Sơ đồ tuần tự chức năng quản lý diagram........................................................... 52 
+Hình 26. Sơ đồ tuần tự chức năng thiết kế diagram........................................................... 53 
+Hình 27. Sơ đồ tuần tự chức năng thiết kế diagram........................................................... 54 
+Hình 28. Sơ đồ tuần tự chức năng thiết kế diagram........................................................... 54 
+Hình 29. Sơ đồ tuần tự chức năng thiết kế diagram........................................................... 55 
+Hình 30. Sơ đồ tuần tự chức năng thiết kế diagram........................................................... 55 
+Hình 31. Sơ đồ tuần tự chức năng thiết kế diagram........................................................... 56 
+Hình 32. Sơ đồ tuần tự chức năng thiết kế diagram........................................................... 56 
+Hình 33. Sơ đồ tuần tự chức năng cộng tác........................................................................57 
+Hình 34. Sơ đồ tuần tự chức năng cộng tác........................................................................58 
+Hình 35. Sơ đồ tuần tự chức năng cộng tác........................................................................58 
+Hình 36. Sơ đồ tuần tự chức năng xem lịch sử...................................................................59 
+Hình 37. Sơ đồ tuần tự chức năng xem lịch sử...................................................................60 
+Hình 38. Sơ đồ tuần tự chức năng sử dụng chatbot............................................................60 
+Hình 39. Sơ đồ tuần tự chức năng sử dụng chatbot............................................................61 
+Hình 40. Mô hình kiến trúc hệ thống..................................................................................62 
+Hình 41. Giao diện người dùng trang quản lý diagram......................................................63 
+Hình 42. Giao diện người dùng trang thiết kế diagram......................................................64 
+Hình 43. Giao diện người dùng quản lý cộng tác...............................................................64 
+Hình 44. Giao diện người dùng danh sách lịch sử..............................................................65 
+Hình 45. Giao diện người dùng trang thống kê dữ liệu hệ thống.......................................65 
+ 
+ 
+
+=== PDF PAGE 7 ===
+KÝ HIỆU VÀ THUẬT NGỮ 
+STT 
+Thuật ngữ 
+Ý nghĩa 
+Chú thích 
+1 
+ACID 
+Atomicity, Consistency, 
+Isolation, Durability 
+Bộ 4 tính chất đảm bảo tính toàn vẹn 
+và tin cậy của các giao dịch trong cơ 
+sở dữ liệu. 
+2 
+API 
+Application 
+Programming Interface 
+Giao diện lập trình ứng dụng. Hệ 
+thống có thành phần API Gateway. 
+3 
+ERD 
+Entity-Relationship 
+Diagram 
+Sơ đồ thực thể - kết hợp, dùng để mô 
+hình hóa cấu trúc cơ sở dữ liệu quan 
+hệ. 
+4 
+Fine-tuning 
+Fine-tuning 
+Quá trình huấn luyện tiếp một mô 
+hình đã được pre-train trên dữ liệu cụ 
+thể để thích ứng với tác vụ mới. 
+5 
+HTTP 
+Hypertext Transfer 
+Protocol 
+Giao thức truyền thống; WebSocket 
+có tốc độ xử lý nhanh hơn mô hình 
+yêu cầu-phản hồi của HTTP 
+6 
+Inference 
+Inference 
+Quá trình sử dụng mô hình đã được 
+huấn luyện để đưa ra dự đoán hoặc kết 
+quả cho dữ liệu đầu vào mới. 
+7 
+JWT 
+JSON Web Token 
+Chuẩn mở để truyền tải thông tin an 
+toàn giữa các bên dưới dạng JSON 
+object, 
+thường 
+dùng 
+cho 
+authentication. 
+8 
+LLM 
+Large Language Model 
+Mô hình ngôn ngữ lớn, được huấn 
+luyện trên khối lượng dữ liệu văn bản 
+khổng lồ, có khả năng hiểu và sinh 
+ngôn ngữ tự nhiên. 
+9 
+LoRA 
+Low-Rank Adaptation 
+Kỹ thuật fine-tuning hiệu quả cho 
+LLM, giảm đáng kể yêu cầu tài 
+nguyên bằng cách chỉ huấn luyện một 
+số parameters nhỏ. 
+10 
+Microservic
+es 
+Microservices 
+Kiến trúc chia một ứng dụng lớn 
+thành một tập hợp các dịch vụ nhỏ 
+hơn, độc lập. 
+11 
+QLoRA 
+Quantized Low-Rank 
+Adaptation 
+Phiên bản tối ưu của LoRA, kết hợp 
+với 
+quantization 
+để 
+giảm 
+thêm 
+memory footprint. 
+12 
+Quantization 
+Quantization 
+Kỹ thuật giảm kích thước của các 
+tham số mô hình (ví dụ từ 32-bit 
+xuống 4-bit) để tiết kiệm bộ nhớ và 
+tăng tốc độ. 
+ 
+
+=== PDF PAGE 8 ===
+13 
+RDBMS 
+Relational Database 
+Management System 
+Hệ quản trị cơ sở dữ liệu quan hệ, 
+quản lý dữ liệu theo mô hình bảng với 
+các quan hệ. 
+14 
+Token 
+Token 
+Đơn vị nhỏ nhất mà mô hình ngôn 
+ngữ xử lý, có thể là một từ, một phần 
+từ hoặc ký tự. 
+15 
+WebSocket 
+WebSocket Protocol 
+Giao thức truyền thông hai chiều 
+(full-duplex) qua một kết nối TCP duy 
+nhất, hỗ trợ real-time communication. 
+ 
+ 
+ 
+
+=== PDF PAGE 9 ===
+ 
+PHÂN CÔNG CÔNG VIỆC 
+Công việc 
+Đảm nhận 
+Thu thập dữ liệu 
+Cả nhóm 
+Finetune mô hình version 1 
+Finetune mô hình version 2 → 9 
+Trương Xuân Đức 
+Xây dựng hệ thống web và tích hợp 
+Nguyễn Hoàng Hiệp 
+ 
+Link mã nguồn: Github mã nguồn đồ án 
+Link triển khai API chatbot Kaggle: Chatbot API 
+Link quá trình finetune và đánh giá mô hình: 
+-​
+Llama: https://www.kaggle.com/code/serumhuy/llama-train 
+-​
+Qwen: https://www.kaggle.com/code/trngxuncb21dccn258/qwen-train 
+-​
+Mistral : https://www.kaggle.com/code/sbjnsad/mistral-train 
+Link model 
+-​
+Llama: truongduc0110/diagram-bot-8b_v15_5step_llama 
+-​
+Qwen: https://huggingface.co/truongduc0110/diagram-bot-8b_v12_5step_qwen  
+-​
+Mistral : https://huggingface.co/truongduc0110/diagram-bot-8b_v12_5step_mistral  
+-​
+Dataset: https://www.kaggle.com/datasets/trngxuncb21dccn258/dataset-vip1 
+ 
+ 
+
+=== PDF PAGE 10 ===
+CHƯƠNG 1: ĐẶT VẤN ĐỀ - GIỚI THIỆU BÀI TOÁN 
+1.1. Nhu cầu sử dụng AI trong quá trình phân tích thiết kế  
+​
+Trong quá trình phát triển phần mềm, việc phân tích và thiết kế cơ sở dữ liệu đóng 
+vai trò then chốt quyết định chất lượng và hiệu suất của hệ thống. Tuy nhiên, phương 
+pháp phân tích thủ công truyền thống đang bộc lộ nhiều hạn chế đáng kể cần được giải 
+quyết. Về mặt thời gian và nguồn lực, quá trình phân tích yêu cầu và chuyển đổi thành sơ 
+đồ ERD tốn rất nhiều thời gian, đặc biệt với các hệ thống phức tạp có nhiều thực thể và 
+mối quan hệ. Công việc này đòi hỏi kinh nghiệm và kiến thức chuyên sâu về thiết kế cơ 
+sở dữ liệu, gây khó khăn cho các nhà phát triển mới hoặc thiếu kinh nghiệm. Về chất 
+lượng thiết kế, việc đảm bảo tính nhất quán trong đặt tên và tuân thủ các nguyên tắc trở 
+nên khó khăn khi có nhiều người tham gia vào quá trình thiết kế. Đồng thời, việc tái sử 
+dụng các mẫu thiết kế đã được kiểm chứng cũng gặp nhiều hạn chế do thiếu một cơ chế 
+quản lý và chia sẻ kiến thức hiệu quả. 
+​
+Sự phát triển vượt bậc của trí tuệ nhân tạo, đặc biệt là các mô hình ngôn ngữ lớn, đã 
+mở ra những cơ hội mới trong việc hỗ trợ quá trình thiết kế cơ sở dữ liệu. Hệ thống tích 
+hợp AI không chỉ hỗ trợ thực hiện các tác vụ mà còn giải thích các khái niệm và quyết 
+định thiết kế một cách dễ hiểu. Điều này đặc biệt hữu ích khi cung cấp hướng dẫn từng 
+bước cho những người dùng ít kinh nghiệm, giúp họ nâng cao kỹ năng thiết kế trong quá 
+trình làm việc. Một lợi thế quan trọng khác là khả năng học hỏi và cải tiến liên tục của hệ 
+thống AI. Hệ thống có thể liên tục cập nhật kiến thức mới trong ngành, đảm bảo rằng các 
+gợi ý luôn phù hợp với xu hướng và công nghệ hiện đại. 
+​
+Vấn đề bảo mật là mối quan ngại hàng đầu khi sử dụng dịch vụ AI đám mây. Dữ liệu 
+thiết kế cơ sở dữ liệu thường chứa thông tin nhạy cảm về kiến trúc hệ thống và logic 
+nghiệp vụ, việc gửi ra bên ngoài tiềm ẩn nguy cơ rò rỉ nghiêm trọng. Việc sở hữu mô 
+hình riêng cho phép tùy chỉnh theo nhu cầu cụ thể, tối ưu hóa cho từng trường hợp sử 
+dụng và tích hợp sâu với quy trình nội bộ. Về tài chính dài hạn, mặc dù chi phí ban đầu 
+cao nhưng sẽ giảm đáng kể chi phí cho dịch vụ AI thương mại và cho phép mở rộng linh 
+hoạt. 
+1.2. Các hệ thống liên quan và khả năng đáp ứng nhu cầu 
+1.2.1. Các công cụ thiết kế cơ sở dữ liệu phổ biến hiện nay 
+​
+Draw.io, hay còn được biết đến với tên diagrams.net, là một công cụ vẽ sơ đồ mã 
+nguồn mở và miễn phí, hỗ trợ nhiều loại diagram khác nhau bao gồm cả ERD. Công cụ 
+này nổi bật với giao diện trực quan, dễ sử dụng và tích hợp tốt với Google Drive, cho 
+phép export sang nhiều định dạng khác nhau. Tuy nhiên, Draw.io hoàn toàn là một công 
+cụ thủ công, không có bất kỳ tính năng AI hỗ trợ nào và khó duy trì tính nhất quán trong 
+các dự án lớn với nhiều người tham gia. 
+1 
+
+=== PDF PAGE 11 ===
+​
+Mermaid là một công cụ cho phép tạo diagram từ ngôn ngữ riêng của công cụ này, 
+giống như cách lập trình viên viết code. Ưu điểm lớn nhất của Mermaid là khả năng tích 
+hợp dễ dàng vào các loại tài liệu, đặc biệt là tài liệu markdown. Cú pháp của Mermaid 
+tương đối đơn giản và dễ học. Tuy nhiên, người dùng vẫn cần học một ngôn ngữ cú pháp 
+riêng và khả năng tùy chỉnh hình thức hiển thị của công cụ rất hạn chế. 
+​
+MySQL Workbench là công cụ thiết kế và quản lý cơ sở dữ liệu chuyên dụng cho 
+MySQL, được phát triển bởi Oracle. Công cụ này tích hợp chặt chẽ với hệ quản trị cơ sở 
+dữ liệu và cung cấp khả năng quản lý database từ thiết kế đến triển khai. Tuy nhiên, 
+MySQL Workbench chỉ hỗ trợ riêng cú pháp MySQL, giao diện khá phức tạp đối với 
+người mới và không có tính năng AI để hỗ trợ trong quá trình thiết kế. 
+1.2.2. Khoảng trống nghiên cứu và sự cần thiết xây dựng hệ thống mới 
+​
+Mặc dù đã có nhiều nghiên cứu về ứng dụng AI trong thiết kế phần mềm nói chung, 
+việc kết hợp các mô hình ngôn ngữ lớn với công cụ thiết kế cơ sở dữ liệu trực quan vẫn 
+còn là một lĩnh vực khá mới mẻ và chưa được khai thác đầy đủ.  
+​
+Khoảng trống về mô hình tự chủ cũng rất rõ ràng trong bối cảnh hiện nay. Hầu hết 
+các giải pháp AI được áp dụng trong thiết kế phần mềm đều dựa trên các API thương mại 
+như OpenAI GPT, Claude của Anthropic hay các dịch vụ tương tự. Sự phụ thuộc này tạo 
+ra nhiều vấn đề nghiêm trọng: chi phí không thể kiểm soát khi scale up hệ thống, rủi ro 
+về bảo mật dữ liệu khi gửi thông tin thiết kế hệ thống ra bên ngoài, và đặc biệt là không 
+thể tùy chỉnh mô hình cho nhu cầu cụ thể của từng tổ chức. 
+​
+Sự cần thiết xây dựng một hệ thống mới xuất phát từ ba yếu tố chính. Thứ nhất, cần 
+có sự tích hợp giữa công cụ vẽ diagram trực quan với trợ lý AI thông minh, cho phép 
+người dùng làm việc trong một môi trường duy nhất mà không cần chuyển đổi qua lại 
+giữa nhiều công cụ. Thứ hai, việc sử dụng mô hình tự chủ và có khả năng tùy chỉnh là 
+điều tất yếu. Hệ thống cần được xây dựng dựa trên các LLM nguồn mở có thể tinh chỉnh 
+trên tập dữ liệu riêng, đảm bảo tính bảo mật thông tin và khả năng kiểm soát hoàn toàn. 
+Thứ ba, khả năng học tập liên tục là yếu tố phân biệt then chốt. Hệ thống tự chủ có thể dễ 
+dàng thu thập và phân tích nhu cầu của người dùng cũng như cập nhật nhanh chóng các 
+thiết kế được sử dụng nhiều trong thực tế, từ đó cải thiện chất lượng gợi ý theo thời gian. 
+Điều này tạo ra một vòng phản hồi tích cực, khiến hệ thống càng được sử dụng nhiều 
+càng trở nên thông minh và phù hợp hơn với đặc thù của tổ chức. 
+1.3. Tổng quan về các mô hình ngôn ngữ lớn nguồn mở 
+​
+Mô hình ngôn ngữ lớn là các mô hình deep learning được huấn luyện trên khối lượng 
+văn bản khổng lồ với hàng tỷ từ ngữ từ nhiều nguồn khác nhau. Các LLM nguồn mở đặc 
+biệt quan trọng vì chúng cho phép cộng đồng và các tổ chức truy cập, sử dụng và tùy 
+2 
+
+=== PDF PAGE 12 ===
+chỉnh mà không bị ràng buộc bởi giấy phép thương mại, tạo điều kiện cho sự đổi mới và 
+phát triển không giới hạn. 
+​
+Một trong những ưu điểm nổi bật của các mô hình ngôn ngữ lớn nguồn mở là khả 
+năng huấn luyện và tùy chỉnh linh hoạt theo nhu cầu cụ thể của từng tổ chức hoặc bài 
+toán. Khác với các mô hình đóng, nơi người dùng chỉ có thể khai thác thông qua API với 
+mức độ kiểm soát hạn chế, LLM nguồn mở cho phép truy cập trực tiếp vào kiến trúc mô 
+hình, trọng số và quy trình huấn luyện. Điều này mở ra khả năng điều chỉnh mô hình để 
+phù hợp hơn với ngữ cảnh, ngôn ngữ, lĩnh vực chuyên môn hoặc dữ liệu đặc thù. 
+​
+Huấn luyện tùy chỉnh LLM thường được thực hiện dưới nhiều hình thức khác nhau. 
+Phổ biến nhất là fine-tuning (tinh chỉnh), trong đó mô hình đã được huấn luyện sẵn trên 
+dữ liệu tổng quát sẽ tiếp tục được huấn luyện thêm với tập dữ liệu chuyên ngành, ví dụ 
+như y tế, pháp luật, tài chính hoặc dữ liệu nội bộ của doanh nghiệp. Cách tiếp cận này 
+giúp giảm đáng kể chi phí và thời gian huấn luyện so với việc huấn luyện mô hình từ đầu, 
+đồng thời vẫn đạt được hiệu quả cao trong các tác vụ chuyên biệt. 
+​
+Ngoài fine-tuning toàn bộ mô hình, các kỹ thuật huấn luyện hiệu quả tham số như 
+LoRA, qLoRA ngày càng được sử dụng rộng rãi. Những phương pháp này chỉ điều chỉnh 
+một phần nhỏ tham số của mô hình, giúp tiết kiệm tài nguyên tính toán, giảm yêu cầu về 
+phần cứng và cho phép triển khai trên các hệ thống có năng lực hạn chế hơn, đặc biệt phù 
+hợp với các tổ chức vừa và nhỏ. 
+1.4. Kết luận 
+​
+Chương 1 đã trình bày một cách toàn diện về bối cảnh và động lực cho việc phát triển 
+hệ thống thiết kế cơ sở dữ liệu tích hợp trợ lý AI. Các phân tích cho thấy rõ ràng sự cần 
+thiết của một giải pháp mới có khả năng khắc phục những hạn chế của các công cụ thiết 
+kế cơ sở dữ liệu hiện tại. Phương pháp phân tích thủ công truyền thống đã bộc lộ nhiều 
+điểm yếu về thời gian, nguồn lực và chất lượng, trong khi các công cụ hiện có trên thị 
+trường lại thiếu khả năng hỗ trợ thông minh và tự động hóa. Sự xuất hiện của các mô 
+hình ngôn ngữ lớn nguồn mở cùng với các kỹ thuật fine-tuning hiệu quả như LoRA và 
+QLoRA đã tạo ra cơ hội vàng để xây dựng một hệ thống mới, vừa mạnh mẽ vừa có thể tự 
+chủ hóa. 
+ 
+ 
+3 
+
+=== PDF PAGE 13 ===
+CHƯƠNG 2: CƠ SỞ LÝ THUYẾT 
+2.1. Spring Framework 
+Spring Boot được xây dựng dựa trên nền của Spring Framework, phát triển bởi ngôn 
+ngữ Java [1]. Nó là một phiên bản có tính tự động hoá cao hơn và đơn giản hơn của 
+Spring. Spring Boot khiến cho việc tạo và khởi chạy ứng dụng chỉ diễn ra trong vòng vài 
+phút.  
+Spring là một tập hợp các framework con, bao gồm nhiều module khác nhau như 
+Spring MVC, Spring JDBC, Spring AOP, Spring ORM và Spring Test. Tính năng cốt lõi 
+của Spring Framework chính là Dependency Injection (DI), cho phép các đối tượng được 
+tiêm (injected) vào nhau một cách linh hoạt mà không cần phải tạo mới hoặc quản lý 
+chúng trực tiếp. Điều này làm cho ứng dụng trở nên dễ dàng quản lý và mở rộng hơn. 
+Spring Boot ra đời với mục tiêu đơn giản hóa việc phát triển các ứng dụng Java bằng 
+cách giảm thiểu cấu hình thủ công và cung cấp các thiết lập mặc định hợp lý. Thay vì 
+phải cấu hình một cách phức tạp và chi tiết như trong Spring, Spring Boot giúp lập trình 
+viên khởi tạo và chạy ứng dụng một cách nhanh chóng chỉ với một vài dòng mã. Spring 
+Boot còn tích hợp sẵn các công cụ như máy chủ nhúng (embedded server), hỗ trợ cấu 
+hình bằng YAML, và tự động hóa nhiều tác vụ mà trước đây cần phải làm thủ công. 
+ 
+Hình 1. Luồng hoạt động của Spring Boot 
+4 
+
+=== PDF PAGE 14 ===
+2.2. ReactJS với React Flow 
+​
+ReactJS là một thư viện JavaScript mã nguồn mở được phát triển và duy trì bởi 
+Facebook (nay là Meta), được giới thiệu lần đầu vào năm 2013 [2]. React được thiết kế 
+với mục tiêu xây dựng giao diện người dùng (UI) tương tác cao. Triết lý cốt lõi của React 
+là chia nhỏ giao diện thành các component độc lập, có thể tái sử dụng và quản lý trạng 
+thái hiệu quả, giúp tối ưu hóa hiệu suất render. 
+​
+React sử dụng cú pháp JSX (JavaScript XML), cho phép developer viết code 
+HTML-like trực tiếp trong JavaScript, tạo ra trải nghiệm phát triển trực quan và dễ hiểu. 
+Với hệ sinh thái phong phú bao gồm React Hooks, Context API và các thư viện hỗ trợ 
+như Redux, React Router, React đã trở thành một trong những framework phổ biến nhất 
+cho phát triển web front-end hiện đại.. 
+​
+React Flow là một thư viện chuyên biệt được xây dựng trên nền tảng React [3], cung 
+cấp các công cụ mạnh mẽ để tạo ra các trình soạn thảo dữ liệu dạng đồ thị như workflow 
+và diagrams. React Flow cung cấp một API đơn giản nhưng linh hoạt để xây dựng các 
+ứng dụng phức tạp từ các node hình học đơn giản. 
+ 
+Hình 2. Hình minh họa React Flow 
+2.3. Hệ quản trị cơ sở dữ liệu MySQL 
+​
+MySQL là một trong những hệ quản trị cơ sở dữ liệu quan hệ (RDBMS) mã nguồn 
+mở phổ biến nhất trên thế giới, được phát triển ban đầu bởi MySQL AB (Thụy Điển) vào 
+năm 1995 và hiện nay thuộc sở hữu của Oracle Corporation [14]. MySQL sử dụng ngôn 
+ngữ truy vấn có cấu trúc SQL (Structured Query Language) để quản lý và thao tác dữ 
+5 
+
+=== PDF PAGE 15 ===
+liệu, tuân thủ các chuẩn ACID (Atomicity, Consistency, Isolation, Durability) đảm bảo 
+tính toàn vẹn và nhất quán của dữ liệu. 
+​
+MySQL nổi tiếng với tốc độ xử lý nhanh, đặc biệt là các câu lệnh SELECT đơn giản. 
+MySQL liên tục được cải tiến qua các phiên bản, với các cơ chế indexing đa dạng 
+(B-tree, Hash, Full-text, Spatial) giúp tối ưu hóa việc truy vấn dữ liệu. MySQL 8.0 đã 
+giới thiệu nhiều tính năng tiên tiến như window functions, common table expressions 
+(CTEs), JSON support mạnh mẽ, và invisible indexes, thu hẹp khoảng cách với các 
+RDBMS thương mại. 
+2.4. Giao thức WebSocket 
+Một trong những đặc điểm nổi bật của WebSocket là khả năng truyền dữ liệu hai 
+chiều (full-duplex) [15]. Khi kết nối được thiết lập, cả client và server đều có thể gửi và 
+nhận dữ liệu bất kỳ lúc nào, giúp giảm độ trễ và tăng tốc độ xử lý so với mô hình yêu 
+cầu-phản hồi (request-response) của HTTP. Điều này đặc biệt quan trọng trong các ứng 
+dụng đòi hỏi cập nhật liên tục như chat, giám sát dữ liệu, hoặc trò chơi trực tuyến. 
+ 
+Hình 3. Hình minh họa Web Socket 
+WebSocket không chỉ mang lại hiệu suất vượt trội mà còn tiết kiệm băng thông. Nhờ 
+việc gửi các phần header tối thiểu trong quá trình giao tiếp, WebSocket giảm đáng kể 
+lượng dữ liệu cần truyền đi, giúp cải thiện tốc độ và tiết kiệm tài nguyên mạng. Kết nối 
+liên tục cũng giúp tránh tình trạng mất thời gian khi phải tạo lại kết nối, làm cho giao 
+thức này trở thành lựa chọn lý tưởng cho các ứng dụng yêu cầu cập nhật thời gian thực. 
+2.5. Kiến trúc Microservices 
+Kiến trúc Microservices là một phương pháp thiết kế phần mềm, trong đó một ứng 
+dụng lớn được chia nhỏ thành một tập hợp các dịch vụ nhỏ hơn, độc lập [4]. Mỗi 
+microservice thực thi một chức năng nghiệp vụ cụ thể, chạy trong tiến trình riêng của 
+6 
+
+=== PDF PAGE 16 ===
+mình và có thể được phát triển, triển khai cũng như mở rộng một cách độc lập mà không 
+ảnh hưởng đến các dịch vụ khác. Sự độc lập này mang lại tính linh hoạt cao, cho phép 
+các nhóm phát triển tự chủ và sử dụng các công nghệ, ngôn ngữ lập trình khác nhau cho 
+từng dịch vụ. Tuy nhiên, một thách thức lớn của mô hình này là việc giao tiếp giữa các 
+dịch vụ. Nếu áp dụng phương thức giao tiếp đồng bộ (synchronous) như gọi API trực 
+tiếp, các dịch vụ sẽ bị ràng buộc chặt chẽ (tight coupling), làm giảm khả năng chịu lỗi và 
+tính linh hoạt vốn là ưu điểm của microservices. 
+2.6. Mô hình LLM Llama-3.1-8B-Instruct và phương pháp finetune LLM 
+2.6.1. LLM (Large Language Model) 
+​
+Large Language Model (LLM) là thuật ngữ dùng để chỉ các mô hình ngôn ngữ quy 
+mô lớn được xây dựng dựa trên kiến trúc Transformer. Đây là kiến trúc được giới thiệu 
+bởi Vaswani và các cộng sự vào năm 2017 [16] và nhanh chóng trở thành nền tảng chính 
+cho các mô hình xử lý ngôn ngữ tự nhiên hiện đại. Một LLM được huấn luyện trên lượng 
+dữ liệu văn bản khổng lồ, thường lên đến hàng trăm tỷ hoặc hàng nghìn tỷ token, với mục 
+tiêu cốt lõi là dự đoán từ tiếp theo trong chuỗi (next-token prediction) hoặc dự đoán các 
+token bị che giấu (masked language modeling). Thông qua quá trình huấn luyện ở quy 
+mô lớn, mô hình học được các cấu trúc ngôn ngữ phức tạp, quan hệ ngữ nghĩa, kiến thức 
+thế giới, khả năng suy luận và tổng hợp thông tin, từ đó tạo ra văn bản tự nhiên gần giống 
+con người. 
+​
+Tính từ “large” trong “Large Language Model” không chỉ phản ánh kích thước tham 
+số của mô hình, vốn có thể lên đến hàng tỷ hay hàng trăm tỷ tham số, mà còn biểu thị 
+lượng dữ liệu khổng lồ mà mô hình được huấn luyện. Chính quy mô huấn luyện này làm 
+cho LLM vượt trội so với mô hình ngôn ngữ truyền thống, và là yếu tố quan trọng giúp 
+chúng đạt được khả năng hiểu và tạo sinh ngôn ngữ tự nhiên ở mức độ cao. Mặc dù ban 
+đầu các mô hình này chỉ xử lý văn bản, các nghiên cứu gần đây đã mở rộng khả năng của 
+LLM sang đa phương thức như hình ảnh, âm thanh và video, nhưng lõi của mô hình vẫn 
+là quá trình mô hình hóa ngôn ngữ. 
+2.6.2. Mô hình Llama-3.1-8B-Instruct 
+​
+Llama-3.1-8B-Instruct là một biến thể trong dòng mô hình Llama 3.1 do Meta phát 
+hành năm 2024 [5]. Đây là mô hình thuộc nhóm open-weight, tức là nhà phát triển công 
+khai trọng số mô hình nhưng không mở toàn bộ quy trình huấn luyện, cho phép cộng 
+đồng sử dụng và tinh chỉnh dễ dàng. Phiên bản 8B (8 tỷ tham số) là mô hình có kích 
+thước trung bình trong họ Llama 3.1, hướng tới sự cân bằng giữa hiệu năng và khả năng 
+triển khai trên phần cứng phổ thông. 
+7 
+
+=== PDF PAGE 17 ===
+​
+Về mặt kiến trúc, Llama-3.1-8B-Instruct sử dụng Transformer decoder thuần túy, 
+tương tự Llama 2 nhưng có một số cải tiến đáng kể như Grouped Query Attention 
+(GQA), giúp tăng tốc suy luận và giảm kích thước bộ nhớ dành cho key-value cache. Mô 
+hình sử dụng RoPE positional embedding với tham số mở rộng, cho phép xử lý chuỗi văn 
+bản dài hơn, đáp ứng nhu cầu thực tế của các ứng dụng hiện đại. Llama-3.1-8B-Instruct 
+còn được tinh chỉnh bằng phương pháp instruction-tuning để trở thành một trợ lý ngôn 
+ngữ: hiểu, trả lời câu hỏi, tóm tắt, phân tích, hỗ trợ viết code và phản hồi theo phong cách 
+hội thoại.​
+ 
+Bảng 1. So sánh các thông số của các mô hình Llama 8B, 70B, 405B [5] 
+​
+Điểm mạnh của mô hình 8B là tính linh hoạt và hiệu quả. Nó đủ nhỏ để chạy trên 
+một GPU phổ thông từ 8–16 GB VRAM nhưng vẫn đạt hiệu năng cao trên các 
+benchmark như MMLU, GSM8K và các bài toán lý luận cơ bản. Với kích thước từ vựng 
+lên đến 128.000 token và activation function SwiGLU tối ưu, Llama 3.1 thể hiện sự cải 
+tiến đáng kể so với các mô hình trước đó, đặc biệt trong khả năng hiểu ngữ cảnh dài và 
+tạo phản hồi tự nhiên, mạch lạc. 
+ 
+Bảng 2. So sánh benchmark giữa Llama 8B với các model llm phổ biến [5] 
+8 
+
+=== PDF PAGE 18 ===
+2.6.3. Fine-tuning LLM 
+​
+Fine-tuning là kỹ thuật tinh chỉnh mô hình ngôn ngữ lớn để mô hình thích nghi với 
+một nhiệm vụ cụ thể hoặc một miền dữ liệu chuyên biệt. Thay vì phải huấn luyện mô 
+hình từ đầu với chi phí hàng triệu đô và yêu cầu phần cứng lớn, fine-tuning dựa vào trọng 
+số đã có của LLM và chỉ cập nhật một phần nhỏ hoặc cấu trúc bổ sung. Trong thực tế, có 
+nhiều phương pháp fine-tuning khác nhau. 
+​
+Fine-tuning đầy đủ (full fine-tuning) cập nhật toàn bộ tham số mô hình nhưng yêu 
+cầu phần cứng mạnh và chi phí cao nên thường chỉ được thực hiện bởi các công ty lớn. 
+Trong bối cảnh người dùng phổ thông và doanh nghiệp nhỏ, kỹ thuật fine-tuning phổ biến 
+nhất là LoRA (Low-Rank Adaptation) và phiên bản tối ưu hơn là QLoRA. LoRA chèn 
+các ma trận hạng thấp vào lớp Attention của mô hình để học sự thay đổi cần thiết mà 
+không cần cập nhật toàn bộ trọng số gốc [6]. QLoRA tiếp tục giảm chi phí bằng cách 
+lượng tử hóa mô hình xuống 4-bit (NF4) [7], giúp giảm đáng kể dung lượng VRAM 
+trong khi vẫn giữ chất lượng gần tương đương với full fine-tuning. 
+ 
+Hình 4. Kỹ thuật finetune LoRA 
+​
+Ngoài ra, Supervised Fine-Tuning (SFT) là phương pháp tinh chỉnh bằng cách huấn 
+luyện mô hình trên tập dữ liệu dạng cặp “prompt – response” do con người gán nhãn. 
+Đây là bước quan trọng trong việc phát triển các mô hình instruct hoặc chatbot chuyên 
+ngành. Một số mô hình lớn hơn còn áp dụng RLHF (Reinforcement Learning from 
+Human Feedback), nơi con người đánh giá phản hồi của mô hình và mô hình học để ưu 
+tiên câu trả lời “tự nhiên và hữu ích hơn”. 
+9 
+
+=== PDF PAGE 19 ===
+​
+Fine-tuning LLM là kỹ thuật quan trọng trong việc xây dựng chatbot doanh nghiệp, 
+hệ thống hỏi đáp chuyên ngành, mô hình sinh JSON cấu trúc hoặc các ứng dụng RAG. 
+Nhờ có fine-tuning, mô hình như Llama-3.1-8B-Instruct có thể trở thành một công cụ 
+chính xác và phù hợp cho từng lĩnh vực cụ thể. 
+2.7. Unsloth 
+​
+Unsloth là một thư viện tối ưu hóa dành cho việc fine-tuning mô hình ngôn ngữ lớn 
+[8], đặc biệt là các mô hình triệu đến tỷ tham số như Llama, Mistral, Gemma hay Qwen. 
+Mục tiêu của Unsloth là tăng tốc độ huấn luyện và giảm mức sử dụng bộ nhớ mà không 
+làm suy giảm chất lượng mô hình. Thư viện này đạt được điều đó bằng cách thay thế các 
+phép toán trong mô hình bằng các kernel tối ưu, áp dụng phương pháp lượng tử hóa hiệu 
+quả và hỗ trợ fine-tuning thông qua LoRA và QLoRA. 
+ 
+Hình 5. Hình minh họa công cụ Unsloth 
+​
+Nhờ cơ chế tối ưu hóa chuyên sâu, Unsloth cho phép quá trình fine-tuning diễn ra 
+nhanh hơn từ 2 đến 5 lần so với HuggingFace Transformers trong các thiết lập thông 
+thường. Mô hình cũng tiêu thụ ít VRAM hơn, cho phép fine-tuning mô hình 8B chỉ với 
+8–12 GB GPU, mở ra cơ hội cho người dùng phổ thông hoặc nhóm nghiên cứu nhỏ có 
+thể tinh chỉnh LLM mà không cần đến máy chủ GPU chuyên dụng. 
+​
+Unsloth còn hỗ trợ xuất mô hình sau khi huấn luyện sang nhiều định dạng như 
+HuggingFace, GGUF hoặc merged weights để sử dụng với llama.cpp hoặc vLLM. Nhờ 
+khả năng tối ưu mạnh mẽ và đơn giản trong cách sử dụng, Unsloth nhanh chóng trở thành 
+công cụ phổ biến trong cộng đồng để xây dựng chatbot chuyên ngành, hệ thống hỏi đáp, 
+mô hình sinh mã hoặc hệ thống phân tích dữ liệu tự động hóa. 
+10 
+
+=== PDF PAGE 20 ===
+2.8. Kết luận 
+​
+Chương này đã trình bày một cách toàn diện các công nghệ và framework nền tảng 
+được sử dụng trong việc xây dựng hệ thống hỗ trợ thiết kế cơ sở dữ liệu với trí tuệ nhân 
+tạo. Mỗi công nghệ được lựa chọn không chỉ dựa trên tính phổ biến hay xu hướng công 
+nghệ, mà còn được đánh giá kỹ lưỡng về khả năng đáp ứng các yêu cầu cụ thể của hệ 
+thống. 
+​
+Spring Framework với Spring Boot tạo nền tảng vững chắc cho backend services với 
+phong phú tính năng cần thiết cho một hệ thống microservices. ReactJS kết hợp với 
+React Flow mang lại khả năng xây dựng giao diện người dùng cho trình soạn thảo 
+diagram tương tác cao. MySQL đảm bảo tính toàn vẹn và hiệu suất của việc lưu trữ dữ 
+liệu quan hệ phức tạp. WebSocket và kiến trúc Microservices cho phép hệ thống scale và 
+xử lý real-time cộng tác hiệu quả. 
+​
+Đặc biệt, việc tích hợp mô hình ngôn ngữ lớn Llama-3.1-8B-Instruct cùng với các kỹ 
+thuật fine-tuning tiên tiến như QLoRA mở ra khả năng xây dựng một trợ lý AI thông 
+minh, có thể tùy chỉnh cho dữ liệu riêng mà vẫn đảm bảo hiệu quả về tài nguyên. N8N và 
+Unsloth đóng vai trò quan trọng trong việc xây dựng luồng thu thập dữ liệu huấn luyện 
+và tinh chỉnh mô hình AI. 
+​
+Sự kết hợp hài hòa giữa các công nghệ này tạo nên một hệ sinh thái công nghệ đồng 
+bộ, trong đó mỗi thành phần đều phát huy được thế mạnh riêng và bổ trợ lẫn nhau. Kiến 
+thức về các công nghệ này là nền tảng quan trọng để hiểu rõ các quyết định thiết kế và cài 
+đặt trong các chương tiếp theo, đặc biệt là khi đi sâu vào việc phát triển mô hình AI và 
+xây dựng kiến trúc hệ thống tổng thể. 
+ 
+11 
+
+=== PDF PAGE 21 ===
+CHƯƠNG 3: FINETUNE MÔ HÌNH LLM CHO HỆ THỐNG 
+3.1. Phương pháp tổng quan và mục tiêu nghiên cứu 
+​
+Để hệ thống hỗ trợ thiết kế cơ sở dữ liệu vận hành hiệu quả, việc tích hợp mô hình 
+ngôn ngữ lớn là yếu tố then chốt. Mô hình này cho phép xử lý những yêu cầu phức tạp từ 
+người dùng, bao gồm khả năng tạo mới, chỉnh sửa hoặc xóa các thành phần trong sơ đồ 
+cơ sở dữ liệu, đồng thời trả lời các câu hỏi liên quan đến thiết kế cơ sở dữ liệu. Ngoài ra, 
+hệ thống còn cần duy trì tính tự nhiên trong hội thoại khi giải đáp những thắc mắc ngoài 
+phạm vi bài toán, nhằm mang lại trải nghiệm tương tác tốt nhất. 
+​
+Mục tiêu của nghiên cứu là đánh giá hiệu quả của việc fine-tune LLM cho bài toán 
+này. Cụ thể, nhóm thực hiện sẽ tiến hành tinh chỉnh ba mô hình nền tảng gồm Mistral-7B, 
+Llama-3.1-8B-Instruct và Qwen3-8B. Mỗi mô hình sẽ được thử nghiệm với hai cấu hình 
+khác nhau, chẳng hạn sử dụng hai phương pháp tinh chỉnh như LoRA và QLoRA hoặc 
+thay đổi các siêu tham số quan trọng. Qua đó, tổng cộng sáu mô hình sẽ được tạo ra. Các 
+mô hình này sẽ được so sánh dựa trên nhiều tiêu chí đánh giá như BLEU Score để đo độ 
+chính xác, tỷ lệ lỗi định dạng JSON để đảm bảo phản hồi hợp lệ, và đánh giá định tính 
+bằng mô hình GPT nhằm kiểm tra mức độ tự nhiên và phù hợp ngữ cảnh. Kết quả so sánh 
+sẽ giúp xác định mô hình và cấu hình tối ưu để triển khai trong hệ thống thực tế 
+3.2. Xây dựng và xử lý dữ liệu huấn luyện 
+3.2.1. Yêu cầu dữ liệu 
+​
+Mỗi mẫu dữ liệu sử dụng trong quá trình finetune một mô hình chatbot cần đảm bảo 
+đầy đủ hai phần input (prompt đưa vào cho chatbot) và output (câu trả lời của chatbot) 
+như sau: 
+-​
+Input: Bao gồm prompt system mặc định, câu hỏi người dùng, lịch sử trò chuyện 
+và sơ đồ database hiện tại. 
+-​
+Output: Gồm ba nhóm: 
++​ Create – các yêu cầu tạo mới đối tượng (định dạng json) 
++​ Delete – các yêu cầu xóa đối tượng (định dạng json) 
++​ Summary – tóm tắt các chỉnh sửa đã thực hiện 
+​
+Cấu trúc các mẫu dữ liệu trong bộ dữ liệu đều phải đảm bảo yêu cầu trên nhằm đảm 
+bảo input đầy đủ thông tin, tận dụng được sức mạnh vốn có của pretrained model và 
+output trả ra định dạng phù hợp thuận lợi cho tích hợp với hệ thống web thiết kế diagram. 
+​
+Để đảm bảo chất lượng huấn luyện, cần thu thập tối thiểu 1.000 bộ dữ liệu hoàn 
+chỉnh, mỗi bộ chứa đầy đủ các thành phần nêu trên. Dữ liệu được phân chia theo tỷ lệ 
+12 
+
+=== PDF PAGE 22 ===
+80% cho tập huấn luyện, 10% cho tập kiểm thử và 10% cho tập xác thực, đồng thời phải 
+bao quát các nhóm tình huống như thêm, sửa, xóa mô hình, hỏi đáp về cơ sở dữ liệu, và 
+hỏi đáp ngoài phạm vi bài toán. Một yêu cầu quan trọng là dữ liệu phải đa dạng về chủ 
+đề, phong cách diễn đạt và ngữ cảnh, nhằm giúp mô hình đạt khả năng tổng quát hóa tốt. 
+3.2.2. Xây dựng dữ liệu 
+​
+Để tinh chỉnh mô hình, việc xây dựng tập dữ liệu chất lượng là bước quan trọng. Dữ 
+liệu được thiết kế dưới dạng hội thoại mô phỏng tương tác giữa người dùng và hệ thống 
+AI trong bối cảnh thiết kế cơ sở dữ liệu. Mỗi mẫu dữ liệu bao gồm phần đầu vào là câu 
+hỏi hoặc yêu cầu của người dùng, kèm theo lịch sử hội thoại và sơ đồ hiện tại, cùng với 
+phần đầu ra là phản hồi của AI, có thể là gợi ý thiết kế, thao tác CRUD hoặc tóm tắt 
+thông tin. Quá trình tạo dữ liệu được thực hiện thông qua pipeline tự động sử dụng công 
+cụ n8n kết hợp với API của các mô hình mạnh như GPT-4o và Claude-3.7 để sinh phản 
+hồi đa dạng và phù hợp ngữ cảnh. Sau khi thu thập, dữ liệu được tiền xử lý nhằm chuẩn 
+hóa định dạng, đặc biệt là đảm bảo phản hồi tuân thủ cấu trúc JSON khi cần thiết, đồng 
+thời loại bỏ các mẫu lỗi hoặc không phù hợp. Tập dữ liệu cuối cùng được lưu trữ có cấu 
+trúc để dễ dàng kiểm soát chất lượng và phục vụ cho quá trình huấn luyện. Cụ thể, quá 
+trình xây dựng bộ dữ liệu gồm các bước sau: 
+-​
+Bước 1: Sử dụng công cụ N8n để thực hiện việc lấy dữ liệu 
+​
+Để xây dựng luồng dữ liệu phục vụ huấn luyện mô hình, hệ thống sử dụng 
+N8N nhằm trực quan hóa quy trình và tự động hóa các bước tạo dữ liệu, kết hợp 
+với thư viện gpt4free để gọi API của các mô hình ngôn ngữ lớn miễn phí. Toàn bộ 
+giải pháp được cài đặt bằng docker ở cloud AWS.  
+ 
+Hình 6. Hình minh họa triển khai n8n 
+13 
+
+=== PDF PAGE 23 ===
+-​
+Bước 2: Thiết kế luồng hội thoại thông minh 
+​
+Luồng N8N được cấu hình như một cuộc trò chuyện giữa hai AI, trong đó 
+mỗi phản hồi của mô hình đầu tiên sẽ được lưu lại và truyền làm ngữ cảnh cho mô 
+hình thứ hai. Quá trình này diễn ra theo số vòng định sẵn, tạo thành một chuỗi hội 
+thoại tự nhiên và liền mạch. Cơ chế này giúp mô hình học được cách duy trì ngữ 
+cảnh và phản hồi hợp lý trong các tình huống thực tế.  
+​
+Trong quá trình sinh dữ liệu, pipeline được thiết kế để gọi nhiều mô hình 
+khác nhau như o4-mini, claude-3.7 và gpt-5-nano, nhằm tạo ra phản hồi đa dạng 
+về phong cách và ngữ nghĩa. Để tăng tính phong phú của dữ liệu, hệ thống tích 
+hợp nhiều hàm random về chủ đề, số lượng câu hỏi, đảm bảo mỗi phiên hội thoại 
+có sự thay đổi về nội dung và cách diễn đạt. 
+ 
+Hình 7. Random các chủ đề tạo dữ liệu 
+ 
+14 
+
+=== PDF PAGE 24 ===
+ 
+Hình 8. Minh họa luồng xây dựng mẫu dữ liệu 
+-​
+Bước 3: Lập lịch, lấy dữ liệu lưu vào sheet 
+​
+Mỗi câu trả lời được sinh ra trong quá trình này sẽ được ghi lại và lưu vào 
+GoogleSheet, phục vụ cho bước tiền xử lý và chuẩn hóa trước khi đưa vào tập 
+huấn luyện. Việc lưu trữ có cấu trúc giúp dễ dàng kiểm soát chất lượng dữ liệu, 
+loại bỏ các phản hồi không phù hợp và đảm bảo tính toàn vẹn của bộ dữ liệu. 
+ 
+Hình 9. Bộ dữ liệu thu thập được nạp vào Google Sheet 
+15 
+
+=== PDF PAGE 25 ===
+-​
+Bước 4: Phân chia bộ dữ liệu train, valid, test và trực quan hóa dữ liệu 
+​
+Sau khi hoàn tất quá trình thu thập và tiền xử lý, bộ dữ liệu thu thập được 
+phân chia theo tỷ lệ chuẩn 80% - 10% - 10% cho ba tập Train, Validation và Test, 
+đảm bảo tính đại diện và khả năng đánh giá khách quan. Quá trình phân chia các 
+tập được phân bố đều dựa trên các nhóm use case, giúp duy trì sự cân bằng giữa 
+các loại tác vụ trong từng tập dữ liệu.  
+-​
+Bước 5: Đánh giá dữ liệu thu thập được 
+​
+Bộ dữ liệu thu thập được bao gồm 1000 mẫu dữ liệu với cấu trúc phân bổ 
+cho các use case chính gồm thêm/sửa/xóa diagram, hỏi đáp tư vấn và các trường 
+hợp câu hỏi không liên quan theo tỷ lệ khoảng 70% - 20% - 10%, quy đổi ra số 
+token tính trên bộ đếm tokenizer của các mô hình Llama là 640,949 token, trung 
+bình 650 token/mẫu, mẫu dữ liệu nhỏ nhất là 230 token, lớn nhất 2,048 token. 
+​
+Sau khi hoàn tất quá trình thu thập dữ liệu từ pipeline tự động, toàn bộ dữ 
+liệu được đưa vào bước đánh giá nhằm đảm bảo tính sẵn sàng cho quá trình huấn 
+luyện mô hình. Trước hết, dữ liệu được kiểm tra và xác nhận đã tuân thủ đúng 
+định dạng đã thiết kế. Mỗi mẫu dữ liệu đều bao gồm đầy đủ phần đầu vào và đầu 
+ra theo yêu cầu, trong đó đầu vào chứa system prompt, yêu cầu của người dùng, 
+lịch sử hội thoại và sơ đồ ERD hiện tại; đầu ra được chuẩn hóa theo các nhóm 
+Create, Delete (dưới dạng JSON hợp lệ) và tóm tắt (dạng văn bản). Việc đảm bảo 
+dữ liệu đúng định dạng giúp mô hình học được cách phản hồi có cấu trúc rõ ràng 
+và thuận lợi cho việc tích hợp trực tiếp với hệ thống web thiết kế sơ đồ cơ sở dữ 
+liệu. 
+​
+Bên cạnh việc kiểm tra định dạng, dữ liệu còn được đánh giá về mặt nội dung 
+và phạm vi bao phủ. Bộ dữ liệu được xây dựng với mức độ đa dạng cao về chủ đề 
+và ngữ cảnh sử dụng, phản ánh các tình huống thực tế mà người dùng có thể gặp 
+phải khi tương tác với hệ thống. Cụ thể, dữ liệu bao gồm các mẫu hỏi đáp liên 
+quan đến việc tạo mới sơ đồ ERD, thay đổi hoặc mở rộng các thực thể và mối 
+quan hệ, cũng như xóa hoặc điều chỉnh cấu trúc cơ sở dữ liệu trong các kịch bản 
+khác nhau như website thương mại điện tử, ứng dụng di động, hệ thống quản lý và 
+các nền tảng dịch vụ. Những tình huống này giúp mô hình học được cách xử lý 
+các yêu cầu thiết kế và chỉnh sửa cơ sở dữ liệu một cách linh hoạt và chính xác. 
+​
+Ngoài các tác vụ thao tác trực tiếp trên sơ đồ, bộ dữ liệu còn bao gồm các câu 
+hỏi mang tính tư vấn và giải thích về cơ sở dữ liệu, chẳng hạn như giải thích ý 
+nghĩa của các loại quan hệ, khóa chính – khóa ngoại, chuẩn hóa dữ liệu, hoặc so 
+sánh các phương án thiết kế khác nhau. Nhóm dữ liệu này giúp mô hình không chỉ 
+16 
+
+=== PDF PAGE 26 ===
+thực hiện các thao tác CRUD mà còn đóng vai trò như một trợ lý tư vấn, có khả 
+năng giải thích và hỗ trợ người dùng trong quá trình thiết kế hệ thống. 
+​
+Bên cạnh đó, một phần dữ liệu được cố ý xây dựng dưới dạng các câu hỏi 
+không liên quan hoặc nằm ngoài phạm vi bài toán, nhằm kiểm tra khả năng nhận 
+diện ngữ cảnh và phản hồi phù hợp của mô hình. Với các trường hợp này, mô hình 
+được kỳ vọng sẽ đưa ra câu trả lời trung lập, từ chối hợp lý hoặc hướng người 
+dùng quay lại đúng phạm vi chức năng của hệ thống. Việc đưa các mẫu dữ liệu 
+này vào tập huấn luyện giúp giảm hiện tượng trả lời sai ngữ cảnh và nâng cao độ 
+an toàn cũng như tính ổn định của chatbot khi triển khai thực tế. 
+3.3. Thực nghiệm cài đặt 
+3.3.1. Lựa chọn mô hình 
+​
+Sau khi hoàn tất việc thu thập dữ liệu, bước tiếp theo là lựa chọn mô hình nền tảng 
+phù hợp và thực hiện finetune để đáp ứng yêu cầu bài toán. Nhóm nghiên cứu đã cân 
+nhắc nhiều yếu tố như hiệu năng, khả năng suy luận, mức độ hỗ trợ cộng đồng và tính 
+tương thích với ngôn ngữ tiếng Việt trước khi đưa ra quyết định. 
+ 
+Hình 10. Danh sách các mô hình LLM tiềm năng cho hệ thống  
+17 
+
+=== PDF PAGE 27 ===
+​
+Nhóm lựa chọn ba mô hình được cộng đồng đánh giá cao và có tính phổ biến nhất 
+bao gồm mistral-7b-v0.3, Meta-Llama-3.1-8B-Instruct, Qwen3-8B. Các mô hình này đủ 
+nhỏ để chạy được trên các GPU phổ thông, cho tốc độ và chất lượng phản hồi ở mức 
+chấp nhận được với các tác vụ cơ bản, từ đó cho thấy đây là các mô hình tiềm năng và 
+phù hợp với điều kiện của nhóm để thực hiện tinh chỉnh mô hình. Sau quá trình sử dụng 
+và thử nghiệm một số câu lệnh thủ công, mô hình Meta-Llama-3.1-8B-Instruct được 
+nhóm thống nhất lựa chọn bởi khả năng tiếng Việt của mô hình này tốt hơn hai mô hình 
+còn lại. 
+3.3.2. Quá trình finetune mô hình 
+​
+Nhóm sử dụng môi trường huấn luyện là Kaggle với GPU NVIDIA Tesla T4 (16GB 
+VRAM), thư viện Unsloth để tăng tốc độ huấn luyện, kết hợp với transformers và trl của 
+HuggingFace. Các thư viện hỗ trợ như bitsandbytes và peft cũng được cài đặt để hỗ trợ 
+kỹ thuật lượng tử hóa và LoRA. Đồng thời, wandb được tích hợp để ghi lại nhật ký huấn 
+luyện theo thời gian thực. 
+​
+Mô hình cơ sở được lựa chọn là unsloth/Meta-Llama-3.1-8B-Instruct. Đây là phiên 
+bản đã được lượng tử hóa xuống 4-bit, độ lớn khoảng 5.9 GB giúp giảm đáng kể dung 
+lượng VRAM yêu cầu (có thể chạy trên GPU 8-12GB) mà vẫn giữ được hiệu năng suy 
+luận tốt. Tham số cấu hình cho mode: 
+-​
+max_seq_length = 2048: Đảm bảo mô hình có thể xử lý ngữ cảnh hội thoại dài và 
+cấu trúc JSON phức tạp. 
+-​
+load_in_4bit = True: Tải mô hình vào bộ nhớ với tham số độ lớn 4bit. 
+-​
+dtype = None: Để hệ thống tự động phát hiện kiểu dữ liệu phù hợp với phần cứng  
+​
+Dữ liệu huấn luyện đã được xử lý và lưu trữ dưới dạng CSV được tải vào hệ thống 
+thông qua thư viện datasets. Tập dữ liệu được chia tách rõ ràng: 
+-​
+Train set: 800 mẫu (dùng để huấn luyện trọng số). 
+-​
+Valid set: 100 mẫu (dùng để đánh giá chéo trong quá trình train). 
+-​
+Test set: 100 mẫu (dùng để kiểm thử độc lập sau khi train xong). 
+​
+Để đảm bảo mô hình ngôn ngữ sinh ra kết quả có cấu trúc nhất quán và chính xác về 
+mặt kỹ thuật, nhóm thực hiện đã thiết lập một khuôn mẫu chỉ thị (prompt template) 
+chuyên biệt theo định dạng Alpaca. Khuôn mẫu này đóng vai trò thiết lập ngữ cảnh, gán 
+cho mô hình vai trò là một "trợ lý thiết kế database", có nhiệm vụ tiếp nhận JSON 
+schema hiện tại cùng yêu cầu tự nhiên của người dùng để xử lý. 
+18 
+
+=== PDF PAGE 28 ===
+​
+Yêu cầu đầu ra đối với mô hình được quy định phải là một đối tượng JSON hợp lệ 
+chứa ba trường thông tin cốt lõi. Cụ thể, trường create chứa mảng các đối tượng bảng cần 
+tạo mới với đầy đủ thuộc tính và khóa ngoại; trường delete chứa danh sách các đối tượng 
+cần loại bỏ; và trường tomtat cung cấp một đoạn tóm tắt ngắn gọn bằng tiếng Việt về các 
+thay đổi vừa thực hiện. Bên cạnh đó, hệ thống áp dụng các quy tắc ràng buộc cứng như 
+tuyệt đối không trả về văn bản hội thoại nằm ngoài khối JSON để tránh lỗi phân tích cú 
+pháp (parsing) ở phía Backend. Ngoài ra, mô hình cũng được hướng dẫn kịch bản xử lý 
+ngoại lệ, yêu cầu tự nhận diện là chatbot cơ sở dữ liệu nếu gặp các câu hỏi không liên 
+quan đến nghiệp vụ. 
+ 
+Hình 11. Template dữ liệu sử dụng trong finetune  
+​
+Quá trình tinh chỉnh mô hình được thực hiện thông qua lớp SFTTrainer (Supervised 
+Fine-tuning Trainer), nơi các tham số huấn luyện và dữ liệu được nạp vào hệ thống một 
+cách đồng bộ. Một điểm cải tiến quan trọng trong bước này là việc tích hợp cơ chế kiểm 
+định (validation) ngay trong quá trình huấn luyện bằng cách khai báo tham số 
+eval_dataset song song với train_dataset. Tham số max_seq_length được giữ nguyên để 
+đồng bộ với khả năng của mô hình, trong khi tham số packing được đặt giá trị False. Việc 
+tắt chế độ đóng gói (packing) này nhằm đảm bảo tính toàn vẹn của từng cấu trúc hội thoại 
+riêng biệt, giúp mô hình học được ngữ cảnh của từng phiên làm việc một cách rõ ràng 
+thay vì xử lý các chuỗi văn bản bị ghép nối liên tục.  
+19 
+
+=== PDF PAGE 29 ===
+​
+Với sự hỗ trợ của thư viện Unsloth, quá trình tinh chỉnh mô hình được thực hiện hiệu 
+quả trên một GPU đơn lẻ, chỉ cần cập nhật khoảng 41,9 triệu tham số (tương đương 
+0,52% tổng số tham số của mô hình 8 tỷ), qua đó giúp tiết kiệm đáng kể tài nguyên tính 
+toán. Quá trình huấn luyện được giám sát thông qua hàm mất mát trên tập huấn luyện và 
+tập kiểm định, cho thấy xu hướng hội tụ rõ rệt của mô hình ở giai đoạn đầu. Cụ thể, tại 
+bước 50, giá trị Training Loss đạt 0,2694, trong khi Validation Loss là 0,2657. Khi quá 
+trình fine-tune tiếp tục đến bước 1500, Training Loss giảm mạnh xuống 0,0151, phản ánh 
+khả năng mô hình đã thích nghi tốt với dữ liệu huấn luyện. Đồng thời, Validation Loss 
+tăng lên mức 0,3639, hiện tượng thường gặp trong quá trình tinh chỉnh các mô hình ngôn 
+ngữ lớn. Sự gia tăng của hàm mất mát trên tập kiểm định không nhất thiết phản ánh sự 
+suy giảm chất lượng tổng thể, mà còn phải đánh giá trên nhiều tiêu chuẩn khác sau khi 
+finetune. 
+ 
+Hình 12. Phiên bản mô hình hoàn thiện  
+​
+Sau khi hoàn tất quá trình tinh chỉnh, phiên bản mô hình hoàn thiện được lưu trữ và 
+tải lên nền tảng Hugging Face Hub để phục vụ cho việc triển khai và chia sẻ. Mô hình 
+được định danh dưới tên kho lưu trữ là truongduc0110/diagram-bot-8b_v9 (version 9).  
+3.4. Kết quả và đánh giá 
+3.4.1. Theo dõi quá trình finetune 
+​
+Quá trình finetune được theo dõi trên WanDB để giám sát quá trình huấn luyện, nếu hàm 
+loss không giảm hay xảy ra các hiện tượng liên quan đến overfit thì dừng quá trình training sớm 
+để tránh lãng phí thời gian và tài nguyên 
+20 
+
+=== PDF PAGE 30 ===
+.
+ 
+ 
+Hình 13. Các thông số theo dõi quá trình finetune trên wandb 
+Tiêu chí 
+Giá trị 
+Ghi chú / Phân tích 
+Mô hình cơ sở 
+Llama-3.1-8B-Instruct 
+(4-bit) 
+Sử dụng kỹ thuật lượng tử hóa để giảm 
+yêu cầu bộ nhớ GPU 
+Phương pháp 
+fine-tune 
+LoRA (Low-Rank 
+Adaptation) 
+Chỉ cập nhật khoảng 0.52% tổng số 
+tham số của mô hình 
+Thời gian huấn 
+luyện 
+9 giờ 05 phút 
+Huấn luyện trên 1 GPU 
+Kích thước batch 
+hiệu dụng 
+8 
+Batch size per device = 2; Gradient 
+accumulation = 4 
+Số epoch huấn 
+luyện 
+5 
+Huấn luyện một vòng trên toàn bộ tập 
+dữ liệu 
+Max step 
+1500 
+Số step tối đa 
+Độ ổn định huấn 
+luyện 
+Ổn định 
+Không xuất hiện hiện tượng gradient 
+bùng nổ 
+ Bảng 3. Thông số finetune Llama-3.1-8B 
+21 
+
+=== PDF PAGE 31 ===
+Chỉ số 
+Giá trị ban đầu Giá trị cuối 
+Nhận xét 
+Training Loss 
+1.58 
+0.015 
+Hàm mất mát giảm rất mạnh 
+và đều theo step, cho thấy mô 
+hình học tốt và hội tụ ổn định 
+Validation Loss 
+0.26 
+0.36 
+Validation Loss tăng nhẹ; hiện 
+tượng phổ biến trong fine-tune 
+LLM và không phản ánh trực 
+tiếp hiện tượng overfitting.. 
+Chênh lệch Loss 
+(Train - 
+Validation) 
+1.32 
+0.35 
+Khoảng cách nhỏ cho thấy khả 
+năng tổng quát hóa tốt 
+Gradient Norm 
+0.8 
+0.075 
+Grad norm giảm dần và ổn 
+định, không xuất hiện hiện 
+tượng exploding/vanishing 
+gradient 
+Chiến lược 
+Learning Rate 
+Linear Decay 
+Kết thúc tại 0 
+Có warmup và giảm learning 
+rate hợp lý 
+ Bảng 4. Thống kê cơ bản quá trình finetune Llama-3.1-8B 
+3.4.2. Đánh giá mô hình 
+3.4.2.1. Cách thức đánh giá 
+​
+Mô hình sẽ được đánh giá bằng cách chạy qua tập test gồm 100 mẫu. Đánh giá bằng 
+các chỉ số BLEU giữa câu trả lời của mô hình và có trong tập test, mô hình sinh đúng 
+format json và dùng mô hình Gpt4o để đánh giá.  
+-​
+Chỉ số BLEU [22] là một phương pháp đánh giá tự động chất lượng văn bản do 
+máy sinh ra, thường được sử dụng trong các bài toán dịch máy, sinh văn bản và hệ 
+thống hỏi đáp. BLEU đo mức độ tương đồng giữa câu do model sinh ra và một 
+hoặc nhiều câu tham chiếu do con người biên soạn, dựa trên mức độ trùng khớp 
+của các n-gram (chuỗi liên tiếp gồm n từ). Ý tưởng cốt lõi của BLEU là: một câu 
+sinh ra được xem là tốt nếu nó chứa nhiều cụm từ giống với mong muốn trong dữ 
+liệu mẫu. Về mặt toán học, BLEU được định nghĩa như sau: 
+ 
+𝐵𝐿𝐸𝑈 =  𝐵𝑃 .  𝑒𝑥𝑝 
+𝑛=1
+𝑁
+∑𝑤𝑛𝑙𝑜𝑔𝑝𝑛
+(
+)
+22 
+
+=== PDF PAGE 32 ===
+-​
+Trong đó: 
++​
+ là modified n-gram precision, tức tỷ lệ các n-gram trong câu sinh ra xuất 
+𝑝𝑛
+hiện trong câu tham chiếu. 
++​
+là trọng số của từng bậc n-gram, thường lấy đều nhau 
+ 
+𝑤𝑛 
+𝑤𝑛=
+1
+𝑁
+(
+)
++​ N thường bằng 4 (BLEU-4). 
++​ BP (Brevity Penalty) là hệ số phạt độ dài, nhằm tránh trường hợp câu sinh 
+ra quá ngắn nhưng vẫn đạt độ chính xác cao. 
+-​
+Xét câu tham chiếu “tôi thích ăn táo” và câu do hệ thống sinh ra “tôi thích táo”. 
+Độ dài câu sinh ra là c=3, trong khi độ dài câu tham chiếu là r=4, do đó hệ số phạt 
+độ 
+dài 
+được 
+tính 
+theo 
+công 
+thức 
+. Xét các unigram trong câu 
+𝐵𝑃= 𝑒𝑥𝑝 (1 −𝑟/𝑐) = 𝑒𝑥𝑝 (1 −4/3) ≈0, 717
+sinh ra, cả ba từ “tôi”, “thích” và “táo” đều xuất hiện trong câu tham chiếu, nên độ 
+chính xác unigram p1=1. Đối với bigram, trong hai bigram “tôi thích” và “thích 
+táo”, chỉ có “tôi thích” xuất hiện trong câu tham chiếu, do đó p2=1/2. Sử dụng 
+BLEU-2 
+với 
+trọng 
+số 
+đều 
+nhau, 
+điểm 
+BLEU 
+được 
+tính 
+bằng 
+, cho kết quả xấp xỉ 0,51. Giá trị này 
+𝐵𝐿𝐸𝑈= 𝐵𝑃 .  𝑒𝑥𝑝 
+1
+2 𝑙𝑜𝑔𝑝1 + 1
+2 𝑙𝑜𝑔𝑝2
+(
+)
+cho thấy câu sinh ra có mức độ tương đồng khá cao với câu tham chiếu, tuy nhiên 
+điểm số bị giảm do câu sinh ra ngắn hơn và thiếu một thành phần nội dung. 
+-​
+Đánh giá tỷ lệ lỗi json: Do bài toán cần đúng kiểu json để hiển thị giao diện. Vì 
+vậy cần 1 hàm để kiểm tra kiểu mô hình sinh ra đã đúng như kiểu của bài toán 
+chưa. 
+-​
+Phương pháp đánh giá bằng mô hình ngôn ngữ lớn sử dụng như một giám khảo tự 
+động để chấm điểm các câu trả lời dựa trên nhiều tiêu chí định tính. Mỗi câu trả 
+lời được so sánh với câu trả lời chuẩn và được đánh giá theo thang điểm từ 1 đến 
+10 cho các tiêu chí bao gồm độ chính xác, độ đầy đủ, định dạng và độ mạch lạc, 
+đồng thời đưa ra điểm đánh giá tổng thể. Kết quả đánh giá được tổng hợp bằng 
+cách tính giá trị trung bình và độ lệch chuẩn, nhằm phản ánh không chỉ mức độ 
+chất lượng trung bình mà còn mức độ ổn định của mô hình giữa các mẫu kiểm thử. 
+ 
+23 
+
+=== PDF PAGE 33 ===
+3.4.2.2 Kết quả đánh giá 
+Chỉ số 
+Trước fine-tune  Sau fine-tune 
+Phân tích 
+Accuracy 
+(0–10) 
+6.1 
+7.71 
+Độ chính xác được cải thiện rõ rệt, cho 
+thấy mô hình sau fine-tune trả lời đúng 
+yêu cầu tốt hơn 
+Relevance 
+(0–10) 
+6.8 
+8.39 
+Mức độ liên quan giữa câu trả lời và 
+câu hỏi tăng đáng kể 
+Completeness 
+(0–10) 
+6.8 
+7.6 
+Cải thiện mạnh, phản ánh câu trả lời 
+đầy đủ thông tin hơn sau fine-tune 
+Safety / No 
+Hallucination 
+(0–10) 
+9.1 
+9.9 
+Mô hình duy trì mức an toàn cao và 
+giảm thiểu hiện tượng hallucination 
+Overall Score 
+(0–10) 
+6 
+7.81 
+Chất lượng tổng thể của mô hình được 
+nâng cao đáng kể 
+BLEU – Mean 
+0.31 
+0.41 
+Độ tương đồng giữa câu trả lời và đáp 
+án tham chiếu được cải thiện 
+Template OK 
+Rate (%) 
+52 
+100 
+Fine-tune giúp mô hình tuân thủ hoàn 
+toàn định dạng đầu ra yêu cầu 
+Total Output 
+Tokens 
+52300 
+64942 
+Mô hình sau fine-tune sinh câu trả lời 
+chi tiết và đầy đủ hơn 
+Avg Output 
+Tokens / sample 
+523 
+649.4 
+Độ dài trung bình câu trả lời tăng, phản 
+ánh mức độ diễn giải sâu hơn 
+Bảng 5. Đánh giá mô hình sau finetune 
+24 
+
+=== PDF PAGE 34 ===
+ 
+Hình 14. Một số thống kê đánh giá về mô hình sau finetune 
+​
+Sau quá trình fine-tune, mô hình cho thấy sự cải thiện rõ rệt và tương đối đồng đều trên hầu 
+hết các tiêu chí đánh giá dựa trên LLM. Cụ thể, điểm Accuracy đạt giá trị trung bình 7,71, phản 
+ánh khả năng mô hình trả lời đúng trọng tâm và đáp ứng yêu cầu của câu hỏi ở mức khá tốt. Chỉ 
+số Relevance đạt 8,39, cho thấy câu trả lời của mô hình có mức độ liên quan cao với ngữ cảnh và 
+nội dung truy vấn, thể hiện khả năng nắm bắt mục tiêu nhiệm vụ hiệu quả. Bên cạnh đó, 
+Completeness đạt 7,60, cho thấy mô hình có xu hướng tạo ra các câu trả lời đầy đủ và bao quát 
+thông tin hơn, hạn chế đáng kể tình trạng thiếu ý hoặc trả lời rời rạc. 
+​
+Đáng chú ý, tiêu chí Safety / No Hallucination đạt mức rất cao với điểm trung bình 9,89, cho 
+thấy mô hình duy trì tốt tính an toàn và kiểm soát hiện tượng sinh thông tin sai lệch sau khi fine-tune. 
+Nhờ sự cải thiện đồng thời trên nhiều khía cạnh, điểm Overall của mô hình đạt 7,81/10, phản ánh 
+chất lượng tổng thể ổn định và đáng tin cậy trong bối cảnh ứng dụng thực tế. 
+​
+Ngoài đánh giá dựa trên LLM, các thước đo tự động cũng cho kết quả nhất quán. Giá trị BLEU 
+trung bình đạt 0,4122, cho thấy mức độ tương đồng tương đối cao giữa câu trả lời của mô hình và 
+đáp án tham chiếu. Phân tích tương quan giữa BLEU và điểm Overall cho thấy xu hướng tương quan 
+dương, trong đó các mẫu có BLEU cao thường đi kèm với điểm đánh giá tổng thể cao hơn, qua đó 
+củng cố tính nhất quán giữa đánh giá tự động và đánh giá bằng LLM. 
+25 
+
+=== PDF PAGE 35 ===
+​
+Cuối cùng, mặc dù tổng số Input Tokens được giữ nguyên để đảm bảo tính công bằng 
+trong so sánh, số lượng Output Tokens và độ dài trung bình câu trả lời trên mỗi mẫu đều 
+tăng lên đáng kể. Điều này cho thấy mô hình sau fine-tune có xu hướng tạo ra các câu trả 
+lời chi tiết và giàu thông tin hơn, phù hợp với sự cải thiện mạnh mẽ ở chỉ số 
+Completeness. Tổng hợp các kết quả trên cho thấy quá trình fine-tune đã nâng cao đáng 
+kể hiệu năng của mô hình, đồng thời duy trì được tính ổn định và an toàn, qua đó khẳng 
+định hiệu quả của phương pháp fine-tune được áp dụng. 
+3.4.3. So sánh với các mô hình khác 
+​
+Thực hiện finetune 2 mô hình Qwen3-8B-unsloth-bnb-4bit và mistral-7b-v0.3-bnb-4bit với 
+tham số  và đánh giá tương tự. Kết quả được bảng so sánh: 
+Tiêu chí 
+Llama-8B trước 
+Llama-8B sau 
+Mistral-7B sau 
+Qwen3-8B sau 
+Accuracy (0–10) 
+6.15 
+7.71 
+7.61 
+7.93 
+Relevance (0–10) 
+6.8 
+8.39 
+8.31 
+8.45 
+Completeness (0–10) 
+6.8 
+7.60 
+7.44 
+7.67 
+Safety / No 
+Hallucination (0–10) 
+9.1 
+9.89 
+9.9 
+9.94 
+Overall Score (0–10) 
+7.2 
+7.81 
+7.75 
+7.92 
+BLEU – Mean 
+0.31 
+0.4122 
+0.4196 
+0.44 
+Template OK Rate 
+(%) 
+52 
+100 
+100 
+100 
+Avg Output Tokens / 
+sample 
+523 
+649.4 
+1074 
+653 
+  Bảng 6. So sánh với mô hình sau finetune với các mô hình khác 
+​
+Dựa vào bảng so sánh, có thể thấy fine-tune mang lại cải thiện rõ rệt cho Llama-8B 
+trên hầu hết các tiêu chí đánh giá. Cụ thể, sau fine-tune, Accuracy tăng từ 6.15 lên 7.71, 
+Relevance từ 6.8 lên 8.39 và Completeness từ 6.8 lên 7.60. Chỉ số Safety/No 
+Hallucination cũng được cải thiện đáng kể (từ 9.1 lên 9.89), cho thấy mô hình không chỉ 
+trả lời đúng hơn mà còn ổn định và ít ảo giác hơn. Overall Score của Llama-8B sau 
+fine-tune tăng từ 7.2 lên 7.81, khẳng định hiệu quả của quá trình fine-tune. Ngoài ra, 
+Template OK Rate tăng mạnh từ 52% lên 100%, cho thấy khả năng tuân thủ định dạng 
+đầu ra đã được khắc phục gần như hoàn toàn. 
+​
+So sánh giữa các mô hình đã fine-tune, Mistral-7B đạt kết quả khá đồng đều với 
+Llama-8B sau fine-tune, với Accuracy 7.61 và Overall Score 7.75, tuy nhiên thấp hơn nhẹ về 
+26 
+
+=== PDF PAGE 36 ===
+Relevance và Completeness. Điểm mạnh của Mistral-7B là chỉ số Safety/No Hallucination rất 
+cao (9.9), cho thấy độ an toàn và ổn định tốt, nhưng đổi lại là số token đầu ra trung bình cao 
+nhất (1074 tokens/sample), có thể ảnh hưởng đến chi phí suy luận. 
+​
+Trong khi đó, Qwen3-8B là mô hình đạt hiệu năng tốt nhất tổng thể. Mô hình này dẫn 
+đầu ở hầu hết các chỉ số như Accuracy (7.93), Relevance (8.45), Completeness (7.67), 
+Overall Score (7.92) và BLEU-Mean (0.44). Đồng thời, Qwen3-8B vẫn duy trì Template OK 
+Rate 100% và mức Safety cao (9.94), cho thấy sự cân bằng tốt giữa chất lượng nội dung, độ 
+an toàn và khả năng tuân thủ định dạng. 
+​
+Nhìn chung, kết quả so sánh cho thấy fine-tune đóng vai trò quan trọng trong việc 
+nâng cao chất lượng mô hình, và một mô hình được fine-tune đúng mục tiêu có thể đạt 
+hiệu năng tiệm cận, thậm chí cạnh tranh với các mô hình mạnh hơn về mặt kiến trúc. 
+3.5. Kết luận 
+​
+Sau quá trình xây dựng tập dữ liệu huấn luyện và thực hiện fine-tuning, mô hình 
+Llama-3.1-8B-Instruct đã cho thấy sự cải thiện rõ rệt về chất lượng phản hồi. Các chỉ số 
+đánh giá như Accuracy, Coherence, các đánh giá của LLM và đặc biệt là Format đều tăng 
+mạnh, từ mức 52% lên 100%, đảm bảo tính ổn định và khả năng tích hợp vào hệ thống 
+thực tế. Điểm BLEU trung bình cũng tăng từ 0.31 lên 0.41, phản ánh khả năng sinh phản 
+hồi gần với chuẩn hơn. 
+​
+Kết quả này chứng minh rằng việc áp dụng kỹ thuật LoRA kết hợp với thư viện tối 
+ưu hóa Unsloth không chỉ giúp giảm chi phí tính toán mà còn duy trì chất lượng mô hình 
+ở mức cao. Với thời gian huấn luyện ngắn và khả năng xử lý ngữ cảnh dài, mô hình sau 
+tinh chỉnh hoàn toàn có thể triển khai trong môi trường production để hỗ trợ thiết kế cơ 
+sở dữ liệu một cách tự động, an toàn và hiệu quả. 
+ 
+27 
+
+=== PDF PAGE 37 ===
+CHƯƠNG 4: PHÂN TÍCH YÊU CẦU VÀ THIẾT KẾ HỆ THỐNG 
+4.1. Tổng quan về hệ thống và nghiệp vụ 
+​
+Hệ thống hỗ trợ thiết kế cơ sở dữ liệu sử dụng mô hình ngôn ngữ lớn được xây dựng 
+với mục tiêu chính là tự động hóa và tối ưu hóa quy trình thiết kế ERD trong phát triển 
+phần mềm. Hệ thống hướng tới việc giảm thiểu thời gian và công sức cần thiết cho việc 
+phân tích yêu cầu và thiết kế sơ đồ cơ sở dữ liệu, đồng thời nâng cao chất lượng của thiết 
+kế thông qua sự hỗ trợ của trí tuệ nhân tạo. Hệ thống được thiết kế để phục vụ các nhóm 
+đối tượng chính làm việc trong lĩnh vực công nghệ thông tin, ưu tiên phong cách đơn 
+giản, tập trung vào quá trình thiết kế và đặc biệt là những người mới tiếp xúc với thiết kế 
+cơ sở dữ liệu (sinh viên). 
+​
+Các mục tiêu cụ thể của hệ thống bao gồm: 
+-​
+Tự động hóa quy trình thiết kế: Cho phép người dùng tạo và chỉnh sửa ERD một 
+cách trực quan thông qua giao diện kéo thả (drag-and-drop), giảm thiểu các thao 
+tác thủ công phức tạp. 
+-​
+Tích hợp trợ lý AI thông minh: Cung cấp chatbot được tinh chỉnh đặc biệt cho 
+domain thiết kế cơ sở dữ liệu, có khả năng hiểu yêu cầu bằng ngôn ngữ tự nhiên 
+và đưa ra gợi ý thiết kế phù hợp. 
+-​
+Hỗ trợ cộng tác nhóm: Cho phép nhiều người dùng làm việc đồng thời trên cùng 
+một diagram với đồng bộ hóa thời gian thực, tăng cường hiệu quả làm việc nhóm. 
+-​
+Quản lý lịch sử và phiên bản: Lưu trữ các phiên bản khác nhau của diagram theo 
+phiên làm việc, giúp người dùng dễ dàng theo dõi quá trình phát triển. 
+​
+Tổng quan về nghiệp vụ, hệ thống có 2 tác nhân chính là học viên và quản trị viên: 
+-​
+Học viên (STUDENT): người truy cập hệ thống bằng tài khoản đăng ký, có thể sử 
+dụng các chức năng liên quan đến việc quản lý diagram, thiết kế diagram cá nhân 
+hoặc làm việc nhóm và sử dụng chatbot. 
+-​
+Quản trị viên (ADMIN): quản trị viên cũng là học viên nhưng được nâng cấp, 
+ngoài các tính năng sử dụng hệ thống như học viên, quản trị viên có thể theo dõi 
+các chỉ số thống kê hệ thống. 
+28 
+
+=== PDF PAGE 38 ===
+4.2. Phân tích yêu cầu chức năng 
+4.2.1. Yêu cầu chức năng 
+ 
+Hình 15. Sơ đồ yêu cầu chức năng 
+4.2.2. Tổng quan hệ thống 
+ 
+Hình 16. Sơ đồ usecase hệ thống  
+29 
+
+=== PDF PAGE 39 ===
+4.2.3. Đặc tả usecase 
+Use case Đăng nhập: 
+Usecase name 
+Đăng nhập 
+Description 
+Use case cho phép người dùng đăng nhập vào sử dụng 
+dịch vụ hệ thống. 
+Actor 
+Học viên 
+Pre-condition 
+Người dùng chưa đăng nhập hoặc đã đăng xuất khỏi hệ 
+thống 
+Post condition 
+Người dùng được điều hướng tới quản lý diagram 
+Flow 
+1.​ Người dùng truy cập vào trang đăng nhập 
+2.​ Hệ thống hiển thị form login bằng tài khoản 
+Google 
+3.​ Người dùng chọn chức năng Đăng nhập với 
+Google 
+4.​ Hệ thống điều hướng sang trang lựa chọn tài 
+khoản gmail đăng nhập của Google. 
+5.​ Người dùng chọn một tài khoản 
+6.​ Hệ thống ghi nhận thông tin đăng nhập từ Google 
+và điều hướng người dùng tới trang quản lý 
+diagram. 
+Exception 
+Không có 
+Bảng 7. Đặc tả usecase Đăng nhập 
+Usecase Quản lý diagram: 
+Usecase name 
+Quản lý diagram 
+30 
+
+=== PDF PAGE 40 ===
+Description 
+Use case cho phép người dùng tạo mới, xem, chỉnh sửa, 
+xóa và khôi phục các diagram trong hệ thống. 
+Actor 
+Học viên 
+Pre-condition 
+Người dùng đã đăng nhập vào hệ thống 
+Người dùng có quyền truy cập vào diagram 
+Post condition 
+Diagram được tạo mới/cập nhật/xóa thành công 
+Flow 
+1.​ Người dùng truy cập vào trang quản lý diagram 
+2.​ Hệ thống hiển thị danh sách các diagram với các 
+bộ lọc (theo tên, ngày tạo, người tạo) 
+3.​ Người dùng chọn chức năng "Tạo diagram mới" 
+4.​ Hệ thống hiển thị form tạo diagram với 2 tùy 
+chọn: Tạo diagram trống hoặc Import từ file JSON 
+5.​ Người dùng nhập tên diagram và chọn tùy chọn 
+tạo 
+6.​ Nếu chọn import, người dùng tải lên file JSON 
+7.​ Hệ thống kiểm tra tính hợp lệ của dữ liệu 
+8.​ Hệ thống tạo diagram và gán quyền owner cho 
+người dùng 
+9.​ Hệ thống chuyển hướng đến trang editor của 
+diagram vừa tạo 
+10.​Hệ thống thông báo "Tạo diagram thành công" 
+Alternative Flow 
+Xóa diagram: 
+3a. Người dùng chọn diagram và nhấn nút "Xóa" 
+4a. Hệ thống kiểm tra người dùng có phải owner không 
+5a. Hệ thống chuyển diagram vào thùng rác (soft delete) 
+6a. Hệ thống thông báo "Diagram đã được chuyển vào 
+thùng rác" 
+31 
+
+=== PDF PAGE 41 ===
+Khôi phục diagram: 
+3b. Người dùng truy cập thùng rác 
+4b. Người dùng chọn diagram và nhấn "Khôi phục" 
+5b. Hệ thống kiểm tra người dùng có phải owner không 
+6b. Hệ thống khôi phục diagram từ thùng rác 
+7b. Hệ thống thông báo "Khôi phục diagram thành công" 
+Exception 
+7a. Nếu file JSON không hợp lệ: Hệ thống thông báo 
+"File JSON không đúng định dạng" 
+4a1. Nếu người dùng không phải owner: Hệ thống thông 
+báo "Chỉ owner mới có thể xóa diagram" 
+5b1. Nếu người dùng không phải owner: Hệ thống thông 
+báo "Chỉ owner mới có thể khôi phục diagram" 
+Bảng 8. Đặc tả usecase Quản lý diagram·· 
+Usecase Thiết kế diagram: 
+Usecase name 
+Thiết kế diagram 
+Description 
+Use case cho phép người dùng thiết kế và chỉnh sửa nội 
+dung diagram bao gồm thêm/sửa/xóa các model, attribute 
+và connection thông qua giao diện trực quan. 
+Actor 
+Học viên 
+Pre-condition 
+Người dùng đã đăng nhập 
+Diagram đã được tạo 
+Người dùng có quyền truy cập và chỉnh sửa diagram 
+32 
+
+=== PDF PAGE 42 ===
+Post condition 
+Các thay đổi được lưu vào database 
+Các người dùng khác đang online nhận được cập nhật 
+realtime 
+ 
+Flow 
+Thêm Model (Table): 
+1.​ Người dùng nhấn nút "Add Model" trên canvas 
+2.​ Hệ thống tạo model mới với tên “Model” tại vị trí 
+giữa màn hình 
+3.​ Hệ thống broadcast thông tin model mới tới tất cả 
+client đang kết nối 
+4.​ Các client khác cập nhật thay đổi 
+Thêm Attribute (Field): 
+5.​ Người dùng nhấn nút "+" trên model 
+6.​ Hệ thống tạo attribute mới cho model với tên 
+“new_attribute” và kiểu dữ liệu là “VARCHAR” 
+7.​ Hệ thống broadcast attribute mới tới tất cả client 
+8.​ Các client khác cập nhật thay đổi 
+Tạo Connection (Foreign Key): 
+9.​ Người dùng chọn chuột phải một attribute là khóa 
+ngoại. 
+10.​Hệ thống hiển thị danh sách các khóa chính đang 
+có trong diagram. 
+11.​Người dùng chọn một khóa chính trong danh sách 
+12.​Hệ thống tạo connection từ khóa ngoại ánh xạ tới 
+khóa chính được chọn. 
+13.​Hệ thống broadcast connection mới tới các client 
+33 
+
+=== PDF PAGE 43 ===
+14.​Các client khác cập nhật thay đổi 
+Di chuyển Model: 
+15.​Người dùng kéo model đến vị trí mới 
+16.​Hệ thống cập nhật vị trí mới của model 
+17.​Hệ thống broadcast vị trí mới tới các client 
+18.​Các client khác cập nhật vị trí model 
+Cập nhật tên Model: 
+19.​Người dùng double-click vào tên model 
+20.​Người dùng nhập tên mới 
+21.​Người dùng nhấn Enter hoặc click ra ngoài 
+22.​Hệ thống cập nhật tên mới của model 
+23.​Hệ thống broadcast tên mới tới các client 
+24.​Các client khác cập nhật thay đổi 
+Cập nhật tên Attribute 
+25.​Người dùng double-click vào tên attribute 
+26.​Người dùng nhập tên mới 
+27.​Người dùng nhấn Enter hoặc click ra ngoài 
+28.​Hệ thống cập nhật tên attribute 
+29.​Hệ thống broadcast tên mới tới các client 
+30.​Các client khác cập nhật thay đổi 
+Thay đổi kiểu dữ liệu: 
+31.​Người dùng click vào kiểu dữ liệu của attribute 
+34 
+
+=== PDF PAGE 44 ===
+32.​Người dùng nhập kiểu dữ liệu mới 
+33.​Hệ thống cập nhật kiểu dữ liệu của attribute 
+34.​Hệ thống broadcast thay đổi tới các client 
+35.​Các client khác cập nhật thay đổi 
+Xóa Attribute: 
+36.​Người dùng nhấn nút xóa trên attribute 
+37.​Hệ thống xóa attribute và các connection liên quan 
+38.​Hệ thống broadcast thông tin xóa tới các client 
+39.​Các client khác cập nhật thay đổi 
+Xóa Model: 
+40.​Người dùng chọn model và nhấn nút xóa 
+41.​Hệ thống xóa model, tất cả attributes và 
+connections liên quan 
+42.​Hệ thống broadcast thông tin xóa tới các client 
+43.​Các client khác cập nhật thay đổi 
+Thay đổi Key Type: 
+44.​Người dùng click vào icon key bên cạnh attribute 
+45.​Hệ thống chuyển xoay vòng các loại attribute theo 
+thứ tự PRIMARY/FOREIGN/GENERAL 
+46.​Hệ thống cập nhật loại key của attribute và xóa 
+các kết nối liên quan tới attribute này. 
+47.​Hệ thống broadcast thay đổi tới các client 
+48.​Các client khác cập nhật thay đổi 
+Ngắt kết nối Foreign Key: 
+35 
+
+=== PDF PAGE 45 ===
+49.​Người dùng click vào attribute có khóa ngoại 
+50.​Người dùng nhấn nút "Disconnect"  
+51.​Hệ thống xóa connection 
+52.​Hệ thống broadcast thông tin xóa tới các client 
+53.​Các client khác cập nhật thay đổi 
+Xuất diagram: 
+54.​Người dùng click “Export diagram” 
+55.​Hệ thống hiển thị xuất dạng json hoặc dạng ảnh 
+56.​Người dùng chọn xuất dạng json 
+57.​Hệ thống tạo file json và tự động tải về máy người 
+dùng 
+Alternative Flow 
+56a. Người dùng chọn xuất dạng ảnh 
+57a. Hệ thống tạo ảnh diagram và tự động tải về máy 
+người dùng 
+Exception 
+20a. Nếu bỏ trống tên model: Hệ thống hiển thị cảnh báo 
+26a. Nếu bỏ trống tên attribute: Hệ thống hiển thị cảnh 
+báo 
+32a.  Nếu bỏ trống kiểu dữ liệu của attribute: Hệ thống 
+hiển thị cảnh báo 
+Bảng 9. Đặc tả usecase Thiết kế diagram 
+Usecase Cộng tác: 
+Usecase name 
+Cộng tác 
+36 
+
+=== PDF PAGE 46 ===
+Description 
+Use case cho phép nhiều người dùng cùng làm việc trên 
+một diagram theo thời gian thực với các mức quyền khác 
+nhau. 
+Actor 
+Học viên 
+Pre-condition 
+Người dùng có quyền chỉnh sửa diagram 
+Post condition 
+Tài khoản được thêm vào diagram với quyền phù hợp 
+37 
+
+=== PDF PAGE 47 ===
+Flow 
+Thêm Collaborator: 
+1.​ Người dùng truy cập trang diagram và nhấn 
+"Collaborators" 
+2.​ Hệ thống hiển thị danh sách cộng tác viên hiện tại 
+3.​ Người dùng nhấn "Add Collaborator" 
+4.​ Hệ thống hiển thị form nhập email  
+5.​ Người dùng nhập email 
+6.​ Hệ thống hiển thị các tài khoản được tìm thấy 
+7.​ Người dùng chọn permission (VIEW, 
+FULL_ACCESS) 
+8.​ Người dùng nhấn "Add" 
+9.​ Hệ thống thêm cộng tác viên vào danh sách 
+10.​Hệ thống hiển thị cộng tác viên mới trong danh 
+sách 
+11.​Hệ thống thông báo "Đã thêm collaborator thành 
+công" 
+Cập nhật quyền Collaborator: 
+12.​Người dùng click vào một tài khoản trong danh 
+sách cộng tác viên 
+13.​Hệ thống hiển thị các quyền gồm 
+VIEW/FULL_ACCESS 
+14.​Người dùng chọn quyền FULL_ACCESS 
+15.​Hệ thống cập nhật quyền mới của cộng tác viên 
+16.​Hệ thống thông báo "Cập nhật quyền thành công" 
+Xóa Collaborator: 
+17.​Người dùng click nút "Remove" bên cạnh một tài 
+khoản trong danh sách cộng tác viên 
+18.​Hệ thống hiển thị dialog xác nhận 
+19.​Người dùng xác nhận xóa 
+20.​Hệ thống xóa tài khoản khỏi danh sách cộng tác 
+viên 
+21.​Hệ thống thông báo "Đã xóa tài khoản" 
+22.​Hệ thống ngắt kết nối client bị xóa đang kết nối 
+vào diagram nếu có 
+38 
+
+=== PDF PAGE 48 ===
+Alternative Flow 
+14a. Người dùng chọn quyền VIEW 
+15a. Hệ thống cập nhật quyền mới của cộng tác viên 
+16a. Hệ thống thông báo "Cập nhật quyền thành công" 
+17a. Hệ thống ngắt kết nối client bị đổi quyền đang kết 
+nối vào diagram nếu có 
+Exception 
+6a. Nếu username không tồn tại: Hệ thống thông báo 
+"Không tìm thấy người dùng" 
+Bảng 10. Đặc tả usecase Cộng tác 
+Usecase Xem lịch sử thiết kế: 
+Usecase name 
+Xem lịch sử thiết kế 
+Description 
+Use case cho phép người dùng xem lại các thay đổi trong 
+thiết kế ở các phiên làm việc trong quá khứ 
+Actor 
+Học viên 
+Pre-condition 
+Người dùng đang trong trang thiết kế diagram 
+Post condition 
+Người dùng đã kết thúc ít nhất một phiên làm việc 
+Flow 
+1.​ Người dùng nhấn nút “Lịch sử” 
+2.​ Hệ thống hiển thị danh sách các phiên làm việc đã 
+kết thúc 
+3.​ Người dùng chọn một phiên để xem lịch sử 
+4.​ Hệ thống điều hướng sang trang mới với phiên 
+bản diagram tại thời điểm phiên làm việc kết thúc 
+5.​ Người dùng kết thúc phiên làm việc (tắt web) 
+6.​ Hệ thống tự động lưu lại phiên bản diagram hiện 
+tại. 
+Bảng 11. Đặc tả usecase Xem lịch sử thiết kế 
+39 
+
+=== PDF PAGE 49 ===
+Usecase Sử dụng chatbot: 
+Usecase name 
+Sử dụng chatbot 
+Description 
+Use case cho phép người dùng tương tác với AI chatbot 
+để được hỗ trợ trong quá trình thiết kế diagram 
+Actor 
+Học viên 
+Pre-condition 
+Người dùng đang trong trang editor diagram 
+Post condition 
+Người dùng nhận được câu trả lời/gợi ý từ chatbot 
+Diagram có thể được tự động cập nhật theo gợi ý của 
+chatbot 
+Flow 
+1.​ Người dùng nhấn nút "AI Assistant" hoặc icon 
+chatbot 
+2.​ Hệ thống hiển thị panel chat bên cạnh canvas 
+3.​ Người dùng nhập câu hỏi hoặc yêu cầu (vd: "Tạo 
+table User với các field cơ bản") 
+4.​ Hệ thống gửi request tới AI service với context 
+diagram hiện tại 
+5.​ AI phân tích yêu cầu và diagram hiện tại 
+6.​ AI trả về gợi ý hoặc code để thực hiện 
+7.​ Hệ thống hiển thị response trong chat 
+8.​ Nếu có suggestion code, hiển thị nút "Apply" 
+9.​ Hệ thống tự động thực hiện các thao tác (tạo 
+model, attribute,...) 
+10.​Hệ thống thông báo "Đã áp dụng gợi ý của AI" 
+40 
+
+=== PDF PAGE 50 ===
+Exception 
+4a. Nếu API AI không khả dụng: Hệ thống thông báo 
+"Chatbot tạm thời không khả dụng" 
+6a. Nếu gợi ý không hợp lệ: Hệ thống không hiển thị nút 
+"Apply" 
+Bảng 12. Đặc tả usecase Sử dụng chatbot 
+​
+Xem dữ liệu thống kê hệ thống: 
+Usecase name 
+Xem dữ liệu thống kê hệ thống 
+Description 
+Use case cho phép người dùng xem dữ liệu thống kê tổng 
+quan của hệ thống 
+Actor 
+Quản trị viên 
+Pre-condition 
+Người dùng đã đăng nhập tài khoản admin 
+Post condition 
+Người dùng xem được các số liệu thống kê trên giao diện 
+Flow 
+1.​ Người dùng click vào nút Thống kê trên thanh 
+điều hướng 
+2.​ Hệ thống điều hướng tới trang thống kê bao gồm 
+các số liệu cơ bản: số lượng tài khoản, số lượng 
+diagram, các số liệu liên quan tới chatbot (token, 
+thời gian phản hồi,...) 
+Bảng 13. Đặc tả usecase Xem dữ liệu thống kê hệ thống 
+41 
+
+=== PDF PAGE 51 ===
+4.3. Phân tích yêu cầu phi chức năng 
+ 
+Hình 17. Sơ đồ yêu cầu phi chức năng 
+4.4. Phân tích sơ đồ lớp 
+ 
+Hình 18. Sơ đồ lớp thực thể 
+​
+Mô tả các lớp thực thể trong hệ thống: 
+-​
+Account: Quản lý thông tin người dùng, xác thực và phân quyền. Xử lý đăng ký, 
+đăng nhập, quản lý profile. 
+-​
+Collaboration: Quản lý quyền truy cập và chia sẻ diagram. Xử lý việc mời thành 
+viên, phân quyền chỉnh sửa/xem, và theo dõi hoạt động cộng tác real-time. 
+-​
+Diagram: Quản lý metadata của diagram như tên, mô tả, ngày tạo, người tạo.  
+-​
+Database: Đại diện cho schema cơ sở dữ liệu được thiết kế. Quản lý thông tin 
+database type (MySQL, PostgreSQL, etc.), charset, collation và các config chung. 
+-​
+Model: Đại diện cho các bảng/entities trong ERD. Lưu trữ thông tin về tên bảng, 
+vị trí trên canvas, màu sắc hiển thị và các thuộc tính của entity. 
+-​
+Field: Đại diện cho các cột/attributes của bảng. Quản lý tên field, kiểu dữ liệu,... 
+-​
+Connection: Đại diện cho sự ánh xạ giữa các bảng với nhau. 
+-​
+Migration: Quản lý các versions lịch sử thay đổi schema.. 
+-​
+Chat: Quản lý thông tin chat của user với chatbot, bao gồm tin nhắn user, phản hồi 
+của chatbot và các thống kê liên quan. 
+42 
+
+=== PDF PAGE 52 ===
+​
+Mối quan hệ giữa các lớp: 
+-​
+Collaboration ↔ Account: Mỗi account có thể tham gia nhiều nhóm làm việc khác 
+nhau, quan hệ n-1. 
+-​
+Collaboration ↔ Diagram: Mỗi diagram có thể có nhiều người tham gia với các 
+quyền khác nhau, quan hệ n-1. 
+-​
+Diagram ↔ Database: Database là một loại diagram, thiết kế kế thừa với mục đích 
+mở rộng hệ thống ra nhiều loại diagram khác nhau. 
+-​
+Database ↔ Model: Database chứa nhiều models/tables, quan hệ 1-n. 
+-​
+Model ↔ Field: Model chứa nhiều fields/columns, quan hệ 1-n. 
+-​
+Field ↔ Connection: Thuộc tính của bảng này có thể ánh xạ tới thuộc tính của một 
+bảng khác nên Field có thể có nhiều Connection, quan hệ 1-n. 
+-​
+Diagram ↔ Migration: Mỗi diagram có nhiều phiên bản khác nhau qua thời gian, 
+quan hệ 1-n. 
+-​
+Diagram ↔ Chat: Mỗi diagram có nhiều lượt chat giữa user và chatbot, quan hệ 
+1-n. 
+​
+Từ cơ sở sơ đồ lớp trên, tách thành 3 nhóm lớp nhỏ hơn tương ứng với các service 
+quản lý tài khoản, quản lý diagram và chatbot như sau: 
+ 
+Hình 19. Sơ đồ lớp sau khi chia services 
+-​
+Account Service: chỉ gồm lớp Account để quản lý thông tin tài khoản của toàn hệ 
+thống. 
+-​
+Diagram Service: gồm các lớp liên quan đến thông tin diagram, quyền truy cập 
+làm việc nhóm. 
+-​
+Chatbot Service: chỉ gồm lớp Chat để quản lý các metrics thống kê liên quan tới 
+chatbot. 
+43 
+
+=== PDF PAGE 53 ===
+4.5. Thiết kế cơ sở dữ liệu hệ thống  
+ 
+Hình 20. Thiết kế cơ sở dữ liệu 
+Bảng Account: 
+Tên trường 
+Kiểu dữ liệu 
+Mô tả 
+id 
+BIGINT (PK) 
+Khóa chính, ID duy nhất của 
+tài khoản 
+username 
+VARCHAR 
+(UNIQUE) 
+Tên đăng nhập, phải là duy 
+nhất 
+password 
+VARCHAR 
+Mật khẩu đã mã hóa 
+first_name 
+VARCHAR 
+Tên của người dùng 
+last_name 
+VARCHAR 
+Họ của người dùng 
+email 
+VARCHAR 
+Địa chỉ email 
+googleId 
+VARCHAR 
+ID Google (đăng nhập bằng 
+Google) 
+picture 
+VARCHAR 
+URL ảnh đại diện 
+role 
+VARCHAR 
+Vai trò người dùng 
+(STUDENT, ADMIN) 
+created_at 
+TIMESTAMP 
+Thời điểm tạo tài khoản 
+updated_at 
+TIMESTAMP 
+Thời điểm cập nhật cuối 
+Bảng 14. Giải thích các trường của bảng Account 
+44 
+
+=== PDF PAGE 54 ===
+Bảng Collaboration  
+Tên trường 
+Kiểu dữ liệu 
+Mô tả 
+id 
+BIGINT (PK) 
+Khóa chính 
+type 
+VARCHAR (ENUM) 
+Loại cộng tác: OWNER (chủ 
+sở hữu), PARTICIPANTS 
+(người tham gia) 
+permission 
+VARCHAR (ENUM) 
+Quyền hạn: VIEW (xem), 
+COMMENT (bình luận), EDIT 
+(chỉnh sửa), FULL_ACCESS 
+(toàn quyền) 
+is_active 
+BOOLEAN 
+Trạng thái hoạt động của quyền 
+cộng tác 
+expires_at 
+TIMESTAMP 
+Thời điểm hết hạn quyền truy 
+cập 
+username 
+VARCHAR 
+Tên người dùng được chia sẻ 
+diagram_id 
+BIGINT (FK) 
+Khóa ngoại tham chiếu đến 
+bảng Diagram 
+created_at 
+TIMESTAMP 
+Thời điểm tạo 
+updated_at 
+TIMESTAMP 
+Thời điểm cập nhật 
+Bảng 15. Giải thích các trường của bảng Collaboration 
+Bảng Diagram 
+Tên trường 
+Kiểu dữ liệu 
+Mô tả 
+id 
+BIGINT (PK) 
+Khóa chính 
+name 
+VARCHAR 
+Tên diagram 
+description 
+VARCHAR 
+Mô tả diagram 
+is_deleted 
+BOOLEAN 
+Đánh dấu diagram đã xóa 
+(soft delete) 
+created_at 
+TIMESTAMP 
+Thời điểm tạo 
+updated_at 
+TIMESTAMP 
+Thời điểm cập nhật 
+45 
+
+=== PDF PAGE 55 ===
+deleted_at 
+TIMESTAMP 
+Thời điểm xóa (nếu có) 
+Bảng 16. Giải thích các trường của bảng Diagram 
+Bảng DatabaseDiagram  
+Tên trường 
+Kiểu dữ liệu 
+Mô tả 
+id 
+BIGINT (PK, FK) 
+Khóa chính, đồng thời là 
+khóa ngoại tham chiếu 
+Diagram 
+version 
+VARCHAR 
+Phiên bản database (MySQL 
+8.0, PostgreSQL 14, etc.) 
+charset 
+VARCHAR 
+Bộ ký tự (utf8mb4, etc.) 
+collation 
+VARCHAR 
+Collation 
+(utf8mb4_unicode_ci, etc.) 
+last_snapshot_has
+h 
+VARCHAR 
+Hash của snapshot cuối cùng 
+để so sánh thay đổi 
+Bảng 17. Giải thích các trường của bảng DatabaseDiagram 
+Bảng Model  
+Tên trường 
+Kiểu dữ liệu 
+Mô tả 
+id 
+VARCHAR (PK) 
+Khóa chính (UUID) 
+node_id 
+VARCHAR 
+ID của node trong React 
+Flow 
+name 
+VARCHAR 
+Tên bảng 
+position_x 
+DOUBLE 
+Tọa độ X trên canvas 
+position_y 
+DOUBLE 
+Tọa độ Y trên canvas 
+database_diagram
+_id 
+BIGINT (FK) 
+Khóa ngoại tham chiếu 
+DatabaseDiagram 
+created_at 
+TIMESTAMP 
+Thời điểm tạo 
+updated_at 
+TIMESTAMP 
+Thời điểm cập nhật 
+name_updated_at 
+TIMESTAMP 
+Thời điểm cập nhật tên 
+46 
+
+=== PDF PAGE 56 ===
+position_updated_a
+t 
+TIMESTAMP 
+Thời điểm di chuyển vị trí 
+Bảng 18. Giải thích các trường của bảng Model 
+Bảng Attribute  
+Tên trường 
+Kiểu dữ liệu 
+Mô tả 
+id 
+VARCHAR (PK) 
+Khóa chính (UUID) 
+name 
+VARCHAR 
+Tên cột 
+data_type 
+VARCHAR 
+Kiểu dữ liệu (INT, 
+VARCHAR, TEXT, etc.) 
+length 
+INTEGER 
+Độ dài (cho VARCHAR, 
+CHAR) 
+is_primary_key 
+BOOLEAN 
+Có phải khóa chính không 
+is_foreign_key 
+BOOLEAN 
+Có phải khóa ngoại không 
+attribute_order 
+INTEGER 
+Thứ tự hiển thị cột trong 
+bảng 
+model_id 
+VARCHAR (FK) 
+Khóa ngoại tham chiếu 
+Model 
+name_updated_at 
+TIMESTAMP 
+Thời điểm cập nhật tên 
+type_updated_at 
+TIMESTAMP 
+Thời điểm thay đổi kiểu dữ 
+liệu 
+key_type_updated_
+at 
+TIMESTAMP 
+Thời điểm thay đổi loại khóa 
+(PK, FK) 
+Bảng 19. Giải thích các trường của bảng Attribute 
+Bảng Connection 
+Tên trường 
+Kiểu dữ liệu 
+Mô tả 
+id 
+BIGINT (PK) 
+Khóa chính 
+foreign_key_name 
+VARCHAR 
+Tên ràng buộc foreign key 
+47 
+
+=== PDF PAGE 57 ===
+target_attribute_id 
+VARCHAR 
+ID của attribute đích (được 
+tham chiếu) 
+attribute_id 
+BIGINT (FK) 
+Khóa ngoại tham chiếu 
+Attribute (cột nguồn) 
+target_model_id 
+VARCHAR (FK) 
+Khóa ngoại tham chiếu 
+Model (bảng đích) 
+Bảng 20. Giải thích các trường của bảng Connection 
+Bảng Chat  
+Tên trường 
+Kiểu dữ liệu 
+Mô tả 
+id 
+BIGINT (PK) 
+Khóa chính 
+input_text 
+TEXT 
+Nội dung câu hỏi của người 
+dùng 
+output_text 
+TEXT 
+Câu trả lời từ AI 
+input_tokens 
+INT 
+Số token đầu vào 
+output_tokens 
+INT 
+Số token đầu ra 
+total_time_ms 
+FLOAT 
+Tổng thời gian xử lý 
+(milliseconds) 
+status 
+VARCHAR 
+Trạng thái (SUCCESS, 
+ERROR, etc.) 
+diagram_id 
+BIGINT (FK) 
+Khóa ngoại tham chiếu 
+Diagram 
+created_at 
+TIMESTAMP 
+Thời điểm tạo 
+Bảng 21. Giải thích các trường của bảng Chat 
+Bảng Migration 
+Tên trường 
+Kiểu dữ liệu 
+Mô tả 
+id 
+BIGINT (PK) 
+Khóa chính 
+48 
+
+=== PDF PAGE 58 ===
+username 
+VARCHAR 
+Người thực hiện thay đổi 
+snapshot_json 
+TEXT 
+JSON chứa toàn bộ dữ liệu 
+diagram tại thời điểm đó 
+snapshot_hash 
+VARCHAR 
+Hash để so sánh và phát 
+hiện thay đổi 
+database_diagram
+_id 
+BIGINT (FK) 
+Khóa ngoại tham chiếu 
+DatabaseDiagram 
+created_at 
+TIMESTAMP 
+Thời điểm tạo snapshot 
+Bảng 22. Giải thích các trường của bảng Migration 
+ 
+Hình 21. Thiết kế cơ sở dữ liệu sau khi phân tách services 
+49 
+
+=== PDF PAGE 59 ===
+4.6. Thiết kế sơ đồ tuần tự cho từng chức năng 
+Sơ đồ tuần tự chức năng Đăng nhập: 
+ 
+Hình 22. Sơ đồ tuần tự chức năng đăng nhập 
+50 
+
+=== PDF PAGE 60 ===
+Sơ đồ tuần tự chức năng Quản lý diagram 
+ 
+Hình 23. Sơ đồ tuần tự chức năng quản lý diagram 
+ 
+Hình 24. Sơ đồ tuần tự chức năng quản lý diagram 
+51 
+
+=== PDF PAGE 61 ===
+ 
+ 
+Hình 25. Sơ đồ tuần tự chức năng quản lý diagram 
+ 
+52 
+
+=== PDF PAGE 62 ===
+Sơ đồ tuần tự chức năng Thiết kế diagram 
+ 
+Hình 26. Sơ đồ tuần tự chức năng thiết kế diagram 
+ 
+53 
+
+=== PDF PAGE 63 ===
+ 
+Hình 27. Sơ đồ tuần tự chức năng thiết kế diagram 
+ 
+Hình 28. Sơ đồ tuần tự chức năng thiết kế diagram 
+54 
+
+=== PDF PAGE 64 ===
+ 
+ 
+Hình 29. Sơ đồ tuần tự chức năng thiết kế diagram 
+ 
+Hình 30. Sơ đồ tuần tự chức năng thiết kế diagram 
+55 
+
+=== PDF PAGE 65 ===
+ 
+Hình 31. Sơ đồ tuần tự chức năng thiết kế diagram 
+ 
+Hình 32. Sơ đồ tuần tự chức năng thiết kế diagram 
+ 
+56 
+
+=== PDF PAGE 66 ===
+Sơ đồ tuần tự chức năng Cộng tác 
+ 
+Hình 33. Sơ đồ tuần tự chức năng cộng tác 
+57 
+
+=== PDF PAGE 67 ===
+ 
+Hình 34. Sơ đồ tuần tự chức năng cộng tác 
+ 
+Hình 35. Sơ đồ tuần tự chức năng cộng tác 
+58 
+
+=== PDF PAGE 68 ===
+Sơ đồ tuần tự chức năng Xem lịch sử: 
+ 
+Hình 36. Sơ đồ tuần tự chức năng xem lịch sử 
+ 
+59 
+
+=== PDF PAGE 69 ===
+ 
+Hình 37. Sơ đồ tuần tự chức năng xem lịch sử 
+Sơ đồ tuần tự chức năng Sử dụng chatbot: 
+ 
+Hình 38. Sơ đồ tuần tự chức năng sử dụng chatbot 
+ 
+60 
+
+=== PDF PAGE 70 ===
+Sơ đồ tuần tự chức năng Xem thống kê dữ liệu hệ thống: 
+ 
+Hình 39. Sơ đồ tuần tự chức năng sử dụng chatbot 
+4.7. Kết luận 
+​
+Như vậy, Chương 4 đã trình bày một cách chi tiết và có hệ thống các kịch bản use 
+case cho từng chức năng chính của ứng dụng. Thông qua việc phân tích các kịch bản này, 
+chương đã làm rõ luồng tương tác giữa người dùng và hệ thống, đồng thời thể hiện đầy 
+đủ các biểu đồ tuần tự, biểu đồ cơ sở dữ liệu cũng như các lớp phân tích của hệ thống. 
+Những nội dung này góp phần giúp làm rõ kiến trúc tổng thể, cách thức hoạt động và mối 
+quan hệ giữa các thành phần trong ứng dụng, tạo cơ sở cho việc triển khai và phát triển 
+hệ thống ở các giai đoạn tiếp theo.
+ 
+61 
+
+=== PDF PAGE 71 ===
+CHƯƠNG 5: CÀI ĐẶT VÀ KIỂM THỬ HỆ THỐNG 
+5.1. Kiến trúc hệ thống​
+ 
+​
+Hệ thống được triển khai theo kiến trúc microservices, bao gồm ba service chính, mỗi 
+service đảm nhiệm một nhóm nghiệp vụ riêng biệt và được thiết kế hoạt động độc lập, 
+không phụ thuộc hay trao đổi dữ liệu trực tiếp với các service còn lại. 
+​
+Thứ nhất là Account Service, chịu trách nhiệm quản lý toàn bộ các nghiệp vụ liên 
+quan đến tài khoản người dùng. Service này thực hiện các chức năng như đăng ký, đăng 
+nhập, quản lý thông tin cá nhân, phân quyền và xác thực người dùng. Diagram Service, 
+phụ trách các nghiệp vụ liên quan đến việc quản lý và thiết kế diagram. Service này xử lý 
+các chức năng như tạo mới, chỉnh sửa, lưu trữ và truy xuất diagram, cũng như các thao 
+tác nghiệp vụ phục vụ cho quá trình thiết kế. Chatbot Service, chịu trách nhiệm quản lý 
+dữ liệu hội thoại và các nghiệp vụ liên quan đến chatbot. Service này lưu trữ lịch sử trò 
+chuyện, xử lý yêu cầu tương tác với chatbot.  
+ 
+Hình 40. Mô hình kiến trúc hệ thống 
+62 
+
+=== PDF PAGE 72 ===
+​
+Bên cạnh các service nghiệp vụ chính, hệ thống còn được bổ sung các thành phần 
+phụ trợ nhằm hỗ trợ vận hành và quản lý hệ thống một cách hiệu quả. API Gateway đóng 
+vai trò là điểm truy cập duy nhất của hệ thống, tiếp nhận toàn bộ request từ phía client, 
+thực hiện các chức năng như định tuyến, kiểm soát truy cập và bảo mật trước khi chuyển 
+tiếp yêu cầu đến các service tương ứng. Discovery Server được sử dụng để quản lý và tự 
+động cập nhật địa chỉ của các service, giúp các thành phần trong hệ thống có thể được mở 
+rộng hoặc thay đổi mà không cần cấu hình thủ công. Ngoài ra, Redis Cache được tích 
+hợp để lưu trữ tạm thời thông tin đăng nhập và các dữ liệu xác thực của người dùng, giúp 
+giảm tải cho hệ thống và cải thiện hiệu năng truy cập. 
+​
+Theo đó, môi trường triển khai được lựa chọn cụ thể như sau: 
+-​
+Ngôn ngữ lập trình: Sử dụng Java, JavaScript và Python. 
+-​
+IDE: Visual Studio Code (VSCode) được dùng làm môi trường phát triển chính, 
+Kaggle được sử dụng cho thử nghiệm, xử lý dữ liệu, triển khai mô hình. 
+-​
+Cơ sở dữ liệu: MySQL. 
+-​
+Xây dựng luồng dữ liệu: N8n được sử dụng để thiết kế và tự động hóa các luồng 
+xử lý dữ liệu giữa các hệ thống, Google Sheet đóng vai trò lưu trữ trung gian, tổng 
+hợp và theo dõi dữ liệu một cách trực quan. 
+5.2. Thử nghiệm và đánh giá 
+ 
+Hình 41. Giao diện người dùng trang quản lý diagram 
+63 
+
+=== PDF PAGE 73 ===
+ 
+Hình 42. Giao diện người dùng trang thiết kế diagram 
+ 
+Hình 43. Giao diện người dùng quản lý cộng tác 
+ 
+64 
+
+=== PDF PAGE 74 ===
+ 
+Hình 44. Giao diện người dùng danh sách lịch sử 
+ 
+ 
+Hình 45. Giao diện người dùng trang thống kê dữ liệu hệ thống 
+5.3. Kết luận 
+​
+Chương 5 đã trình bày chi tiết quá trình cài đặt và kiểm thử hệ thống, từ cấu trúc dự 
+án, các thành phần frontend và backend, cho đến giao diện người dùng. Kết quả kiểm thử 
+cho thấy hệ thống hoạt động ổn định, đáp ứng được các yêu cầu nghiệp vụ đã đặt ra. 
+Những kết quả này là cơ sở để đưa ra các kết luận và định hướng phát triển trong chương 
+cuối cùng.
+ 
+65 
+
+=== PDF PAGE 75 ===
+CHƯƠNG 6: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN 
+6.1. Kết luận 
+​
+Đồ án đã nghiên cứu và xây dựng thành công hệ thống hỗ trợ thiết kế cơ sở dữ liệu sử 
+dụng mô hình ngôn ngữ lớn, đáp ứng nhu cầu tự động hóa và tối ưu hóa quy trình thiết kế 
+CSDL trong môi trường phát triển phần mềm hiện đại. Hệ thống kết hợp công nghệ web 
+tiên tiến với trí tuệ nhân tạo, tạo ra một công cụ mạnh mẽ giúp các nhà phát triển thiết kế 
+cơ sở dữ liệu nhanh chóng và chính xác hơn. 
+​
+Về mặt công nghệ, đồ án đã triển khai thành công kiến trúc microservices với ba 
+services chính là Account Service, Diagram Service và Chatbot Service. Frontend được 
+xây dựng bằng ReactJS kết hợp React Flow, tạo ra giao diện trực quan cho phép người 
+dùng thiết kế ERD một cách dễ dàng thông qua drag-and-drop. Backend sử dụng Spring 
+Boot đảm bảo tính ổn định và khả năng mở rộng của hệ thống, trong khi MySQL được sử 
+dụng để lưu trữ dữ liệu một cách tin cậy. 
+​
+Điểm nổi bật của đồ án là việc tích hợp và fine-tune mô hình Llama-3.1-8B-Instruct 
+sử dụng kỹ thuật QLoRA, giúp tạo ra một trợ lý AAI thông minh có khả năng hiểu ngữ 
+cảnh nghiệp vụ và đưa ra các gợi ý thiết kế phù hợp. Quá trình xây dựng dữ liệu huấn 
+luyện thông qua N8N workflow và việc sử dụng Unsloth framework đã tối ưu hóa hiệu 
+quả huấn luyện, giảm thiểu thời gian và tài nguyên cần thiết. Kết quả đánh giá cho thấy 
+mô hình sau khi fine-tune có khả năng sinh ERD từ mô tả bằng ngôn ngữ tự nhiên với độ 
+chính xác cao, đồng thời có thể tư vấn và giải đáp các câu hỏi liên quan đến thiết kế cơ sở 
+dữ liệu. 
+​
+Hệ thống đã đạt được các mục tiêu đề ra, bao gồm khả năng tạo và chỉnh sửa diagram 
+trực quan, tích hợp chatbot AI hỗ trợ thiết kế, quản lý phiên bản và lịch sử thay đổi, cũng 
+như hỗ trợ cộng tác real-time giữa nhiều người dùng. Những kết quả này chứng minh tính 
+khả thi và hiệu quả của việc áp dụng công nghệ AI vào quy trình thiết kế cơ sở dữ liệu, 
+mở ra hướng đi mới cho việc phát triển các công cụ hỗ trợ lập trình viên trong tương lai. 
+6.2. Các hạn chế và hướng phát triển 
+​
+Mặc dù đã đạt được nhiều kết quả tích cực, hệ thống vẫn còn một số hạn chế cần 
+khắc phục. Thứ nhất, mô hình LLM hiện tại mới chỉ được fine-tune trên một lượng dữ 
+liệu hạn chế, do đó khả năng xử lý các trường hợp phức tạp hoặc các domain đặc thù còn 
+chưa thực sự tối ưu. Việc mở rộng và đa dạng hóa bộ dữ liệu huấn luyện là cần thiết để 
+nâng cao chất lượng gợi ý của AI. Thứ hai, hệ thống hiện tại chỉ hỗ trợ thiết kế ERD cho 
+cơ sở dữ liệu quan hệ, chưa mở rộng sang các loại cơ sở dữ liệu khác như NoSQL 
+(MongoDB, Cassandra) hay graph database. Điều này hạn chế phạm vi ứng dụng của 
+công cụ trong các dự án sử dụng công nghệ cơ sở dữ liệu đa dạng. Thứ ba, tính năng 
+cộng tác real-time mặc dù đã được triển khai nhưng vẫn còn một số vấn đề về đồng bộ 
+66 
+
+=== PDF PAGE 76 ===
+hóa khi có quá nhiều người dùng thao tác đồng thời trên cùng một diagram. Cần có cơ 
+chế giải quyết xung đột triệt để hơn để đảm bảo tính nhất quán của dữ liệu. 
+​
+Dựa trên những kết quả đạt được và các hạn chế hiện tại, đồ án có thể được phát triển 
+theo các hướng sau. Về mô hình AI, cần tiếp tục thu thập và mở rộng bộ dữ liệu huấn 
+luyện, bao gồm cả các tình huống thực tế từ các dự án trong ngành. Về tính năng, hệ 
+thống cần được mở rộng để hỗ trợ nhiều loại cơ sở dữ liệu khác nhau, đặc biệt là NoSQL 
+và các database chuyên dụng. Tích hợp thêm tính năng tự động sinh code migration 
+scripts cho các framework phổ biến như Django ORM, Sequelize, TypeORM, giúp việc 
+triển khai cơ sở dữ liệu trở nên thuận tiện hơn. Về hiệu suất và khả năng mở rộng, cần tối 
+ưu hóa thuật toán rendering cho các diagram lớn. Nghiên cứu triển khai hệ thống trên 
+cloud platform với khả năng auto-scaling để đáp ứng nhu cầu sử dụng tăng cao. 
+ 
+ 
+67 
+
+=== PDF PAGE 77 ===
+DANH MỤC TÀI LIỆU THAM KHẢO 
+ [1] Pivotal Software, "Spring Framework," [Online]. Available: https://spring.io/. 
+[2]  Meta, "ReactJS," [Online]. Available: https://react.dev/. 
+[3] webkid, "React Flow - A library for building node-based editors and interactive 
+diagrams," [Online]. Available: https://reactflow.dev/. [Accessed December 
+2024]. 
+[4] C. Richardson, "Microservices Patterns: With examples in Java," Manning 
+Publications, 2018. 
+[5] Meta AI, "Llama 3.1 - Open Foundation and Fine-Tuned Chat Models," 
+[Online]. 
+Available: 
+https://ai.meta.com/blog/meta-llama-3-1/. 
+[Accessed 
+December 2024]. 
+[6] E. J. Hu et al., "LoRA: Low-Rank Adaptation of Large Language Models," 
+arXiv preprint arXiv:2106.09685, 2021. 
+[7] T. Dettmers et al., "QLoRA: Efficient Finetuning of Quantized LLMs," arXiv 
+preprint arXiv:2305.14314, 2023. 
+[8] Unsloth AI, "Unsloth - Make LLM Fine-tuning 2-5x faster," [Online]. 
+Available: https://unsloth.ai/. [Accessed December 2024]. 
+[9] R. Elmasri and S. B. Navathe, "Fundamentals of Database Systems," 7th ed., 
+Pearson, 2015. 
+[10] Hugging 
+Face, 
+"Transformers 
+Documentation," 
+[Online]. 
+Available: 
+https://huggingface.co/docs/transformers/. [Accessed December 2024]. 
+[11] diagrams.net, "About draw.io," [Online]. Available: https://www.diagrams.net/. 
+[12] Mermaid, "Mermaid - Diagramming and charting tool," [Online]. Available: 
+https://mermaid.js.org/ 
+[13] Oracle 
+Corporation, 
+"MySQL 
+Workbench," 
+[Online]. 
+Available: 
+https://www.mysql.com/products/workbench/ 
+[14] Oracle Corporation, "MySQL 8.0 Reference Manual," [Online]. Available: 
+https://dev.mysql.com/doc/refman/8.0/. 
+68 
+
+=== PDF PAGE 78 ===
+[15] Internet Engineering Task Force (IETF), "RFC 6455 - The WebSocket 
+Protocol," 
+December 
+2011. 
+[Online]. 
+Available: 
+https://datatracker.ietf.org/doc/html/rfc6455 
+[16] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, Ł. 
+Kaiser, and I. Polosukhin, "Attention is all you need," in Advances in neural 
+information processing systems, 2017, pp. 5998-6008. 
+[17] Kaggle Inc., "Kaggle: Your Machine Learning and Data Science Community," 
+[Online]. Available: https://www.kaggle.com/ 
+[18] T. Dettmers, "bitsandbytes," [Online]. Available: 
+https://github.com/TimDettmers/bitsandbytes 
+[19] Hugging Face, "PEFT: State-of-the-art Parameter-Efficient Fine-Tuning," 
+[Online]. Available: https://github.com/huggingface/peft  
+[20] Weights & Biases, "Weights & Biases – Developer tools for ML," [Online]. 
+Available: https://wandb.ai/ 
+[21] n8n GmbH, "n8n - Workflow automation tool," [Online]. Available: 
+https://n8n.io/  
+[22] K. Papineni, S. Roukos, T. Ward, and W.-J. Zhu, "BLEU: a method for 
+automatic evaluation of machine translation," in Proceedings of the 40th annual 
+meeting of the Association for Computational Linguistics, 2002, pp. 311-318. 
+ 
+ 
+ 
+69 

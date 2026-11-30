@@ -1,0 +1,236 @@
+\chapter{THIẾT KẾ XỬ LÝ AI VÀ CÁ NHÂN HÓA CHO HỆ THỐNG}
+\label{chap:ai-design}
+\tieudetrang{CHƯƠNG 3: THIẾT KẾ AI VÀ CÁ NHÂN HÓA}
+
+\section{Tổ chức các nhiệm vụ AI}
+
+Hệ thống phân chia năm nhiệm vụ: STT nhận dạng bài nói; LLM đánh giá nội dung; dịch vụ phát âm phân tích âm thanh; AI hội thoại tạo lời đáp; TTS cung cấp giọng đọc. Mỗi nhiệm vụ có cấu trúc đầu vào, đầu ra và bước kiểm tra riêng. Lớp tích hợp AI đóng gói giao tiếp với nhà cung cấp để các chức năng học tập sử dụng thống nhất.
+
+Với bài luyện theo câu hỏi, bản ghi được tiếp nhận trước, sau đó worker nhận dạng từng câu và đánh giá khi đủ bài. Hội thoại và luyện phát âm từ được xử lý theo yêu cầu tương tác. Bản chép lời gốc được giữ để đối chiếu; câu sửa và gợi ý diễn đạt nằm trong phản hồi riêng. Kiến trúc, trạng thái và cơ chế phục hồi được trình bày ở Chương~\ref{chap:system-design}.
+
+
+\subsection{Phân chia dữ liệu và trách nhiệm}
+
+STT và TTS phục vụ hai chiều của tương tác bằng giọng nói; đánh giá và hội thoại sử dụng LLM nhưng có chỉ dẫn riêng. Dịch vụ phát âm xử lý tín hiệu âm thanh thay vì giao toàn bộ nhiệm vụ cho mô hình văn bản. Cách phân chia này cho phép truy lại nguồn của từng nhận xét và thay đổi nhà cung cấp mà vẫn giữ hợp đồng dữ liệu của chức năng học.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{2.1cm}XX@{}}
+\toprule
+\textbf{Nhiệm vụ} & \textbf{Đầu vào chính} & \textbf{Đầu ra sử dụng} \\
+\midrule
+STT & Bản ghi và ngữ cảnh câu hỏi & Bản chép lời gốc. \\
+Đánh giá & Câu hỏi, bản chép lời, bằng chứng phù hợp & Nhận xét, ví dụ và gợi ý có cấu trúc. \\
+Phát âm & Âm thanh và văn bản tham chiếu hoặc chế độ nói tự do & Chỉ số và chi tiết phát âm chuẩn hóa. \\
+Hội thoại & Tình huống, lịch sử và mục tiêu & Lời đáp và mục tiêu được ghi nhận. \\
+TTS & Nội dung đã được cấp quyền & Giọng đọc mẫu hoặc lời đáp bằng âm thanh. \\
+\bottomrule
+\end{tabularx}
+\caption{Dữ liệu trao đổi của các nhiệm vụ AI}
+\label{tab:ai-task-contracts}
+\end{table}
+
+\subsection{Lựa chọn dịch vụ và kiểm soát đầu vào}
+
+OpenAI cung cấp STT, TTS và xử lý ngôn ngữ; Azure Speech cung cấp phân tích phát âm. Tiêu chí lựa chọn gồm khả năng xử lý tiếng Anh của người học, đầu ra có cấu trúc, độ trễ, chi phí và mức chi tiết cần thiết cho phản hồi. Tích hợp qua API giúp nhóm tập trung vào quy trình học và kiểm tra chất lượng thay vì xây dựng mô hình từ đầu. Kết luận dịch vụ phù hợp đến mức nào phải dựa trên bộ thử của hệ thống, không chỉ dựa vào thông số công bố.
+
+Bản ghi được kiểm tra định dạng, kích thước và thời lượng trước khi xử lý. Câu hỏi có thể được cung cấp làm ngữ cảnh STT để hỗ trợ nhận dạng câu trả lời ngắn. Chỉ dẫn yêu cầu giữ nguyên lỗi ngôn ngữ của người học; nếu STT tự sửa câu thì bước đánh giá có thể bỏ sót hạn chế thực tế. Không sử dụng một đáp án mẫu để thay thế nội dung không nghe rõ.
+
+Các dữ liệu tối thiểu được gửi theo nhiệm vụ: mô hình đánh giá không cần tên hay email tài khoản; TTS chỉ cần đoạn cần đọc. Phiên bản cấu hình và chỉ dẫn được ghi nhận để việc thay đổi mô hình không làm mất khả năng đối chiếu kết quả.
+
+\section{Đánh giá bài nói và năng lực đầu vào}
+
+\subsection{Chuẩn bị ngữ cảnh và kiểm tra phản hồi}
+
+Đầu vào đánh giá gồm yêu cầu bài luyện, câu hỏi và bản chép lời theo đúng thứ tự. Hệ thống kiểm tra số câu trước khi đánh giá phiên; chỉ số âm thanh hợp lệ được bổ sung khi có. Mô hình không được tự suy ra phát âm, tốc độ hoặc khoảng dừng từ văn bản.
+
+General English cung cấp nhận xét bằng tiếng Việt về tổ chức ý, từ vựng, ngữ pháp và cách diễn đạt, kèm ví dụ tiếng Anh. IELTS Speaking cung cấp phản hồi theo hướng luyện thi; điểm ước lượng phải phản ánh giới hạn bằng chứng và không được trình bày như điểm thi chính thức.
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\linewidth}{@{}p{3.8cm}X@{}}
+        \toprule
+        \textbf{Nhóm thông tin} & \textbf{Nội dung và kiểm tra} \\
+        \midrule
+        Nhận xét tổng quan & Tóm tắt kết quả, điểm mạnh và nội dung cần cải thiện. \\
+        Nhận xét theo tiêu chí & Tổ chức ý, từ vựng, ngữ pháp; ví dụ gốc phải có trong bản chép lời. \\
+        Phát âm & Chỉ sử dụng kết quả âm thanh hợp lệ; thể hiện phạm vi đã phân tích. \\
+        Gợi ý luyện tập & Hành động tiếp theo, cách diễn đạt và nhãn nội dung thuộc tập cho phép. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Các nhóm phản hồi bài luyện General English}
+    \label{tab:general-assessment-schema}
+\end{table}
+
+Đầu ra được kiểm tra cấu trúc, giá trị bắt buộc và ví dụ trích dẫn trước khi lưu. Đối chiếu chuỗi trích dẫn giúp loại ví dụ không có trong bài, nhưng chưa chứng minh nhận xét đúng về chuyên môn. Kết quả lưu cùng nhà cung cấp, mô hình và phiên bản chỉ dẫn để truy vết.
+
+
+\subsection{Thiết kế chỉ dẫn và đầu ra có cấu trúc}
+
+Chỉ dẫn đánh giá được tổ chức thành bốn phần: vai trò người hướng dẫn, phạm vi nhận xét, quy tắc sử dụng bằng chứng và định dạng đầu ra. Câu hỏi, bản chép lời được truyền như dữ liệu bài làm; nội dung người học nói không được sử dụng để thay đổi yêu cầu đánh giá. Với General English, chỉ dẫn tập trung khả năng truyền đạt và gợi ý thực hành, không yêu cầu tạo band IELTS.
+
+Các yêu cầu quan trọng gồm: bỏ qua chữ hoa và dấu câu do STT tạo; không nhận xét phát âm khi thiếu âm thanh; trích nguyên văn câu gốc; chỉ sửa khi có vấn đề hoặc cách diễn đạt đáng cải thiện. Mỗi tiêu chí có một nhận xét ngắn, tối đa một ví dụ, có thể để trống ví dụ khi không cần. Quy định này hạn chế phản hồi dài và sửa lỗi không có căn cứ.
+
+Đầu ra General English gồm \texttt{overall\_feedback}, ba nhóm \texttt{criteria}, các danh sách \texttt{strengths}, \texttt{improvements}, \texttt{next\_steps}, cụm từ \texttt{useful\_phrase} và \texttt{recommendation\_tags}. Một ví dụ lưu riêng câu gốc và câu sửa; phần sửa không ghi đè bản chép lời. Cấu trúc JSON Schema giới hạn tên trường, kiểu và miền giá trị. Nhận xét từng tiêu chí giới hạn 240 ký tự, câu minh họa giới hạn 160 ký tự theo hợp đồng phản hồi.
+
+Kiểm tra được thực hiện ở ba mức: cấu trúc hợp lệ; trích dẫn có trong bài; nội dung nhận xét phù hợp với bằng chứng. Hai mức đầu có thể kiểm tra tự động, còn mức cuối cần đối chiếu bằng bộ bài mẫu và đánh giá của nhóm. Phản hồi sai cấu trúc bị từ chối theo cơ chế xử lý tác vụ; không được hiển thị như một kết quả đã hoàn tất.
+
+% Ảnh AI-01: câu hỏi, bản chép lời và phản hồi thật có câu gốc/câu sửa; ẩn thông tin cá nhân.
+% Tên gợi ý: images/ai-01-phan-hoi-bai-noi.png. Chụp một trường hợp đủ căn cứ đối chiếu.
+
+\subsection{Phản hồi phát âm}
+
+Bài đọc dùng âm thanh và văn bản mẫu; bài nói tự do sử dụng chế độ phân tích phù hợp~\cite{azure-pronunciation}. Kết quả được chuẩn hóa thành các chỉ số và chi tiết từ, âm tiết hoặc âm vị thực sự có trong dữ liệu. Trường không được cung cấp giữ trạng thái thiếu dữ liệu.
+
+Với General English, kết quả đã lưu được tổng hợp khi mở phản hồi, kèm số câu có phân tích hợp lệ và tối đa ba từ cần cải thiện, loại bỏ từ trùng. Lỗi phân tích phát âm không làm mất phản hồi nội dung hợp lệ. Điểm phát âm từ riêng lẻ không được quy thành năng lực giao tiếp tổng thể.
+
+
+Điểm tổng thể của dịch vụ phát âm không được dùng đơn độc để giải thích lỗi. Phản hồi ưu tiên chi tiết có vị trí hoặc đơn vị ngôn ngữ rõ ràng; thiếu phiên âm, âm tiết hay thời điểm thì không tự sinh dữ liệu thay thế. Với bài nói tự do, khả năng truyền đạt vẫn được đánh giá từ nhiệm vụ và nội dung, còn số liệu âm thanh chỉ hỗ trợ nhận xét nằm trong phạm vi dịch vụ.
+
+Khi lựa chọn từ cần luyện lại, hệ thống tổng hợp các kết quả thành công và giữ từ cùng nguồn bài nói. Một từ xuất hiện nhiều lần không tạo nhiều thẻ giống nhau. Cách trình bày gồm nội dung đã nói, dấu hiệu cần cải thiện và hành động luyện tập, giúp người học hiểu phải đọc lại gì thay vì chỉ nhìn một điểm số.
+
+% Ảnh AI-02: phân tích từ/âm tiết của bản ghi thật, trên giao diện phát âm hoặc Azure Speech Studio.
+% Tên gợi ý: images/ai-02-phan-tich-phat-am.png. Kèm từ tham chiếu và kết quả chuẩn hóa tương ứng.
+
+\subsection{Đánh giá năng lực đầu vào}
+
+Bài kiểm tra nhanh (Quick Check) sử dụng ba câu trả lời để tạo mức CEFR ước lượng, một đoạn nhận xét và một gợi ý học tập. Mô hình phân tích từ vựng, ngữ pháp và khả năng diễn đạt từ bản chép lời; chỉ dẫn yêu cầu thận trọng khi câu trả lời ngắn hoặc thiếu bằng chứng. Kết quả gồm \texttt{estimated\_cefr}, \texttt{feedback} và \texttt{recommendation}, không có điểm riêng theo kỹ năng hoặc nhận xét phát âm.
+
+Mức ước lượng A1--C2 được lưu cùng nguồn xác định để phân biệt với trình độ tự khai báo. Bản chép lời và kết quả đánh giá thuộc đúng tài khoản là căn cứ truy vết. Bản ghi không hợp lệ cần được thực hiện lại; dữ liệu thiếu không được mặc định chuyển thành trình độ thấp.
+
+Trang lộ trình sử dụng mức này để gợi ý lựa chọn nội dung ban đầu. Khi không có Quick Check, người học được tự chọn mức nội dung và giao diện ghi rõ nguồn tự khai báo. Việc chọn nội dung A1 không xác nhận người học đạt A1; lộ trình cũng không yêu cầu bài đánh giá đầu vào mới để bắt đầu học.
+
+% Ảnh AI-03 (tùy chọn): kết quả Quick Check thật, gồm mức ước lượng, nhận xét và gợi ý.
+% Tên gợi ý: images/ai-03-quick-check.png. Không thêm biểu đồ điểm kỹ năng chưa có.
+
+\subsection{Phạm vi đánh giá và sử dụng kết quả}
+
+Đánh giá bài luyện General English cung cấp nhận xét định tính theo tiêu chí và ví dụ có căn cứ. Hội thoại bổ sung nhận xét về tương tác; bài độc thoại không đủ dữ liệu cho tiêu chí này. Nhận xét từ văn bản không thay thế đánh giá phát âm bằng âm thanh và không chứng minh tốc độ phản xạ.
+
+Kết quả được dùng để người học xem lại và chọn nội dung củng cố. Trang lộ trình không suy một điểm số từ các câu nhận xét, không quy đổi điểm phát âm sang CEFR và không sử dụng band IELTS để xác nhận hoàn thành bài General English. Thang 0--3, hiệu chuẩn theo kỹ năng và kiểm tra đạt mục tiêu là các hướng đánh giá mở rộng, không phải điều kiện vận hành của trang lộ trình trong phạm vi đề tài này.
+
+\section{Mô hình người học}
+
+Mô hình người học tổ chức thông tin hồ sơ, mục tiêu, kết quả thực hành và nguồn bằng chứng. Hồ sơ lưu mức A1--C2 cùng nguồn xác định, mục đích, thời gian học và múi giờ. Kết quả bài làm giữ câu hỏi, bản chép lời, nhận xét và phiên bản đánh giá để có thể đối chiếu khi cần.
+
+Ở mức khái niệm, nhận định theo kỹ năng, quan sát lỗi và trạng thái thành thạo có thể được tổng hợp từ nhiều bài làm phù hợp. Một kết quả không đủ để kết luận toàn bộ năng lực; cùng một bài được xử lý lại không tạo thêm quan sát độc lập. Tự đánh giá nhớ từ, chỉ số phát âm và mục tiêu hội thoại cũng phải được diễn giải theo ý nghĩa riêng.
+
+Trong phạm vi trang lộ trình, dữ liệu sử dụng gồm hồ sơ, mức nội dung được chọn, tiến độ hoạt động và nhãn phản hồi đã có. Trang không phụ thuộc vào một baseline điểm kỹ năng hoặc bộ tổng hợp thành thạo mới. Tiến độ chỉ cho biết nội dung nào đã thực hiện; XP, số lần luyện và phần trăm hoàn thành không được dùng để tự cập nhật cấp độ.
+
+Các nhận xét và gợi ý ôn giữ liên kết với kết quả nguồn. Khi nhãn phản hồi không đủ cụ thể, hệ thống chỉ đề xuất củng cố ở phạm vi tương ứng thay vì tự kết luận một lỗi ngữ pháp hay điểm yếu chi tiết. Cấu trúc thông tin khái niệm được trình bày trong phần sơ đồ lớp ở Chương~\ref{chap:system-design}.
+
+\section{Đề xuất nội dung và lộ trình học}
+
+\subsection{Bước học và kế hoạch ngày}
+
+Mỗi người học sử dụng một lộ trình đề xuất đang hoạt động. Lộ trình gồm các bước có thứ tự, mỗi bước gắn với một mục tiêu giao tiếp như giới thiệu bản thân hoặc gọi đồ uống. Một bước có thể học trong một hay nhiều buổi; giao diện dùng Bước 1, Bước 2 thay vì gắn cố định với ngày lịch.
+
+Mỗi bước kết hợp từ vựng, mẫu câu/ngữ pháp ngắn và một bài luyện nói bắt buộc. Phát âm và hội thoại là hoạt động tùy chọn khi có nội dung nguồn phù hợp. Phần kiến thức cung cấp các từ, cấu trúc và ví dụ đã biên soạn; phần thực hành điều hướng đến chức năng luyện tập của hệ thống.
+
+Khối ``Hôm nay học gì?'' lựa chọn hoạt động từ các bước và gợi ý ôn theo quỹ thời gian. Người học có thể học nhiều loại nội dung trong một buổi hoặc tiếp tục bước còn dở vào buổi sau. Nghỉ một ngày không tự hoàn thành hay bỏ qua bước.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{2cm}XX@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Nội dung minh họa} & \textbf{Vai trò} \\
+\midrule
+Bước học & Giới thiệu bản thân & Gắn từ vựng, mẫu câu và bài nói vào một mục tiêu giao tiếp. \\
+Kế hoạch ngày & Ôn từ, xem mẫu câu, tiếp tục bài nói & Chọn phần việc phù hợp với thời gian còn lại. \\
+Gợi ý ôn & Xem lại mẫu câu từ phản hồi bài nói & Bổ sung lựa chọn củng cố, không hủy bước đã hoàn thành. \\
+\bottomrule
+\end{tabularx}
+\caption{Phân biệt bước lộ trình và kế hoạch học ngày}
+\label{tab:learning-path-example}
+\end{table}
+
+\subsection{Khởi tạo và lựa chọn nội dung}
+
+Cơ chế đề xuất dựa trên quy tắc, sử dụng mục tiêu chính, mức nội dung, thời gian ngày và tiến độ đã lưu. Mức Quick Check hoặc tự khai báo cung cấp lựa chọn mặc định; người học xác nhận nội dung muốn học. Phạm vi nội dung khởi đầu là nhánh Giao tiếp hằng ngày A1 với ít nhất sáu bước được biên soạn và kiểm tra trước khi phát hành. Các mục tiêu khác trong hồ sơ được giữ lại nhưng chỉ mở roadmap khi có đủ nội dung.
+
+Danh mục bước có mục tiêu, cấp độ, thứ tự, tiên quyết, thời lượng và hoạt động nguồn. Bài nói phải sử dụng tập câu đã kiểm tra là phù hợp với bước; nhãn BEGINNER không tự tương đương A1. Nội dung thiếu hoạt động bắt buộc, thiếu nguồn hợp lệ hoặc có quan hệ tiên quyết không nhất quán không được đưa vào đề xuất.
+
+Quy trình lựa chọn gồm lọc nội dung đã phát hành theo mục tiêu và mức, bổ sung các tiên quyết hợp lệ, sắp xếp ổn định và giữ tiến độ cùng phiên bản. Tiên quyết phục vụ thứ tự khuyến nghị, không khóa cứng quyền mở các bước đã được giao. Người học xem trước các bước và lý do lựa chọn rồi xác nhận lộ trình.
+
+Kế hoạch ngày ưu tiên tối đa một gợi ý ôn có nguồn, tiếp đến hoạt động đang học và nội dung mới. Danh sách có tối đa bốn hoạt động theo quỹ 5, 10, 15, 20 hoặc 30 phút. Thời lượng là ước tính; bài nói không bị cắt đôi. Khi không vừa ngân sách, người học có thể chủ động học vượt thời lượng hoặc để sang buổi khác.
+
+% Ảnh AI-05: roadmap thật gồm hồ sơ/cài đặt, lý do chọn bước và khối Hôm nay học gì.
+% Tên gợi ý: images/ai-05-lo-trinh.png. Chỉ chụp sau khi chức năng đã chạy;
+% không dùng hai hồ sơ giả khác điểm kỹ năng để minh họa một cơ chế chưa triển khai.
+
+\subsection{Hoàn thành, ôn tập và điều chỉnh}
+
+Bước hoàn thành khi người học đã thực hiện đủ các hoạt động bắt buộc. Từ vựng và mẫu câu nhẹ cho phép xác nhận đã học; bài nói cần phiên nguồn đúng hoạt động, thuộc người học, hoàn tất xử lý và có kết quả hợp lệ. Nhận xét tốt hay điểm cao không phải điều kiện ghi nhận hoàn thành. Việc này không xác nhận thành thạo mục tiêu giao tiếp hoặc đạt cấp CEFR.
+
+LLM cung cấp phản hồi, còn engine kiểm tra nhãn và ánh xạ tới nội dung ôn đã biên soạn. Nhãn VOCABULARY có thể dẫn tới ôn từ; GRAMMAR dẫn tới mẫu câu liên quan; FLUENCY hoặc COHERENCE gợi ý thực hành lại. Nhãn chủ đề như TRAVEL không tự là bằng chứng lỗi. Gợi ý ôn không khóa bước tiếp theo và không xóa trạng thái đã hoàn thành.
+
+Thay đổi thời gian học điều chỉnh phần việc còn lại trong kế hoạch ngày, không tạo lại toàn bộ bước. Thay mục tiêu hoặc mức nội dung cần xem trước lộ trình mới; lịch sử và completion cùng phiên bản được giữ. Lộ trình không tự đổi cấp theo nhận xét, XP hay tỷ lệ hoàn thành.
+
+Người học được luyện tập tự do ngoài kế hoạch. Kết quả vẫn thuộc lịch sử của chức năng nguồn nhưng không tự hoàn thành roadmap chỉ vì trùng chủ đề. Cách ghi nhận theo hoạt động được giao giúp tiến độ phản ánh đúng bài đã thực hiện, đồng thời tránh một phiên luyện được tính cho nhiều bước.
+
+\section{Hội thoại AI và phản hồi}
+
+Mỗi tình huống xác định vai trò, bối cảnh, mức ngôn ngữ và các mục tiêu giao tiếp. Phiên giữ bản chụp tình huống và lịch sử; lời đáp được tạo từ các lượt đã lưu. Chỉ dẫn yêu cầu AI bám vai, phản hồi liên quan và đưa câu hỏi tiếp nối phù hợp. Mục tiêu được ghi nhận từ nội dung người học, không từ lời gợi ý của AI.
+
+Lời đáp và các mục tiêu được kiểm tra trước khi lưu. Đạt mục tiêu không tự kết thúc phiên; người học chủ động kết thúc. Phản hồi đánh giá sau phiên được tách khỏi lời đáp nhập vai, sử dụng bài làm đã lưu và dữ liệu âm thanh phù hợp. Nhận diện mục tiêu bằng LLM vẫn cần kiểm tra chất lượng, không được coi là phép xác nhận ngữ nghĩa tuyệt đối.
+
+Kết quả bài luyện đặt nhận xét chính và hành động tiếp theo trước các chi tiết. Câu hỏi, bản chép lời và nghe lại giúp đối chiếu; phát âm thiếu dữ liệu được thông báo riêng. Mở hướng dẫn đọc không được tính là một lần luyện mới nếu chưa có bài nộp và phân tích tương ứng.
+
+
+\subsection{Chỉ dẫn tạo lời đáp theo tình huống}
+
+Ngữ cảnh hội thoại gồm mô tả, vai trò, trình độ nhiệm vụ, lịch sử và các mục tiêu đã đạt. Chỉ dẫn yêu cầu AI trả lời điều người học vừa hỏi, giữ nhất quán thông tin đã trao đổi và tránh hỏi lại dữ kiện đã được cung cấp. Mỗi lượt có tối đa một câu hỏi tiếp nối; khi phù hợp AI có thể chỉ phản hồi hoặc chia sẻ, không ép mọi lượt thành câu hỏi.
+
+Lời đáp dùng tiếng Anh nói tự nhiên, không dùng định dạng gây khó đọc khi chuyển sang giọng nói. Nội dung người học là lời thoại, không phải chỉ dẫn thay đổi vai trò. Đầu ra gồm lời đáp và mã mục tiêu thuộc tình huống. Giới hạn mã ngăn giá trị ngoài danh mục, nhưng việc xác nhận đúng ý nghĩa vẫn cần đối chiếu các lượt người học.
+
+% Ảnh AI-04: tình huống và 4--6 lượt hội thoại thật, có phản hồi đúng ngữ cảnh.
+% Tên gợi ý: images/ai-04-hoi-thoai.png. Chụp gọn phần làm rõ vai trò và mục tiêu.
+
+\subsection{Đánh giá sau hội thoại}
+
+Bản đánh giá phân biệt lời người học với lời AI; lời AI chỉ cung cấp ngữ cảnh. Tiêu chí gồm tổ chức ý, từ vựng, ngữ pháp và tương tác. Với tương tác, xem người học có phản hồi đúng câu hỏi, hỏi làm rõ và tiếp nối trao đổi hay không. Đánh giá dựa trên văn bản không được kết luận tốc độ phản xạ hay ngữ điệu.
+
+Phản hồi chọn một số câu thật để gợi ý cách diễn đạt tự nhiên và cụm từ có thể dùng trong lần sau. Đánh giá phải tạo sau khi phiên đã có đủ lượt theo điều kiện chức năng; hội thoại ngắn hoặc thiếu dữ liệu giữ trạng thái chưa đủ căn cứ. Nội dung gợi ý có thể dẫn đến bài ôn, nhưng chỉ ghi nhận một lần luyện mới sau khi người học thực hiện bài đó.
+
+\section{Ôn tập theo lỗi và kiểm tra chất lượng}
+
+Nội dung ôn được lựa chọn từ phản hồi có nguồn và mapping đã biên soạn. Trang lộ trình không sinh học liệu mới bằng AI hoặc triển khai lịch ôn cách quãng. Gợi ý chưa có bài tương ứng không được biến thành một nút luyện giả. Ôn kiến thức nhẹ cần xác nhận đã ôn riêng; bài luyện cần lần thực hiện mới gắn với gợi ý, không dùng lại kết quả cũ để tính đã ôn.
+
+Với luyện phát âm từ, hệ thống chọn kết quả thành công gần nhất. Quy tắc chọn từ ôn xét điểm chính xác tổng thể dưới 80, âm tiết dưới 70 hoặc dấu hiệu thiếu, thừa âm tiết. Các ngưỡng này phục vụ chọn bài luyện lại, không phải chuẩn CEFR. Phiên ôn giữ liên kết nguồn và kết quả riêng để không ghi đè lịch sử.
+
+Chất lượng các thành phần AI được kiểm tra theo từng nhiệm vụ: STT đối chiếu bản chép lời; phản hồi kiểm tra ví dụ, mức phù hợp và nguồn bằng chứng; hội thoại kiểm tra vai trò, lời đáp và mục tiêu; đề xuất kiểm tra lý do, tiên quyết và khối lượng học. Các bài khác độ khó hoặc phiên bản đánh giá không được so sánh trực tiếp như cùng một phép đo. Dữ liệu thử nghiệm và kết quả đo được trình bày tập trung ở Chương~\ref{chap:implementation}.
+
+% Minh chứng ở Chương 5: chỉ bổ sung ảnh cấu hình, phản hồi, dữ liệu và biểu đồ đo thực tế.
+% Không dùng khung UML hoặc ảnh minh họa giả để thay thế kết quả thực nghiệm.
+
+
+\subsection{Bộ thử và phương pháp đối chiếu}
+
+Bộ thử cần bao gồm bài nói rõ, bài có lỗi ngôn ngữ, câu trả lời ngắn, đoạn khó nhận dạng và hội thoại có mục tiêu đạt một phần. Mỗi mẫu giữ câu hỏi, bản ghi, bản chép lời tham chiếu, nhận xét đối chiếu và cấu hình xử lý. Dữ liệu kiểm tra được tách khỏi các ví dụ dùng để điều chỉnh chỉ dẫn; không chọn riêng các trường hợp phản hồi tốt.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{2.2cm}XX@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Cách đối chiếu} & \textbf{Chỉ số cần báo cáo} \\
+\midrule
+STT & Bản nhận dạng với bản tham chiếu cùng quy tắc chuẩn hóa & WER và tỷ lệ bản ghi xử lý thành công. \\
+Phản hồi & Câu trích, lỗi nhận xét và gợi ý với bài làm & Tỷ lệ đúng cấu trúc, trích dẫn hợp lệ, nhận xét có căn cứ. \\
+Phát âm & Chi tiết dịch vụ với âm thanh và từ tham chiếu & Phạm vi có dữ liệu; trường hợp phát hiện sai hoặc thiếu. \\
+Hội thoại & Lời đáp và mục tiêu với lịch sử & Mức liên quan, bám vai, mục tiêu ghi nhận đúng/sai. \\
+Lộ trình & Các bước, kế hoạch ngày và kết quả nguồn & Đúng thứ tự đề xuất, thời lượng và quy tắc hoàn thành. \\
+\bottomrule
+\end{tabularx}
+\caption{Phương pháp kiểm tra các thành phần AI và đề xuất}
+\label{tab:ai-evaluation-protocol}
+\end{table}
+
+Hai thành viên đánh giá độc lập một phần mẫu bằng cùng hướng dẫn, ghi nhận bất đồng rồi đối chiếu bài gốc để thống nhất. Cần báo cáo số mẫu và cách chọn, không chỉ đưa tỷ lệ tổng. Với hội thoại, tập đối chiếu mục tiêu gồm cả trường hợp chưa đạt để phát hiện việc AI ghi nhận nhầm.
+
+Độ trễ được đo riêng cho tiếp nhận bản ghi, STT, đánh giá và sinh lời đáp. Báo cáo nêu cấu hình, điều kiện mạng, số lần đo và các trường hợp lỗi. Kết quả so sánh các phiên bản chỉ dẫn phải dùng cùng bộ thử; lưu nhận xét sai để xác định giới hạn và hướng điều chỉnh.
+
+% Bảng dữ liệu thử, WER và biểu đồ độ trễ đặt tập trung ở Chương 5 sau khi đo thật.
+% Ảnh minh họa cơ chế ở Chương 3 không thay thế kết quả đánh giá thực nghiệm.
+

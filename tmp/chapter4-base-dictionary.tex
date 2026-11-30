@@ -1,0 +1,902 @@
+\section{Thiết kế cơ sở dữ liệu hệ thống}
+
+\subsection{Mô hình quan hệ tổng thể}
+
+Dữ liệu nghiệp vụ được lưu trong PostgreSQL, gồm 27 bảng thuộc schema \texttt{public}. Tài khoản tham chiếu \texttt{auth.users} do Supabase Auth quản lý. Kho nội dung được tách khỏi bản chụp trong phiên; âm thanh nằm ở Storage riêng tư, cơ sở dữ liệu giữ đường dẫn và metadata.
+
+\hinhchobosung{Mô hình cơ sở dữ liệu tổng thể của Speakora}{fig:erd-tong-quan}{Vẽ một ERD gồm 27 bảng public và auth.users tham chiếu ngoài. Gom cụm nội dung, hồ sơ/hoạt động, luyện nói, từ vựng/phát âm và hội thoại trong cùng hình; ghi PK, FK và bội số. Thuộc tính và ràng buộc chi tiết được liệt kê trong từ điển dữ liệu bên dưới. Không tự coi mảng preferred topics, scenario key hoặc pending message id là FK.}
+
+\subsection{Từ điển dữ liệu}
+
+Ký hiệu PK là khóa chính, FK là khóa ngoại, NN là bắt buộc, NULL là cho phép rỗng và UQ là duy nhất. PK mặc định không rỗng. TIMESTAMPTZ lưu thời điểm có múi giờ; JSONB lưu dữ liệu có cấu trúc. Bảng \texttt{auth.users} được tham chiếu qua \texttt{id} kiểu UUID; thuộc tính xác thực nội bộ do Supabase quản lý.
+
+% Nguồn: bảy bảng ngân hàng câu hỏi theo question-bank-schema-snapshot.md;
+% các bảng và cột bổ sung theo migrations. Snapshot không xác nhận mọi FK/UNIQUE/CHECK.
+% Đối chiếu schema nghiệm thu trước khi hoàn thiện ảnh ERD.
+
+\subsubsection{Bảng profiles}
+
+Hồ sơ và thiết lập người học.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{user_id} & UUID (PK, FK) & Tài khoản sở hữu; tham chiếu Auth. \path{auth.users.id}. \\
+\path{display_name} & TEXT & Tên hiển thị, 1--80 ký tự. NN. \\
+\path{level} & TEXT & Mức BEGINNER, INTERMEDIATE hoặc ADVANCED. NN. \\
+\path{learning_purpose} & TEXT & Mục đích học chính, 1--160 ký tự. NN. \\
+\path{timezone} & TEXT & Múi giờ xác định ngày học. NN. \\
+\path{onboarding_completed_at} & TIMESTAMPTZ & Thời điểm hoàn tất thiết lập hồ sơ. NULL. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{updated_at} & TIMESTAMPTZ & Thời điểm cập nhật. NN. Mặc định \texttt{now()}. \\
+\path{current_level} & TEXT & Mức CEFR A1--C2; có thể chưa xác định. NULL. \\
+\path{level_source} & TEXT & Nguồn SELF\_REPORTED hoặc QUICK\_CHECK. NULL. \\
+\path{target_score} & NUMERIC & Điểm thi đích trong hồ sơ. NULL. \\
+\path{preferred_topics} & UUID[] & Danh sách mã chủ đề yêu thích; không phải FK dạng mảng. NN. Mặc định \texttt{'\{\}'}. \\
+\path{learning_purposes} & TEXT[] & Các mục đích học đã chọn. NN. \\
+\path{show_on_leaderboard} & BOOLEAN & Cho phép hiển thị trên bảng xếp hạng. NN. Mặc định \texttt{true}. \\
+\bottomrule
+\caption{Đặc tả bảng profiles}\label{tab:db-profiles}\\
+\end{longtable}
+\endgroup
+
+Trình độ nội dung có ba mức; current\_level có sáu mức A1--C2. Danh sách mục đích học có từ 1 đến 11 phần tử.
+
+\subsubsection{Bảng learning\_goals}
+
+Mục tiêu luyện tập.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{user_id} & UUID (PK, FK) & Tài khoản sở hữu; tham chiếu Auth. \path{auth.users.id}. \\
+\path{daily_answer_target} & INTEGER & Mục tiêu số câu trả lời của người học/ngày. NN. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{updated_at} & TIMESTAMPTZ & Thời điểm cập nhật. NN. Mặc định \texttt{now()}. \\
+\path{daily_goal_minutes} & INTEGER & Số phút mục tiêu: 5, 10, 15, 20 hoặc 30. NN. Mặc định \texttt{10}. \\
+\bottomrule
+\caption{Đặc tả bảng learning\_goals}\label{tab:db-learning-goals}\\
+\end{longtable}
+\endgroup
+
+Mỗi tài khoản một mục tiêu; số câu mục tiêu 1--100; phút mục tiêu thuộc tập cho phép.
+
+\subsubsection{Bảng daily\_progress}
+
+Tiến độ theo ngày địa phương.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{user_id} & UUID (PK, FK) & Tài khoản sở hữu; tham chiếu Auth. \path{auth.users.id}. \\
+\path{local_date} & DATE (PK) & Ngày theo múi giờ người học. \\
+\path{completed_answers} & INTEGER & Số câu đã hoàn thành; không âm. NN. Mặc định \texttt{0}. \\
+\path{goal_achieved_at} & TIMESTAMPTZ & Thời điểm đạt mục tiêu ngày. NULL. \\
+\path{daily_answer_target} & INTEGER & Mục tiêu số câu trả lời của người học/ngày. NULL. \\
+\bottomrule
+\caption{Đặc tả bảng daily\_progress}\label{tab:db-daily-progress}\\
+\end{longtable}
+\endgroup
+
+PK(user\_id, local\_date); một dòng mỗi người/ngày; mục tiêu ngày từ 1 đến 100.
+
+\subsubsection{Bảng user\_streaks}
+
+Chuỗi ngày đạt mục tiêu.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{user_id} & UUID (PK, FK) & Tài khoản sở hữu; tham chiếu Auth. \path{auth.users.id}. \\
+\path{current_streak} & INTEGER & Chuỗi ngày hiện tại; không âm. NN. Mặc định \texttt{0}. \\
+\path{longest_streak} & INTEGER & Chuỗi ngày dài nhất; không nhỏ hơn chuỗi hiện tại. NN. Mặc định \texttt{0}. \\
+\path{last_goal_achieved_date} & DATE & Ngày đạt mục tiêu gần nhất. NULL. \\
+\path{updated_at} & TIMESTAMPTZ & Thời điểm cập nhật. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng user\_streaks}\label{tab:db-user-streaks}\\
+\end{longtable}
+\endgroup
+
+Một bản ghi mỗi tài khoản; longest\_streak không nhỏ hơn current\_streak.
+
+\subsubsection{Bảng xp\_events}
+
+Sổ sự kiện XP chống trùng.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{user_id} & UUID (FK) & Tài khoản sở hữu; tham chiếu Auth. NN. \path{auth.users.id}. \\
+\path{event_type} & TEXT & Loại sự kiện ghi thưởng. NN. \\
+\path{amount} & INTEGER & Số XP theo quy tắc của loại sự kiện. NN. \\
+\path{session_id} & UUID (FK) & Phiên sở hữu bản ghi. NULL. \path{public.practice_sessions.id}. \\
+\path{answer_id} & UUID (FK) & Câu trả lời liên quan. NULL. \path{public.user_answers.id}. \\
+\path{idempotency_key} & TEXT & Khóa nhận diện yêu cầu hoặc sự kiện để chống ghi trùng. NN, UQ. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{conversation_session_id} & UUID (FK) & Phiên hội thoại nguồn của sự kiện. NULL. \path{public.conversation_sessions.id}. \\
+\bottomrule
+\caption{Đặc tả bảng xp\_events}\label{tab:db-xp-events}\\
+\end{longtable}
+\endgroup
+
+Khóa lũy đẳng duy nhất. ANSWER: 10 XP; SESSION: 25; DAILY\_GOAL: 30; FIRST\_TOPIC: 20; CONVERSATION: 25. Các liên kết hoạt động nguồn dùng SET NULL khi xóa nguồn.
+
+\subsubsection{Bảng practice\_modes}
+
+Danh mục chế độ luyện tập.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. \\
+\path{code} & CHARACTER VARYING & Mã nội dung. NN. \\
+\path{name} & CHARACTER VARYING & Tên hiển thị. NN. \\
+\path{description} & TEXT & Mô tả. NULL. \\
+\path{is_active} & BOOLEAN & Cho phép sử dụng nội dung. NN. \\
+\path{created_at} & TIMESTAMP & Thời điểm tạo. NN. \\
+\bottomrule
+\caption{Đặc tả bảng practice\_modes}\label{tab:db-practice-modes}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Bảng question\_types}
+
+Loại câu hỏi và cấu hình thời gian mặc định.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. \\
+\path{mode_id} & UUID (FK) & Chế độ luyện tập. NN. \path{public.practice_modes.id}. \\
+\path{code} & CHARACTER VARYING & Mã nội dung. NN. \\
+\path{name} & CHARACTER VARYING & Tên hiển thị. NN. \\
+\path{default_prep_seconds} & SMALLINT & Thời gian chuẩn bị mặc định, giây. NN. \\
+\path{default_answer_seconds} & SMALLINT & Thời gian trả lời mặc định, giây. NN. \\
+\path{default_replay_limit} & SMALLINT & Số lần nghe lại mặc định. NN. \\
+\path{requires_stimulus} & BOOLEAN & Yêu cầu tài nguyên kích thích. NN. \\
+\path{required_asset_types} & TEXT[] & Các loại tài nguyên cần có. NN. \\
+\path{config} & JSONB & Cấu hình nội dung. NN. \\
+\path{sort_order} & SMALLINT & Thứ tự hiển thị. NN. \\
+\path{is_active} & BOOLEAN & Cho phép sử dụng nội dung. NN. \\
+\path{created_at} & TIMESTAMP & Thời điểm tạo. NN. \\
+\path{updated_at} & TIMESTAMP & Thời điểm cập nhật. NN. \\
+\bottomrule
+\caption{Đặc tả bảng question\_types}\label{tab:db-question-types}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Bảng topics}
+
+Ngân hàng chủ đề.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. \\
+\path{mode_id} & UUID (FK) & Chế độ luyện tập. NULL. \path{public.practice_modes.id}. \\
+\path{name} & CHARACTER VARYING & Tên hiển thị. NN. \\
+\path{slug} & CHARACTER VARYING & Mã dùng trong đường dẫn. NN. \\
+\path{description} & TEXT & Mô tả. NULL. \\
+\path{is_active} & BOOLEAN & Cho phép sử dụng nội dung. NN. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{updated_at} & TIMESTAMPTZ & Thời điểm cập nhật. NN. Mặc định \texttt{now()}. \\
+\path{difficulty_level} & TEXT & Mức độ khó của nội dung. NULL. \\
+\bottomrule
+\caption{Đặc tả bảng topics}\label{tab:db-topics}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Bảng question\_groups}
+
+Các câu hỏi có ngữ cảnh dùng chung.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. \\
+\path{mode_id} & UUID (FK) & Chế độ luyện tập. NN. \path{public.practice_modes.id}. \\
+\path{topic_id} & UUID & Chủ đề liên quan. NULL. \\
+\path{code} & CHARACTER VARYING & Mã nội dung. NN. \\
+\path{group_type} & CHARACTER VARYING & Kiểu nhóm câu hỏi. NN. \\
+\path{title} & CHARACTER VARYING & Tiêu đề. NN. \\
+\path{shared_context} & TEXT & Ngữ cảnh dùng chung. NULL. \\
+\path{difficulty_level} & CHARACTER VARYING & Mức độ khó của nội dung. NN. \\
+\path{status} & CHARACTER VARYING & Trạng thái nghiệp vụ. NN. \\
+\path{metadata} & JSONB & Thông tin bổ sung. NN. \\
+\path{created_at} & TIMESTAMP & Thời điểm tạo. NN. \\
+\path{updated_at} & TIMESTAMP & Thời điểm cập nhật. NN. \\
+\bottomrule
+\caption{Đặc tả bảng question\_groups}\label{tab:db-question-groups}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Bảng questions}
+
+Câu hỏi nguồn và phiên bản nội dung.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. \\
+\path{mode_id} & UUID (FK) & Chế độ luyện tập. NN. \path{public.practice_modes.id}. \\
+\path{question_type_id} & UUID & Loại câu hỏi. NN. \\
+\path{group_id} & UUID & Nhóm câu hỏi. NULL. \\
+\path{topic_id} & UUID & Chủ đề liên quan. NULL. \\
+\path{code} & CHARACTER VARYING & Mã nội dung. NN. \\
+\path{sequence_in_group} & SMALLINT & Vị trí câu trong nhóm. NULL. \\
+\path{prompt_text} & TEXT & Nội dung câu hỏi. NN. \\
+\path{instruction_text} & TEXT & Hướng dẫn trả lời. NULL. \\
+\path{prep_seconds} & SMALLINT & Thời gian chuẩn bị, giây. NULL. \\
+\path{answer_seconds} & SMALLINT & Thời gian trả lời, giây. NULL. \\
+\path{replay_limit} & SMALLINT & Giới hạn nghe lại. NULL. \\
+\path{difficulty_level} & CHARACTER VARYING & Mức độ khó của nội dung. NN. \\
+\path{status} & CHARACTER VARYING & Trạng thái nghiệp vụ. NN. \\
+\path{version} & INTEGER & Phiên bản nội dung. NN. \\
+\path{config} & JSONB & Cấu hình nội dung. NN. \\
+\path{created_at} & TIMESTAMP & Thời điểm tạo. NN. \\
+\path{updated_at} & TIMESTAMP & Thời điểm cập nhật. NN. \\
+\bottomrule
+\caption{Đặc tả bảng questions}\label{tab:db-questions}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Bảng question\_prompt\_items}
+
+Các ý gợi ý có thứ tự của câu hỏi.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. \\
+\path{question_id} & UUID (FK) & Câu hỏi nguồn. NN. \path{public.questions.id}. \\
+\path{item_type} & CHARACTER VARYING & Loại ý gợi ý. NN. \\
+\path{content} & TEXT & Nội dung văn bản. NN. \\
+\path{sequence_no} & SMALLINT & Thứ tự mục trong đối tượng cha. NN. \\
+\path{is_required} & BOOLEAN & Ý bắt buộc. NN. \\
+\bottomrule
+\caption{Đặc tả bảng question\_prompt\_items}\label{tab:db-question-prompt-items}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Bảng question\_assets}
+
+Tài nguyên gắn với câu hỏi hoặc nhóm câu.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. \\
+\path{question_id} & UUID (FK) & Câu hỏi nguồn. NULL. \path{public.questions.id}. \\
+\path{group_id} & UUID (FK) & Nhóm câu hỏi. NULL. \path{public.question_groups.id}. \\
+\path{asset_type} & CHARACTER VARYING & Loại tài nguyên. NN. \\
+\path{storage_bucket} & CHARACTER VARYING & Bucket lưu tệp. NULL. \\
+\path{storage_path} & TEXT & Đường dẫn tệp trong bucket. NULL. \\
+\path{text_content} & TEXT & Tài nguyên dạng văn bản. NULL. \\
+\path{mime_type} & CHARACTER VARYING & Định dạng MIME. NULL. \\
+\path{alt_text} & TEXT & Mô tả thay thế. NULL. \\
+\path{sequence_no} & SMALLINT & Thứ tự mục trong đối tượng cha. NN. \\
+\path{created_at} & TIMESTAMP & Thời điểm tạo. NN. \\
+\bottomrule
+\caption{Đặc tả bảng question\_assets}\label{tab:db-question-assets}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Bảng practice\_sessions}
+
+Phiên luyện nói theo câu hỏi.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{user_id} & UUID (FK) & Tài khoản sở hữu; tham chiếu Auth. NULL. \path{auth.users.id}. \\
+\path{mode} & VARCHAR(20) & Chế độ IELTS hoặc General English. NN. \\
+\path{status} & VARCHAR(20) & Trạng thái nghiệp vụ. NN. Mặc định \texttt{'IN\_PROGRESS'}. \\
+\path{guest_token_hash} & TEXT & Giá trị băm mã truy cập khách. NULL. \\
+\path{question_count} & SMALLINT & Số câu trong phiên, từ 1 đến 20. NN. Mặc định \texttt{5}. \\
+\path{completed_at} & TIMESTAMPTZ & Thời điểm hoàn thành. NULL. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{updated_at} & TIMESTAMPTZ & Thời điểm cập nhật. NN. Mặc định \texttt{now()}. \\
+\path{topic_id} & UUID (FK) & Chủ đề liên quan. NULL. \path{public.topics.id}. \\
+\path{difficulty_level} & TEXT & Mức độ khó của nội dung. NULL. \\
+\path{session_kind} & TEXT & Loại phiên theo ngữ cảnh chức năng. NULL. \\
+\bottomrule
+\caption{Đặc tả bảng practice\_sessions}\label{tab:db-practice-sessions}\\
+\end{longtable}
+\endgroup
+
+Chủ sở hữu là tài khoản hoặc mã khách, đúng một trong hai. Chế độ IELTS/GENERAL; số câu 1--20; RPC IELTS kiểm tra đúng 5 câu. Trạng thái IN\_PROGRESS, PROCESSING, COMPLETED hoặc FAILED.
+
+\subsubsection{Bảng session\_questions}
+
+Các câu hỏi và bản chụp trong phiên.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{session_id} & UUID (FK) & Phiên sở hữu bản ghi. NN. \path{public.practice_sessions.id}. \\
+\path{question_id} & UUID (FK) & Câu hỏi nguồn. NN. \path{public.questions.id}. \\
+\path{question_version} & INTEGER & Phiên bản câu hỏi tại lúc tạo phiên. NN. \\
+\path{sequence_no} & SMALLINT & Thứ tự mục trong đối tượng cha. NN. \\
+\path{prompt_snapshot} & JSONB & Bản chụp câu hỏi. NN. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng session\_questions}\label{tab:db-session-questions}\\
+\end{longtable}
+\endgroup
+
+UNIQUE(session\_id, sequence\_no) và UNIQUE(session\_id, question\_id); thứ tự từ 1. Bản chụp giữ nguyên nội dung đã giao.
+
+\subsubsection{Bảng user\_answers}
+
+Bài nộp âm thanh.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{session_question_id} & UUID (FK) & Mục câu hỏi đã được giao trong phiên. NN, UQ. \path{public.session_questions.id}. \\
+\path{status} & VARCHAR(20) & Trạng thái nghiệp vụ. NN. Mặc định \texttt{'UPLOADED'}. \\
+\path{storage_bucket} & TEXT & Bucket lưu tệp. NN. Mặc định \texttt{'speaking-answers'}. \\
+\path{storage_path} & TEXT & Đường dẫn tệp trong bucket. NN, UQ. \\
+\path{mime_type} & VARCHAR(100) & Định dạng MIME. NN. \\
+\path{duration_ms} & INTEGER & Thời lượng bản ghi, mili giây; không âm. NN. \\
+\path{size_bytes} & INTEGER & Kích thước tệp, byte; lớn hơn 0. NN. \\
+\path{idempotency_key} & UUID & Khóa nhận diện yêu cầu hoặc sự kiện để chống ghi trùng. NN. \\
+\path{error_message} & TEXT & Thông báo lỗi xử lý. NULL. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{updated_at} & TIMESTAMPTZ & Thời điểm cập nhật. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng user\_answers}\label{tab:db-user-answers}\\
+\end{longtable}
+\endgroup
+
+Một bài nộp trên mỗi session\_question\_id; storage\_path duy nhất. Trạng thái UPLOADED, TRANSCRIBING, TRANSCRIBED hoặc FAILED.
+
+\subsubsection{Bảng transcripts}
+
+Bản nhận dạng lời nói.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{answer_id} & UUID (FK) & Câu trả lời liên quan. NN, UQ. \path{public.user_answers.id}. \\
+\path{text} & TEXT & Bản chép lời gốc. NN. \\
+\path{provider} & VARCHAR(50) & Nhà cung cấp xử lý. NN. \\
+\path{model} & VARCHAR(100) & Mô hình sử dụng. NN. \\
+\path{provider_metadata} & JSONB & Metadata của bước xử lý; không trả thô ra giao diện. NN. Mặc định \texttt{'\{\}'::jsonb}. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng transcripts}\label{tab:db-transcripts}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Bảng processing\_jobs}
+
+Tác vụ xử lý nền.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{session_id} & UUID (FK) & Phiên sở hữu bản ghi. NN. \path{public.practice_sessions.id}. \\
+\path{answer_id} & UUID (FK) & Câu trả lời liên quan. NULL. \path{public.user_answers.id}. \\
+\path{job_type} & VARCHAR(20) & STT hoặc ASSESSMENT. NN. \\
+\path{status} & VARCHAR(20) & Trạng thái nghiệp vụ. NN. Mặc định \texttt{'QUEUED'}. \\
+\path{attempt_count} & SMALLINT & Số lần nhận xử lý. NN. Mặc định \texttt{0}. \\
+\path{max_attempts} & SMALLINT & Số lần thử tối đa. NN. Mặc định \texttt{3}. \\
+\path{next_retry_at} & TIMESTAMPTZ & Thời điểm đủ điều kiện thử lại. NN. Mặc định \texttt{now()}. \\
+\path{locked_at} & TIMESTAMPTZ & Thời điểm nhận việc. NULL. \\
+\path{locked_by} & TEXT & Worker giữ tác vụ. NULL. \\
+\path{error_message} & TEXT & Thông báo lỗi xử lý. NULL. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{updated_at} & TIMESTAMPTZ & Thời điểm cập nhật. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng processing\_jobs}\label{tab:db-processing-jobs}\\
+\end{longtable}
+\endgroup
+
+Chỉ mục duy nhất có điều kiện: một STT job theo answer\_id và một ASSESSMENT job theo session\_id. Trạng thái QUEUED, RUNNING, SUCCEEDED hoặc FAILED; chỉ mục nhận việc theo trạng thái và thời gian thử lại.
+
+\subsubsection{Bảng session\_assessments}
+
+Đánh giá bài luyện theo câu hỏi.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{session_id} & UUID (FK) & Phiên sở hữu bản ghi. NN, UQ. \path{public.practice_sessions.id}. \\
+\path{estimated_band} & NUMERIC(2,1) & Band ước lượng 0--9; chỉ có với IELTS. NULL. \\
+\path{overall_feedback} & TEXT & Nhận xét tổng quan. NN. \\
+\path{strengths} & JSONB & Danh sách điểm mạnh. NN. \\
+\path{improvements} & JSONB & Danh sách nội dung cần cải thiện. NN. \\
+\path{next_steps} & JSONB & Gợi ý luyện tập tiếp theo. NN. \\
+\path{provider} & VARCHAR(50) & Nhà cung cấp xử lý. NN. \\
+\path{model} & VARCHAR(100) & Mô hình sử dụng. NN. \\
+\path{prompt_version} & VARCHAR(50) & Phiên bản chỉ dẫn đánh giá. NN. \\
+\path{raw_output} & JSONB & Phản hồi đánh giá có cấu trúc. NN. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{assessment_mode} & VARCHAR(20) & Chế độ đánh giá IELTS hoặc GENERAL. NN. \\
+\bottomrule
+\caption{Đặc tả bảng session\_assessments}\label{tab:db-session-assessments}\\
+\end{longtable}
+\endgroup
+
+Một đánh giá trên mỗi phiên. IELTS yêu cầu band 0--9; GENERAL yêu cầu band NULL.
+
+\subsubsection{Bảng vocabulary\_items}
+
+Ngân hàng từ vựng.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{topic_id} & UUID (FK) & Chủ đề liên quan. NN. \path{public.topics.id}. \\
+\path{word} & TEXT & Từ hoặc cụm từ. NN. \\
+\path{meaning_vi} & TEXT & Nghĩa tiếng Việt. NN. \\
+\path{definition_en} & TEXT & Định nghĩa tiếng Anh. NULL. \\
+\path{example_sentence} & TEXT & Câu ví dụ. NN. \\
+\path{pronunciation_ipa} & TEXT & Phiên âm IPA. NULL. \\
+\path{level} & TEXT & Mức BEGINNER, INTERMEDIATE hoặc ADVANCED. NN. \\
+\path{status} & TEXT & Trạng thái nghiệp vụ. NN. Mặc định \texttt{'ACTIVE'}. \\
+\path{source} & TEXT & Nguồn dữ liệu. NULL. \\
+\path{source_ref} & TEXT & Định danh tại nguồn. NULL. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{updated_at} & TIMESTAMPTZ & Thời điểm cập nhật. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng vocabulary\_items}\label{tab:db-vocabulary-items}\\
+\end{longtable}
+\endgroup
+
+Từ, nghĩa và ví dụ không rỗng; UNIQUE(source, source\_ref). Trạng thái DRAFT, ACTIVE hoặc ARCHIVED.
+
+\subsubsection{Bảng vocabulary\_sessions}
+
+Phiên học và ôn từ.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{user_id} & UUID (FK) & Tài khoản sở hữu; tham chiếu Auth. NN. \path{auth.users.id}. \\
+\path{topic_id} & UUID (FK) & Chủ đề liên quan. NN. \path{public.topics.id}. \\
+\path{level} & TEXT & Mức BEGINNER, INTERMEDIATE hoặc ADVANCED. NN. \\
+\path{item_count} & SMALLINT & Số mục, từ 1 đến 20. NN. \\
+\path{status} & TEXT & Trạng thái nghiệp vụ. NN. Mặc định \texttt{'IN\_PROGRESS'}. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{completed_at} & TIMESTAMPTZ & Thời điểm hoàn thành. NULL. \\
+\path{session_kind} & TEXT & Loại phiên theo ngữ cảnh chức năng. NN. Mặc định \texttt{'FLASHCARD'}. \\
+\path{pronunciation_session_id} & UUID (FK) & Phiên phát âm liên kết. NULL, UQ. \path{public.pronunciation_sessions.id}. \\
+\path{learning_stage} & TEXT & Bước LEARN, PRONOUNCE, RECALL, CONTEXT hoặc SUMMARY. NULL. \\
+\path{learning_cursor} & INTEGER & Vị trí tiếp tục; không âm. NN. Mặc định \texttt{0}. \\
+\path{creation_request_id} & UUID & Khóa yêu cầu tạo phiên học. NULL. \\
+\path{learning_metadata} & JSONB & Metadata điều phối học từ. NN. Mặc định \texttt{'\{\}'::jsonb}. \\
+\bottomrule
+\caption{Đặc tả bảng vocabulary\_sessions}\label{tab:db-vocabulary-sessions}\\
+\end{longtable}
+\endgroup
+
+Số từ 1--20. COMPLETED đi kèm completed\_at. UNIQUE(user\_id, creation\_request\_id); phiên FLASHCARD không liên kết phát âm; LEARNING\_V2 yêu cầu phiên phát âm, bước học và khóa tạo. SUMMARY tương ứng COMPLETED.
+
+\subsubsection{Bảng vocabulary\_session\_items}
+
+Nội dung từ đã giao.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{session_id} & UUID (FK) & Phiên sở hữu bản ghi. NN. \path{public.vocabulary_sessions.id}. \\
+\path{vocabulary_item_id} & UUID (FK) & Từ vựng nguồn. NN. \path{public.vocabulary_items.id}. \\
+\path{sequence_no} & SMALLINT & Thứ tự mục trong đối tượng cha. NN. \\
+\path{snapshot} & JSONB & Bản chụp nội dung. NN. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng vocabulary\_session\_items}\label{tab:db-vocabulary-session-items}\\
+\end{longtable}
+\endgroup
+
+UNIQUE(session\_id, sequence\_no) và UNIQUE(session\_id, vocabulary\_item\_id); thứ tự từ 1.
+
+\subsubsection{Bảng vocabulary\_reviews}
+
+Kết quả tự đánh giá và ôn ngữ cảnh.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{session_item_id} & UUID (FK) & Mục trong phiên. NN, UQ. \path{public.vocabulary_session_items.id}. \\
+\path{result} & TEXT & REMEMBERED hoặc NOT\_REMEMBERED. NN. \\
+\path{reviewed_at} & TIMESTAMPTZ & Thời điểm tự đánh giá. NN. Mặc định \texttt{now()}. \\
+\path{context_result} & TEXT & Kết quả ôn trong ngữ cảnh. NULL. \\
+\path{context_reviewed_at} & TIMESTAMPTZ & Thời điểm ôn trong ngữ cảnh. NULL. \\
+\bottomrule
+\caption{Đặc tả bảng vocabulary\_reviews}\label{tab:db-vocabulary-reviews}\\
+\end{longtable}
+\endgroup
+
+Một review trên mỗi mục. Kết quả nhớ/chưa nhớ; context\_result và context\_reviewed\_at cùng có giá trị hoặc cùng NULL.
+
+\subsubsection{Bảng pronunciation\_sessions}
+
+Phiên luyện phát âm từ.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{user_id} & UUID (FK) & Tài khoản sở hữu; tham chiếu Auth. NN. \path{auth.users.id}. \\
+\path{topic_id} & UUID (FK) & Chủ đề liên quan. NN. \path{public.topics.id}. \\
+\path{level} & TEXT & Mức BEGINNER, INTERMEDIATE hoặc ADVANCED. NN. \\
+\path{item_count} & SMALLINT & Số mục, từ 1 đến 20. NN. \\
+\path{status} & TEXT & Trạng thái nghiệp vụ. NN. Mặc định \texttt{'IN\_PROGRESS'}. \\
+\path{source_session_id} & UUID (FK) & Phiên nguồn khi luyện lại từ yếu. NULL. \path{public.pronunciation_sessions.id}. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{completed_at} & TIMESTAMPTZ & Thời điểm hoàn thành. NULL. \\
+\bottomrule
+\caption{Đặc tả bảng pronunciation\_sessions}\label{tab:db-pronunciation-sessions}\\
+\end{longtable}
+\endgroup
+
+Số từ 1--20; phiên nguồn không được là chính nó. Trạng thái IN\_PROGRESS/COMPLETED nhất quán với thời điểm hoàn thành.
+
+\subsubsection{Bảng pronunciation\_session\_items}
+
+Các từ cần phát âm trong phiên.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{session_id} & UUID (FK) & Phiên sở hữu bản ghi. NN. \path{public.pronunciation_sessions.id}. \\
+\path{vocabulary_item_id} & UUID (FK) & Từ vựng nguồn. NN. \path{public.vocabulary_items.id}. \\
+\path{sequence_no} & SMALLINT & Thứ tự mục trong đối tượng cha. NN. \\
+\path{snapshot} & JSONB & Bản chụp nội dung. NN. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng pronunciation\_session\_items}\label{tab:db-pronunciation-session-items}\\
+\end{longtable}
+\endgroup
+
+UNIQUE(session\_id, sequence\_no) và UNIQUE(session\_id, vocabulary\_item\_id); thứ tự từ 1.
+
+\subsubsection{Bảng pronunciation\_attempts}
+
+Lần nộp và kết quả phân tích phát âm.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. \\
+\path{session_item_id} & UUID (FK) & Mục trong phiên. NN. \path{public.pronunciation_session_items.id}. \\
+\path{idempotency_key} & UUID & Khóa nhận diện yêu cầu hoặc sự kiện để chống ghi trùng. NN. \\
+\path{status} & TEXT & Trạng thái nghiệp vụ. NN. Mặc định \texttt{'UPLOADED'}. \\
+\path{storage_bucket} & TEXT & Bucket lưu tệp. NN. Mặc định \texttt{'speaking-answers'}. \\
+\path{storage_path} & TEXT & Đường dẫn tệp trong bucket. NN, UQ. \\
+\path{mime_type} & TEXT & Định dạng MIME. NN. \\
+\path{size_bytes} & INTEGER & Kích thước tệp, byte; lớn hơn 0. NN. \\
+\path{duration_ms} & INTEGER & Thời lượng bản ghi, mili giây; không âm. NULL. \\
+\path{provider} & TEXT & Nhà cung cấp xử lý. NULL. \\
+\path{normalized_result} & JSONB & Kết quả phát âm đã chuẩn hóa. NULL. \\
+\path{raw_result} & JSONB & Kết quả thô dùng phía máy chủ. NULL. \\
+\path{sanitized_error_code} & TEXT & Mã lỗi đã làm sạch, tối đa 64 ký tự. NULL. \\
+\path{sanitized_error_message} & TEXT & Thông báo lỗi đã làm sạch, tối đa 500 ký tự. NULL. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{processing_started_at} & TIMESTAMPTZ & Thời điểm bắt đầu phân tích. NULL. \\
+\path{completed_at} & TIMESTAMPTZ & Thời điểm hoàn thành. NULL. \\
+\path{failed_at} & TIMESTAMPTZ & Thời điểm thất bại. NULL. \\
+\path{updated_at} & TIMESTAMPTZ & Thời điểm cập nhật. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng pronunciation\_attempts}\label{tab:db-pronunciation-attempts}\\
+\end{longtable}
+\endgroup
+
+UNIQUE(session\_item\_id, idempotency\_key); đường dẫn duy nhất. UPLOADED/PROCESSING/COMPLETED/FAILED có ràng buộc nhất quán với kết quả, lỗi và thời điểm. Kết quả thành công là đối tượng JSON; mã lỗi chỉ dùng chữ hoa, số và dấu gạch dưới.
+
+\subsubsection{Bảng conversation\_sessions}
+
+Phiên hội thoại và đánh giá sau phiên.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. \\
+\path{user_id} & UUID (FK) & Tài khoản sở hữu; tham chiếu Auth. NN. \path{auth.users.id}. \\
+\path{scenario_key} & TEXT & Mã tình huống; không tự coi là FK. NN. \\
+\path{scenario_snapshot} & JSONB & Bản chụp tình huống dạng đối tượng JSON. NN. \\
+\path{status} & TEXT & Trạng thái nghiệp vụ. NN. Mặc định \texttt{'IN\_PROGRESS'}. \\
+\path{user_turn_count} & INTEGER & Số lượt người học; không âm. NN. Mặc định \texttt{0}. \\
+\path{completed_goals} & JSONB & Các mục tiêu đã ghi nhận, dạng mảng JSON. NN. Mặc định \texttt{'[]'::jsonb}. \\
+\path{pending_message_id} & UUID & Mã lượt đang chờ; không có FK khai báo. NULL. \\
+\path{processing_token} & UUID & Token giữ quyền xử lý lượt. NULL. \\
+\path{processing_until} & TIMESTAMPTZ & Thời hạn giữ lượt. NULL. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{completed_at} & TIMESTAMPTZ & Thời điểm hoàn thành. NULL. \\
+\path{assessment} & JSONB & Đánh giá hội thoại dạng đối tượng JSON. NULL. \\
+\path{assessed_at} & TIMESTAMPTZ & Thời điểm lưu đánh giá. NULL. \\
+\path{reward_xp} & INTEGER & XP đã ghi nhận; không âm. NN. Mặc định \texttt{0}. \\
+\bottomrule
+\caption{Đặc tả bảng conversation\_sessions}\label{tab:db-conversation-sessions}\\
+\end{longtable}
+\endgroup
+
+Trạng thái IN\_PROGRESS hoặc COMPLETED; bản chụp là đối tượng, mục tiêu là mảng JSON. Chỉ mục theo chủ sở hữu và thời gian tạo.
+
+\subsubsection{Bảng conversation\_messages}
+
+Các lượt trao đổi trong hội thoại.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{session_id} & UUID (FK) & Phiên sở hữu bản ghi. NN. \path{public.conversation_sessions.id}. \\
+\path{role} & TEXT & Vai trò user hoặc assistant. NN. \\
+\path{content} & TEXT & Nội dung văn bản. NN. Mặc định \texttt{''}. \\
+\path{audio_path} & TEXT & Đường dẫn âm thanh của lượt. NULL. \\
+\path{turn_index} & INTEGER & Thứ tự lượt; không âm. NN. \\
+\path{processing_status} & TEXT & PENDING, TRANSCRIBED hoặc COMPLETED. NN. Mặc định \texttt{'PENDING'}. \\
+\path{completed_goals} & JSONB & Các mục tiêu đã ghi nhận, dạng mảng JSON. NN. Mặc định \texttt{'[]'::jsonb}. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng conversation\_messages}\label{tab:db-conversation-messages}\\
+\end{longtable}
+\endgroup
+
+UNIQUE(session\_id, turn\_index); vai trò và trạng thái thuộc tập cho phép; mục tiêu là mảng JSON.
+
+\subsection{Toàn vẹn và truy cập dữ liệu}
+
+Các thao tác tạo phiên và mục nội dung, đăng ký bài nộp cùng tác vụ, lưu kết quả cùng trạng thái hoàn thành sử dụng giao dịch RPC. Khóa duy nhất và khóa lũy đẳng ngăn bản ghi hoặc thưởng trùng khi yêu cầu được gửi lại. Storage và PostgreSQL không phải một giao dịch chung; khi mất phản hồi đăng ký, cần đối chiếu khóa trước khi dọn tệp.
+
+RLS giới hạn dữ liệu theo tài khoản. Khi truy cập bằng quyền dịch vụ, máy chủ vẫn kiểm tra chủ sở hữu trước khi đọc hoặc ghi. Kết quả thô và khóa dịch vụ không được trả cho trình duyệt; đường dẫn Storage không tự tạo quyền đọc tệp. Quy tắc CASCADE, RESTRICT và SET NULL được áp dụng theo từng khóa ngoại.
+

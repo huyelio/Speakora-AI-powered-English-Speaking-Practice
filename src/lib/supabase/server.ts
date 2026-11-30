@@ -2,11 +2,13 @@ import "server-only";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseConfiguration } from "./config";
+import { fetchWithReadRetry } from "./read-fetch";
 
 let publicClient: SupabaseClient | undefined;
 let adminClient: SupabaseClient | undefined;
 
 const serverAuthOptions = {
+  global: { fetch: fetchWithReadRetry },
   auth: {
     autoRefreshToken: false,
     detectSessionInUrl: false,

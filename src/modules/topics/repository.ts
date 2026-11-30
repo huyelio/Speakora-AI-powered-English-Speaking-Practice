@@ -143,7 +143,11 @@ export async function getAvailableTopics(
     db.rpc("get_learner_topic_history", { p_user_id: userId }),
   ]);
 
-  if (questionResult.error || historyResult.error) throw new Error("Unable to load available topics.");
+  if (questionResult.error || historyResult.error) {
+    throw new Error("Unable to load available topics.", {
+      cause: { availability: questionResult.error, history: historyResult.error },
+    });
+  }
   return mapTopicAvailability(
     mapAvailabilityAggregates((questionResult.data ?? []) as TopicAvailabilityAggregateRow[]),
     aggregatePracticeHistory((historyResult.data ?? []) as PracticeSessionHistoryRow[]),

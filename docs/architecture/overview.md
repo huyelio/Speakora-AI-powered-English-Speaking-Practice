@@ -79,6 +79,20 @@ npm run worker
 
 Production requires applying all SQL migrations, configuring server-only environment variables, deploying Next.js, and keeping at least one worker process alive. The browser requires localhost or HTTPS for microphone access.
 
+Shared server Supabase clients retry failed network reads at most twice with a
+short backoff. This covers GET/HEAD and the three dashboard/topic read RPCs
+(`get_general_topic_availability`, `get_learner_topic_history`, and
+`get_learner_xp_total`). Writes and HTTP/database error responses are not retried.
+Dashboard/topic aggregation errors retain the failing query errors as server-side
+causes rather than replacing unavailable data with empty learner progress.
+
+Cookie-backed authentication clients use the same bounded network read retries.
+Only missing or rejected sessions are treated as signed out. Temporary Auth
+failures (including network failures, rate limits and server errors) do not
+redirect learners to sign-in: middleware returns a non-cacheable 503 with a
+reload message, while server-side verification propagates an error. Token
+refresh POSTs are not replayed by the shared fetch wrapper.
+
 ## Current Scope
 
 Learner needs now support multiple selections through

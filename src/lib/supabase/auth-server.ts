@@ -6,6 +6,8 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { isAccountLocked } from "./account-lock";
 import { getSupabaseConfiguration } from "./config";
+import { fetchWithReadRetry } from "./read-fetch";
+import { getVerifiedUser } from "./auth-user";
 
 /** Request-scoped: reuse one auth client across layout + page in the same RSC render. */
 export const createAuthServerClient = cache(async (): Promise<SupabaseClient> => {
@@ -13,6 +15,7 @@ export const createAuthServerClient = cache(async (): Promise<SupabaseClient> =>
   const { url, publishableKey } = getSupabaseConfiguration();
 
   return createServerClient(url, publishableKey, {
+    global: { fetch: fetchWithReadRetry },
     cookies: {
       getAll() {
         return cookieStore.getAll();

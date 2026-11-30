@@ -246,7 +246,12 @@ export async function getDashboard(userId: string, now = new Date()): Promise<Da
   if (
     profileResult.error || goalResult.error || streakResult.error || xpResult.error
     || assessmentResult.error || sessionResult.error
-  ) throw new Error("Unable to load learner dashboard.");
+  ) throw new Error("Unable to load learner dashboard.", {
+    cause: {
+      profile: profileResult.error, goal: goalResult.error, streak: streakResult.error,
+      xp: xpResult.error, assessments: assessmentResult.error, sessions: sessionResult.error,
+    },
+  });
   if (!profileResult.data || !goalResult.data) throw new Error("Learner profile is unavailable.");
 
   const localDate = learnerLocalDate(now, profileResult.data.timezone);
@@ -256,7 +261,7 @@ export async function getDashboard(userId: string, now = new Date()): Promise<Da
     .eq("user_id", userId)
     .eq("local_date", localDate)
     .maybeSingle();
-  if (progressError) throw new Error("Unable to load learner dashboard.");
+  if (progressError) throw new Error("Unable to load learner dashboard.", { cause: { progress: progressError } });
 
   const xp = Number(xpResult.data ?? 0);
   if (!Number.isFinite(xp) || xp < 0) throw new Error("Unable to load learner dashboard.");

@@ -1,0 +1,2852 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ============================================================
+% HỖ TRỢ TIẾNG VIỆT
+% ============================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{tgtermes} % TeX Gyre Termes: họ Times, hỗ trợ tiếng Việt T5.
+
+% ============================================================
+% CĂN LỀ VÀ ĐỊNH DẠNG
+% ============================================================
+\usepackage[
+    top=2.5cm,
+    bottom=2.5cm,
+    left=3.5cm,
+    right=2.0cm
+]{geometry}
+
+\usepackage{setspace}
+\onehalfspacing
+
+\usepackage{indentfirst}
+\setlength{\parindent}{1.27cm}
+
+% ============================================================
+% HÌNH ẢNH VÀ BẢNG BIỂU
+% ============================================================
+\usepackage{graphicx}
+\usepackage{tikz} % Khung đen của riêng trang bìa.
+\usepackage{float}
+\usepackage[section]{placeins} % Không để hình, bảng trôi sang mục tiếp theo.
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{caption}
+\captionsetup{font={normalsize,it},labelfont=normalfont,labelsep=period,justification=centering}
+\captionsetup[table]{position=bottom}
+\usepackage{enumitem}
+\newenvironment{luongusecase}{%
+    \begin{enumerate}[leftmargin=1.6em,topsep=0pt,itemsep=0.25em,parsep=0pt]
+}{\end{enumerate}}
+
+% Mẫu PDF dùng số trang giữa chân trang, không có tiêu đề chạy.
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\newcommand{\tieudetrang}[1]{} % Giữ lời gọi cũ, không in running header.
+\usepackage{chngcntr}
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+
+% Khung chờ hình: tên hình, nhãn tham chiếu, hướng dẫn vẽ.
+% Khi có hình xuất từ Visual Paradigm, thay lệnh này tại vị trí sử dụng
+% bằng figure + includegraphics; giữ nguyên caption và label.
+\newcommand{\hinhchobosung}[3]{%
+    \begin{figure}[H]
+        \centering
+        \fbox{\parbox[c][4cm][c]{0.90\linewidth}{%
+            \centering\textbf{[CHỜ BỔ SUNG HÌNH]}\par
+            \medskip\small #3}}
+        \caption{#1}
+        \label{#2}
+    \end{figure}%
+}
+
+% Đường dẫn ảnh tương đối với main.tex trên Overleaf: UC/ và SQ/.
+% Tệp chưa có trong bản local được hiển thị bằng khung nhắc, không làm lỗi build.
+\newcommand{\hinhbaocao}[4]{%
+    \begin{figure}[H]
+        \centering
+        \IfFileExists{\detokenize{#1}}{%
+            \includegraphics[width=\linewidth,height=#4,keepaspectratio]{\detokenize{#1}}%
+        }{%
+            \fbox{\parbox[c][4cm][c]{0.90\linewidth}{%
+                \centering\textbf{[CHƯA CÓ TỆP ẢNH TRONG BẢN LOCAL]}\par
+                \medskip\texttt{\detokenize{#1}}\par
+                \medskip Đặt ảnh đúng đường dẫn tương đối với main.tex.}}%
+        }
+        \caption{#2}
+        \label{#3}
+    \end{figure}%
+}
+
+% ============================================================
+% TOÁN HỌC
+% ============================================================
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% ============================================================
+% LINK VÀ THAM CHIẾU
+% ============================================================
+\usepackage[hidelinks]{hyperref}
+
+% ============================================================
+% ĐỊNH DẠNG TIÊU ĐỀ
+% ============================================================
+\usepackage{titlesec}
+
+\titleformat{\chapter}[hang]
+{\normalfont\bfseries\centering\fontsize{16}{19}\selectfont}
+{CHƯƠNG \thechapter:}
+{0.5em}
+{\MakeUppercase}
+
+\titleformat{\section}
+{\normalfont\bfseries\itshape\fontsize{14}{17}\selectfont}
+{\thesection}
+{0.5em}
+{}
+
+\titleformat{\subsection}
+{\normalfont\itshape\fontsize{13}{16}\selectfont}
+{\thesubsection}
+{0.5em}
+{}
+
+% ============================================================
+% BẮT ĐẦU TÀI LIỆU
+% ============================================================
+
+\titleformat{\subsubsection}
+{\normalfont\itshape\fontsize{12}{15}\selectfont}
+{\thesubsubsection.}{0.5em}{}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\titlespacing*{\chapter}{0pt}{0pt}{1.2em}
+\titlespacing*{\section}{0pt}{1em}{0.5em}
+\titlespacing*{\subsection}{0pt}{0.8em}{0.4em}
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listfigurename}{DANH MỤC HÌNH ẢNH, BIỂU ĐỒ}
+\renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}
+\renewcommand{\bibname}{DANH MỤC TÀI LIỆU THAM KHẢO}
+
+\begin{document}
+
+% ============================================================
+% TRANG BÌA
+% ============================================================
+
+% Logo ptit.png đặt cạnh main.tex trên Overleaf.
+% Lề riêng cho trang bìa, được khôi phục sau titlepage.
+\newgeometry{top=2.7cm,bottom=2.6cm,left=2.6cm,right=2.6cm}
+\begin{titlepage}
+    \thispagestyle{empty}
+    \begin{tikzpicture}[remember picture,overlay]
+        \draw[black,line width=1.2pt]
+            ([xshift=1.6cm,yshift=-1.6cm]current page.north west)
+            rectangle
+            ([xshift=-1.6cm,yshift=1.6cm]current page.south east);
+        \draw[black,line width=0.4pt]
+            ([xshift=1.8cm,yshift=-1.8cm]current page.north west)
+            rectangle
+            ([xshift=-1.8cm,yshift=1.8cm]current page.south east);
+    \end{tikzpicture}
+    \begin{center}
+        \setstretch{1.15}
+        {\bfseries\fontsize{13}{16}\selectfont
+        HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG\par}
+        \vspace{0.15cm}
+        {\bfseries\fontsize{13}{16}\selectfont KHOA CÔNG NGHỆ THÔNG TIN 1\par}
+        \vspace{0.25cm}
+        \rule{4cm}{0.4pt}\par
+
+        \vspace{0.6cm}
+        \IfFileExists{ptit.png}{%
+            \includegraphics[width=3cm,height=3.4cm,keepaspectratio]{ptit.png}%
+        }{%
+            \fbox{\parbox[c][3cm][c]{3cm}{\centering\small [BỔ SUNG LOGO]\\ptit.png}}%
+        }\par
+
+        \vspace{0.6cm}
+        {\bfseries\fontsize{20}{24}\selectfont ĐỒ ÁN TỐT NGHIỆP\par}
+        \vspace{0.35cm}
+        {\bfseries\fontsize{15}{19}\selectfont ĐỀ TÀI:\par}
+        \vspace{0.25cm}
+        {\bfseries\fontsize{17}{22}\selectfont
+        HỆ THỐNG HỌC NÓI TIẾNG ANH\\
+        SỬ DỤNG TRÍ TUỆ NHÂN TẠO\par}
+
+        \vspace{1.1cm}
+        \begingroup
+        \fontsize{12}{17}\selectfont
+        \renewcommand{\arraystretch}{1.15}
+        \begin{tabular}{@{}>{\bfseries}p{4.1cm}@{\hspace{0.15cm}}c@{\hspace{0.35cm}}p{8.2cm}@{}}
+            Sinh viên thực hiện & : & Đỗ Đức Cảnh -- B22DCCN086 \\
+                                &   & Trần Quang Huy -- B22DCCN397 \\[0.3cm]
+            Giảng viên hướng dẫn & : & PGS. TS. Nguyễn Trọng Khánh \\[0.3cm]
+            Chuyên ngành & : & Công nghệ phần mềm \\[0.3cm]
+            Hệ & : & Đại học chính quy \\[0.3cm]
+            Khóa & : & 2022--2027 \\
+        \end{tabular}
+        \endgroup
+
+        \vfill
+        {\bfseries Hà Nội -- 2026\par}
+    \end{center}
+\end{titlepage}
+\restoregeometry
+
+\pagenumbering{roman}
+\tieudetrang{}
+
+% ============================================================
+% LỜI CẢM ƠN
+% ============================================================
+
+\chapter*{LỜI CẢM ƠN}
+\addcontentsline{toc}{chapter}{LỜI CẢM ƠN}
+
+Đồ án tốt nghiệp với đề tài ``Hệ thống học nói tiếng Anh sử dụng Trí tuệ nhân tạo'' là cơ hội để em vận dụng những kiến thức đã tích lũy trong quá trình học tập vào việc phân tích, thiết kế và xây dựng một sản phẩm phần mềm. Quá trình thực hiện đề tài cũng giúp em rèn luyện khả năng tự nghiên cứu và giải quyết các vấn đề kỹ thuật.
+
+Em xin trân trọng cảm ơn các thầy, cô giáo Học viện Công nghệ Bưu chính Viễn thông, đặc biệt là các thầy, cô thuộc Khoa Công nghệ Thông tin 1, đã giảng dạy và trang bị cho em nền tảng kiến thức chuyên môn trong suốt thời gian học tập tại Học viện. Những kiến thức đó là cơ sở để em tiếp cận và thực hiện đồ án này.
+
+Em xin gửi lời cảm ơn chân thành đến giảng viên hướng dẫn đã hướng dẫn và góp ý cho em trong quá trình thực hiện đề tài. Những ý kiến của thầy, cô giúp em làm rõ bài toán, điều chỉnh hướng tiếp cận và từng bước hoàn thiện đồ án.
+
+Em cũng xin cảm ơn gia đình và bạn bè đã động viên, chia sẻ và hỗ trợ em trong quá trình học tập cũng như thực hiện đồ án tốt nghiệp.
+
+Do kinh nghiệm thực tế và thời gian thực hiện còn hạn chế, đồ án khó tránh khỏi những thiếu sót. Em kính mong nhận được ý kiến đóng góp của các thầy, cô để tiếp tục hoàn thiện kiến thức và phương pháp làm việc của bản thân.
+
+Em xin chân thành cảm ơn!
+
+% ============================================================
+% MỤC LỤC, DANH MỤC VÀ THUẬT NGỮ
+% ============================================================
+
+\tableofcontents
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{DANH MỤC HÌNH ẢNH, BIỂU ĐỒ}
+\listoffigures
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{DANH MỤC BẢNG BIỂU}
+\listoftables
+\clearpage
+\chapter*{KÝ HIỆU VÀ THUẬT NGỮ}
+\addcontentsline{toc}{chapter}{KÝ HIỆU VÀ THUẬT NGỮ}
+
+\begin{longtable}{|p{2cm}|p{5cm}|p{7cm}|}
+    \hline
+    \textbf{Thuật ngữ} &
+    \textbf{Tiếng Anh} &
+    \textbf{Tiếng Việt} \\
+    \hline
+
+    AI &
+    Artificial Intelligence &
+    Trí tuệ nhân tạo \\
+    \hline
+
+    ASR &
+    Automatic Speech Recognition &
+    Nhận dạng giọng nói tự động \\
+    \hline
+
+    STT &
+    Speech-to-Text &
+    Chuyển đổi giọng nói thành văn bản \\
+    \hline
+
+    TTS &
+    Text-to-Speech &
+    Chuyển đổi văn bản thành giọng nói \\
+    \hline
+
+    LLM &
+    Large Language Model &
+    Mô hình ngôn ngữ lớn \\
+    \hline
+
+    CEFR &
+    Common European Framework of Reference for Languages &
+    Khung tham chiếu trình độ ngôn ngữ chung Châu Âu \\
+    \hline
+
+    API &
+    Application Programming Interface &
+    Giao diện lập trình ứng dụng \\
+    \hline
+
+    VAD &
+    Voice Activity Detection &
+    Phát hiện hoạt động giọng nói \\
+    \hline
+
+\end{longtable}
+
+% Mẫu có trang phân công dành cho nhóm. Chỉ bật khi đồ án thực hiện theo nhóm.
+% \chapter*{PHÂN CÔNG CÔNG VIỆC}
+% \addcontentsline{toc}{chapter}{PHÂN CÔNG CÔNG VIỆC}
+% [CẦN BỔ SUNG NẾU ÁP DỤNG] Bảng Công việc | Đảm nhận.
+\clearpage
+\pagenumbering{arabic}
+\chapter{ĐẶT VẤN ĐỀ -- GIỚI THIỆU BÀI TOÁN}
+\tieudetrang{CHƯƠNG 1: ĐẶT VẤN ĐỀ}
+
+\section{Lý do chọn đề tài}
+
+Tiếng Anh được sử dụng rộng rãi trong học tập, công việc và giao tiếp quốc tế. Tuy nhiên, nhiều người đã có kiến thức từ vựng, ngữ pháp vẫn gặp khó khăn khi diễn đạt và phản hồi trong hội thoại. Việc thiếu môi trường thực hành, tâm lý ngại mắc lỗi và hạn chế về thời gian, chi phí khiến người học khó duy trì luyện nói thường xuyên.
+
+Các hình thức tự học bằng bài mẫu hoặc ghi âm giúp tăng thời gian luyện tập nhưng thiếu tương tác và phản hồi cụ thể. Người học khó xác định lỗi cần sửa, lựa chọn nội dung tiếp theo và nhận biết sự tiến bộ. Công nghệ nhận dạng tiếng nói, phân tích phát âm và mô hình ngôn ngữ tạo điều kiện xây dựng công cụ hỗ trợ các nhu cầu này.
+
+Nhóm lựa chọn đề tài ``Hệ thống học nói tiếng Anh sử dụng Trí tuệ nhân tạo'', đặt tên là Speakora. Hệ thống kết hợp học kiến thức theo ngữ cảnh, thực hành nói, hội thoại với AI và phản hồi sau bài luyện; đồng thời sử dụng hồ sơ và kết quả học tập để đề xuất lộ trình phù hợp.
+
+\section{Bài toán và mục tiêu của đề tài}
+
+Bài toán đặt ra là xây dựng ứng dụng web giúp người học chủ động luyện nói, nhận phản hồi có căn cứ và biết nên học gì tiếp theo. Hệ thống cần liên kết nội dung nền tảng với thực hành giao tiếp, lưu lịch sử và điều chỉnh đề xuất từ kết quả của từng người.
+
+Các mục tiêu cụ thể gồm:
+\begin{itemize}
+    \item Quản lý tài khoản, hồ sơ, mục đích và thời gian học của người học.
+    \item Cung cấp nội dung từ vựng, mẫu câu, phát âm và các hình thức luyện nói theo chủ đề, tình huống.
+    \item Tích hợp AI để nhận dạng bài nói, phân tích nội dung, phát âm và tạo phản hồi hội thoại.
+    \item Lưu bài làm, kết quả và tiến độ để người học xem lại và theo dõi quá trình học.
+    \item Xây dựng cơ chế đánh giá đầu vào, mô hình người học và đề xuất lộ trình theo mục tiêu, năng lực và quỹ thời gian.
+\end{itemize}
+
+\section{Đối tượng và phạm vi nghiên cứu}
+
+Đối tượng nghiên cứu là quá trình tự luyện nói tiếng Anh và khả năng ứng dụng AI để hỗ trợ phát âm, sử dụng ngôn ngữ, tổ chức ý và tương tác. Người sử dụng là những người có nhu cầu cải thiện giao tiếp, đặc biệt người thiếu môi trường thực hành hoặc chưa có kế hoạch học phù hợp.
+
+Đề tài tập trung vào ứng dụng web, cơ sở dữ liệu, quy trình xử lý bài nói và tích hợp dịch vụ AI qua API. Từ vựng, ngữ pháp và nghe mẫu phục vụ mục tiêu nói; đề tài không xây dựng chương trình đào tạo toàn diện bốn kỹ năng hoặc huấn luyện mô hình AI từ đầu. IELTS Speaking là hình thức luyện bổ sung. Kết quả đánh giá tự động phục vụ tự học, không thay thế chứng chỉ hay kỳ thi chính thức.
+
+\section{Giải pháp đề xuất}
+
+Người học thiết lập mục tiêu, thực hiện đánh giá đầu vào và nhận lộ trình gồm các bước học theo ngày. Mỗi bước lựa chọn một hoặc nhiều nội dung như từ vựng, mẫu câu, phát âm, trả lời câu hỏi hoặc hội thoại. Số bước và nội dung phụ thuộc vào nhu cầu, kiến thức đã có và thời gian học, không cố định mọi chủ đề thành cùng một chuỗi bài.
+
+Bài nói được ghi âm trên trình duyệt, chuyển thành văn bản để phân tích nội dung và kết hợp dữ liệu âm thanh khi đánh giá phát âm. Phản hồi được lưu cùng bài làm để người học đối chiếu. Những hạn chế được ghi nhận có thể dẫn đến bài củng cố trong phần lộ trình chưa thực hiện; người học vẫn được luyện tập tự do ngoài kế hoạch.
+
+\chapter{CƠ SỞ LÝ THUYẾT}
+
+\section{Cơ sở đánh giá kỹ năng nói tiếng Anh}
+
+Khung tham chiếu ngôn ngữ chung châu Âu (CEFR) mô tả năng lực từ A1 đến C2 thông qua các hoạt động giao tiếp. Các mô tả này là cơ sở tham khảo để xác định độ khó và mục tiêu nhiệm vụ; việc gắn nhãn CEFR cho kết quả tự động cần được đối sánh và kiểm chứng~\cite{cefr}.
+
+Kỹ năng nói được xem xét qua khả năng truyền đạt ý nghĩa, tổ chức nội dung, sử dụng từ vựng, ngữ pháp và phát âm. Với hội thoại, cần xét thêm khả năng phản hồi, hỏi lại và duy trì trao đổi. IELTS Speaking sử dụng bốn tiêu chí: độ trôi chảy và mạch lạc, từ vựng, phạm vi và độ chính xác ngữ pháp, phát âm~\cite{ielts-speaking}.
+
+Dữ liệu đánh giá phải phù hợp với tiêu chí. Bản chép lời hỗ trợ phân tích nội dung, từ vựng và ngữ pháp; phát âm, nhịp nói và khoảng dừng cần bằng chứng âm thanh. Sai lệch nhận dạng có thể ảnh hưởng đến nhận xét nên kết quả cần giữ liên kết với bài làm gốc. Thiếu dữ liệu không được mặc định quy thành năng lực thấp.
+
+\section{Các công nghệ xử lý tiếng nói}
+
+\subsection{Thu nhận và nhận dạng tiếng nói}
+
+Trên ứng dụng web, MediaRecorder API ghi dữ liệu từ luồng micro của trình duyệt~\cite{mediarecorder}. Chất lượng phân tích chịu ảnh hưởng của tiếng ồn, âm lượng, định dạng và thời lượng bản ghi. Máy chủ cần kiểm tra dữ liệu trước khi chuyển đến dịch vụ xử lý.
+
+Nhận dạng tiếng nói tự động (ASR), hay Speech-to-Text (STT), chuyển lời nói thành văn bản. Tỷ lệ lỗi từ (Word Error Rate -- WER) thường được dùng để so sánh bản nhận dạng với bản chép lời tham chiếu~\cite{wer}:
+\begin{equation}
+    \mathrm{WER} = \frac{S + D + I}{N}, \qquad N > 0.
+    \label{eq:wer}
+\end{equation}
+Trong đó, $S$, $D$, $I$ lần lượt là số từ bị thay thế, bị thiếu và được chèn thêm; $N$ là số từ của bản tham chiếu. Khi đo cần thống nhất cách chuẩn hóa văn bản. WER đánh giá chất lượng nhận dạng, không trực tiếp đo kỹ năng nói. Kỹ thuật phát hiện hoạt động giọng nói (VAD) hỗ trợ xác định các đoạn có lời nói và khoảng im lặng.
+
+\subsection{Tổng hợp tiếng nói và phân tích phát âm}
+
+Text-to-Speech (TTS) chuyển văn bản thành âm thanh, phục vụ nghe từ, câu hỏi và lời đáp mẫu. Giọng đọc cần rõ ràng và phù hợp với hoạt động luyện tập.
+
+Phân tích phát âm sử dụng âm thanh để đánh giá cách tạo lời nói. Với bài đọc cho trước, bản ghi được đối chiếu với văn bản mẫu; bài nói tự do cần chế độ phân tích tương ứng. Azure Speech Pronunciation Assessment cung cấp các chỉ số và chi tiết phát âm theo cấu hình nhiệm vụ~\cite{azure-pronunciation}. Nhận dạng đúng nội dung không đồng nghĩa với phát âm chính xác; những chỉ số dịch vụ không cung cấp phải được ghi nhận là thiếu dữ liệu.
+
+\section{Mô hình ngôn ngữ lớn và AI hội thoại}
+
+Mô hình ngôn ngữ lớn (LLM) xử lý và sinh ngôn ngữ từ ngữ cảnh đầu vào. Kiến trúc Transformer sử dụng cơ chế chú ý để mô hình hóa quan hệ giữa các thành phần của chuỗi~\cite{transformer}. Trong hệ thống luyện nói, LLM được sử dụng để phân tích bản chép lời, đề xuất cách diễn đạt và tạo lời đáp theo tình huống.
+
+Chỉ dẫn cho mô hình cần xác định nhiệm vụ, tiêu chí, dữ liệu được phép sử dụng và cấu trúc đầu ra. Phản hồi JSON giúp ứng dụng kiểm tra trường bắt buộc và trình bày kết quả thống nhất. Tuy nhiên, đúng định dạng không bảo đảm đúng nội dung; ví dụ sửa lỗi phải được đối chiếu với bài làm, còn nhận xét cần phù hợp với nguồn bằng chứng.
+
+AI hội thoại nhận vai trò, mục tiêu giao tiếp và lịch sử trao đổi để tạo lời đáp liên quan. Mức ngôn ngữ và độ dài phản hồi cần phù hợp với người học. Đánh giá sau phiên được tách khỏi lời đáp nhập vai để hạn chế gián đoạn giao tiếp.
+
+\section{Cá nhân hóa và lộ trình học tập}
+
+Mô hình người học biểu diễn thông tin cần thiết để hệ thống điều chỉnh nội dung, gồm hồ sơ, mục tiêu và kết quả thực hành~\cite{learner-models}. Trình độ tự khai báo cung cấp ngữ cảnh ban đầu; đánh giá đầu vào tạo mốc tham chiếu (baseline), còn các bài luyện bổ sung bằng chứng theo thời gian.
+
+Đề xuất dựa trên quy tắc lựa chọn nội dung theo mục tiêu, độ khó, kiến thức tiên quyết và điểm cần cải thiện. Cách này cho phép giải thích lý do lựa chọn, phù hợp khi nội dung và điều kiện học được biên soạn rõ ràng. Lộ trình tổ chức các nội dung thành chuỗi; kế hoạch ngày phân bổ một phần chuỗi theo quỹ thời gian.
+
+Trong học tập thích ứng, kết quả mới được dùng để cập nhật thông tin người học và điều chỉnh hoạt động tiếp theo~\cite{learner-models}. Số bài đã làm, XP hoặc chuỗi ngày học phản ánh mức tham gia; nhận định thành thạo cần bằng chứng phù hợp với kỹ năng và nhiệm vụ.
+
+\section{Các công nghệ phát triển hệ thống}
+
+\subsection{TypeScript, React và Next.js}
+
+TypeScript bổ sung kiểm tra kiểu cho JavaScript; React tổ chức giao diện thành các thành phần tái sử dụng. Next.js App Router kết hợp giao diện và xử lý máy chủ trong cùng dự án. Server Components và Client Components phân chia trách nhiệm theo nơi thực thi; Route Handlers tiếp nhận các yêu cầu HTTP~\cite{next-components}. Các công nghệ này phục vụ giao diện ghi âm, quản lý phiên và hiển thị kết quả.
+
+\subsection{PostgreSQL và Supabase}
+
+PostgreSQL cung cấp lưu trữ quan hệ, giao dịch và ràng buộc toàn vẹn cho nội dung, phiên học và kết quả. Supabase bổ sung Auth để xác thực và Storage để lưu bản ghi âm. Row Level Security (RLS) kiểm soát truy cập ở cấp bản ghi; khi sử dụng quyền dịch vụ có thể vượt RLS, máy chủ vẫn phải xác thực và kiểm tra quyền sở hữu~\cite{supabase-rls}.
+
+\subsection{Xử lý nền và tích hợp AI}
+
+Worker tách các tác vụ dài khỏi yêu cầu HTTP, lưu công việc và trạng thái trong cơ sở dữ liệu để theo dõi, thử lại. Khóa hàng hỗ trợ điều phối nhận việc giữa các tiến trình~\cite{postgres-select}. Các tương tác cần phản hồi theo lượt có thể dùng cách xử lý trực tiếp phù hợp với yêu cầu độ trễ.
+
+Giao diện nhà cung cấp tách nghiệp vụ khỏi từng dịch vụ AI. Hệ thống sử dụng dịch vụ OpenAI cho xử lý tiếng nói và ngôn ngữ, Azure Speech cho phân tích phát âm. Lời gọi dịch vụ và khóa truy cập được quản lý phía máy chủ.
+
+\chapter{THIẾT KẾ XỬ LÝ AI VÀ CÁ NHÂN HÓA CHO HỆ THỐNG}
+\label{chap:ai-design}
+\tieudetrang{CHƯƠNG 3: THIẾT KẾ AI VÀ CÁ NHÂN HÓA}
+
+\section{Tổ chức các nhiệm vụ AI}
+
+Hệ thống phân chia năm nhiệm vụ: STT nhận dạng bài nói; LLM đánh giá nội dung; dịch vụ phát âm phân tích âm thanh; AI hội thoại tạo lời đáp; TTS cung cấp giọng đọc. Mỗi nhiệm vụ có cấu trúc đầu vào, đầu ra và bước kiểm tra riêng. Lớp tích hợp AI đóng gói giao tiếp với nhà cung cấp để các chức năng học tập sử dụng thống nhất.
+
+Với bài luyện theo câu hỏi, bản ghi được tiếp nhận trước, sau đó worker nhận dạng từng câu và đánh giá khi đủ bài. Hội thoại và luyện phát âm từ được xử lý theo yêu cầu tương tác. Bản chép lời gốc được giữ để đối chiếu; câu sửa và gợi ý diễn đạt nằm trong phản hồi riêng. Trạng thái xử lý được lưu để giao diện theo dõi tiến độ. Khi tác vụ thất bại, hệ thống có thể xử lý lại từ bài đã nộp; kết quả được kiểm tra trước khi lưu và trả cho người học.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth,height=0.54\textheight,keepaspectratio]{images/ai-components.png}
+    \caption{Kiến trúc thành phần xử lý AI của hệ thống}
+    \label{fig:ai-components}
+\end{figure}
+
+Trong Hình~\ref{fig:ai-components}, Web UI tiếp nhận thao tác; Application Services quản lý phiên và điều phối nghiệp vụ. AI Gateway đóng gói lời gọi OpenAI API và Azure Speech; Result Validation kiểm tra kết quả trước khi sử dụng. Processing Worker thực hiện các tác vụ nền của bài luyện theo câu hỏi, còn PostgreSQL và Private Storage lưu dữ liệu nghiệp vụ và âm thanh riêng tư. Các đường nét đứt thể hiện phụ thuộc giữa thành phần; thứ tự xử lý và dữ liệu của từng nhiệm vụ được trình bày trong các mục tiếp theo. Hội thoại và luyện phát âm từ sử dụng xử lý theo yêu cầu, không bắt buộc đi qua worker.
+
+\subsection{Phân chia dữ liệu và trách nhiệm}
+
+STT và TTS phục vụ hai chiều của tương tác bằng giọng nói; đánh giá và hội thoại sử dụng LLM nhưng có chỉ dẫn riêng. Dịch vụ phát âm xử lý tín hiệu âm thanh thay vì giao toàn bộ nhiệm vụ cho mô hình văn bản. Cách phân chia này cho phép truy lại nguồn của từng nhận xét và thay đổi nhà cung cấp mà vẫn giữ hợp đồng dữ liệu của chức năng học.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{2.1cm}XX@{}}
+\toprule
+\textbf{Nhiệm vụ} & \textbf{Đầu vào chính} & \textbf{Đầu ra sử dụng} \\
+\midrule
+STT & Bản ghi và ngữ cảnh câu hỏi & Bản chép lời gốc. \\
+Đánh giá & Câu hỏi, bản chép lời, bằng chứng phù hợp & Nhận xét, ví dụ và gợi ý có cấu trúc. \\
+Phát âm & Âm thanh và văn bản tham chiếu hoặc chế độ nói tự do & Chỉ số và chi tiết phát âm chuẩn hóa. \\
+Hội thoại & Tình huống, lịch sử và mục tiêu & Lời đáp và mục tiêu được ghi nhận. \\
+TTS & Nội dung đã được cấp quyền & Giọng đọc mẫu hoặc lời đáp bằng âm thanh. \\
+\bottomrule
+\end{tabularx}
+\caption{Dữ liệu trao đổi của các nhiệm vụ AI}
+\label{tab:ai-task-contracts}
+\end{table}
+
+\subsection{Lựa chọn dịch vụ và kiểm soát đầu vào}
+
+OpenAI cung cấp STT, TTS và xử lý ngôn ngữ; Azure Speech cung cấp phân tích phát âm. Tiêu chí lựa chọn gồm khả năng xử lý tiếng Anh của người học, đầu ra có cấu trúc, độ trễ, chi phí và mức chi tiết cần thiết cho phản hồi. Tích hợp qua API giúp nhóm tập trung vào quy trình học và kiểm tra chất lượng thay vì xây dựng mô hình từ đầu. Kết luận dịch vụ phù hợp đến mức nào phải dựa trên bộ thử của hệ thống, không chỉ dựa vào thông số công bố.
+
+Bản ghi được kiểm tra định dạng, kích thước và thời lượng trước khi xử lý. Câu hỏi có thể được cung cấp làm ngữ cảnh STT để hỗ trợ nhận dạng câu trả lời ngắn. Chỉ dẫn yêu cầu giữ nguyên lỗi ngôn ngữ của người học; nếu STT tự sửa câu thì bước đánh giá có thể bỏ sót hạn chế thực tế. Không sử dụng một đáp án mẫu để thay thế nội dung không nghe rõ.
+
+Các dữ liệu tối thiểu được gửi theo nhiệm vụ: mô hình đánh giá không cần tên hay email tài khoản; TTS chỉ cần đoạn cần đọc. Phiên bản cấu hình và chỉ dẫn được ghi nhận để việc thay đổi mô hình không làm mất khả năng đối chiếu kết quả.
+
+\section{Đánh giá bài nói và năng lực đầu vào}
+
+\subsection{Chuẩn bị ngữ cảnh và kiểm tra phản hồi}
+
+Đầu vào đánh giá gồm yêu cầu bài luyện, câu hỏi và bản chép lời theo đúng thứ tự. Hệ thống kiểm tra số câu trước khi đánh giá phiên; chỉ số âm thanh hợp lệ được bổ sung khi có. Mô hình không được tự suy ra phát âm, tốc độ hoặc khoảng dừng từ văn bản.
+
+General English cung cấp nhận xét bằng tiếng Việt về tổ chức ý, từ vựng, ngữ pháp và cách diễn đạt, kèm ví dụ tiếng Anh. IELTS Speaking cung cấp phản hồi theo hướng luyện thi; điểm ước lượng phải phản ánh giới hạn bằng chứng và không được trình bày như điểm thi chính thức.
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\linewidth}{@{}p{3.8cm}X@{}}
+        \toprule
+        \textbf{Nhóm thông tin} & \textbf{Nội dung và kiểm tra} \\
+        \midrule
+        Nhận xét tổng quan & Tóm tắt kết quả, điểm mạnh và nội dung cần cải thiện. \\
+        Nhận xét theo tiêu chí & Tổ chức ý, từ vựng, ngữ pháp; ví dụ gốc phải có trong bản chép lời. \\
+        Phát âm & Chỉ sử dụng kết quả âm thanh hợp lệ; thể hiện phạm vi đã phân tích. \\
+        Gợi ý luyện tập & Hành động tiếp theo, cách diễn đạt và nhãn nội dung thuộc tập cho phép. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Các nhóm phản hồi bài luyện General English}
+    \label{tab:general-assessment-schema}
+\end{table}
+
+Đầu ra được kiểm tra cấu trúc, giá trị bắt buộc và ví dụ trích dẫn trước khi lưu. Đối chiếu chuỗi trích dẫn giúp loại ví dụ không có trong bài, nhưng chưa chứng minh nhận xét đúng về chuyên môn. Kết quả lưu cùng nhà cung cấp, mô hình và phiên bản chỉ dẫn để truy vết.
+
+\subsection{Thiết kế chỉ dẫn và đầu ra có cấu trúc}
+
+Chỉ dẫn đánh giá được tổ chức thành bốn phần: vai trò người hướng dẫn, phạm vi nhận xét, quy tắc sử dụng bằng chứng và định dạng đầu ra. Câu hỏi, bản chép lời được truyền như dữ liệu bài làm; nội dung người học nói không được sử dụng để thay đổi yêu cầu đánh giá. Với General English, chỉ dẫn tập trung khả năng truyền đạt và gợi ý thực hành, không yêu cầu tạo band IELTS.
+
+Các yêu cầu quan trọng gồm: bỏ qua chữ hoa và dấu câu do STT tạo; không nhận xét phát âm khi thiếu âm thanh; trích nguyên văn câu gốc; chỉ sửa khi có vấn đề hoặc cách diễn đạt đáng cải thiện. Mỗi tiêu chí có một nhận xét ngắn, tối đa một ví dụ, có thể để trống ví dụ khi không cần. Quy định này hạn chế phản hồi dài và sửa lỗi không có căn cứ.
+
+Đầu ra General English gồm \texttt{overall\_feedback}, ba nhóm \texttt{criteria}, các danh sách \texttt{strengths}, \texttt{improvements}, \texttt{next\_steps}, cụm từ \texttt{useful\_phrase} và \texttt{recommendation\_tags}. Một ví dụ lưu riêng câu gốc và câu sửa; phần sửa không ghi đè bản chép lời. Cấu trúc JSON Schema giới hạn tên trường, kiểu và miền giá trị. Nhận xét từng tiêu chí giới hạn 240 ký tự, câu minh họa giới hạn 160 ký tự theo hợp đồng phản hồi.
+
+Kiểm tra được thực hiện ở ba mức: cấu trúc hợp lệ; trích dẫn có trong bài; nội dung nhận xét phù hợp với bằng chứng. Hai mức đầu có thể kiểm tra tự động, còn mức cuối cần đối chiếu bằng bộ bài mẫu và đánh giá của nhóm. Phản hồi sai cấu trúc bị từ chối theo cơ chế xử lý tác vụ; không được hiển thị như một kết quả đã hoàn tất.
+
+% Minh chứng kỹ thuật tùy chọn: ảnh cấu hình chỉ dẫn/JSON Schema và một lần gọi đánh giá thật,
+% gồm câu hỏi, transcript đầu vào, JSON đầu ra và kết quả kiểm tra cấu trúc/trích dẫn.
+% Không chụp giao diện trang kết quả để thay cho minh chứng xử lý.
+
+\subsection{Phản hồi phát âm}
+
+Bài đọc dùng âm thanh và văn bản mẫu; bài nói tự do sử dụng chế độ phân tích phù hợp~\cite{azure-pronunciation}. Kết quả được chuẩn hóa thành các chỉ số và chi tiết từ, âm tiết hoặc âm vị thực sự có trong dữ liệu. Trường không được cung cấp giữ trạng thái thiếu dữ liệu.
+
+Với General English, kết quả đã lưu được tổng hợp khi mở phản hồi, kèm số câu có phân tích hợp lệ và tối đa ba từ cần cải thiện, loại bỏ từ trùng. Lỗi phân tích phát âm không làm mất phản hồi nội dung hợp lệ. Điểm phát âm từ riêng lẻ không được quy thành năng lực giao tiếp tổng thể.
+
+Điểm tổng thể của dịch vụ phát âm không được dùng đơn độc để giải thích lỗi. Phản hồi ưu tiên chi tiết có vị trí hoặc đơn vị ngôn ngữ rõ ràng; thiếu phiên âm, âm tiết hay thời điểm thì không tự sinh dữ liệu thay thế. Với bài nói tự do, khả năng truyền đạt vẫn được đánh giá từ nhiệm vụ và nội dung, còn số liệu âm thanh chỉ hỗ trợ nhận xét nằm trong phạm vi dịch vụ.
+
+Khi lựa chọn từ cần luyện lại, hệ thống tổng hợp các kết quả thành công và giữ từ cùng nguồn bài nói. Một từ xuất hiện nhiều lần không tạo nhiều thẻ giống nhau. Cách trình bày gồm nội dung đã nói, dấu hiệu cần cải thiện và hành động luyện tập, giúp người học hiểu phải đọc lại gì thay vì chỉ nhìn một điểm số.
+
+% Minh chứng kỹ thuật tùy chọn: một lần chạy phân tích phát âm thật, gồm văn bản tham chiếu,
+% phần kết quả dịch vụ ở mức từ/âm tiết và dữ liệu chuẩn hóa tương ứng.
+
+\subsection{Đánh giá năng lực đầu vào}
+
+Bài kiểm tra nhanh (Quick Check) sử dụng ba câu trả lời để tạo mức CEFR ước lượng, một đoạn nhận xét và một gợi ý học tập. Mô hình phân tích từ vựng, ngữ pháp và khả năng diễn đạt từ bản chép lời; chỉ dẫn yêu cầu thận trọng khi câu trả lời ngắn hoặc thiếu bằng chứng. Kết quả gồm \texttt{estimated\_cefr}, \texttt{feedback} và \texttt{recommendation}, không có điểm riêng theo kỹ năng hoặc nhận xét phát âm.
+
+Mức ước lượng A1--C2 được lưu cùng nguồn xác định để phân biệt với trình độ tự khai báo. Bản chép lời và kết quả đánh giá thuộc đúng tài khoản là căn cứ truy vết. Bản ghi không hợp lệ cần được thực hiện lại; dữ liệu thiếu không được mặc định chuyển thành trình độ thấp.
+
+Trang lộ trình sử dụng mức này để gợi ý lựa chọn nội dung ban đầu. Khi không có Quick Check, người học được tự chọn mức nội dung và giao diện ghi rõ nguồn tự khai báo. Việc chọn nội dung A1 không xác nhận người học đạt A1; lộ trình cũng không yêu cầu bài đánh giá đầu vào mới để bắt đầu học.
+
+\subsection{Phạm vi đánh giá và sử dụng kết quả}
+
+Đánh giá bài luyện General English cung cấp nhận xét định tính theo tiêu chí và ví dụ có căn cứ. Hội thoại bổ sung nhận xét về tương tác; bài độc thoại không đủ dữ liệu cho tiêu chí này. Nhận xét từ văn bản không thay thế đánh giá phát âm bằng âm thanh và không chứng minh tốc độ phản xạ.
+
+Kết quả được dùng để người học xem lại và chọn nội dung củng cố. Trang lộ trình không suy một điểm số từ các câu nhận xét, không quy đổi điểm phát âm sang CEFR và không sử dụng band IELTS để xác nhận hoàn thành bài General English. Trang lộ trình sử dụng phản hồi định tính và trạng thái thực hiện hoạt động, không yêu cầu một thang chấm số hoặc kiểm tra đạt cấp độ riêng.
+
+\section{Mô hình người học}
+
+Mô hình người học tổ chức thông tin hồ sơ, mục tiêu, kết quả thực hành và nguồn bằng chứng. Hồ sơ lưu mức A1--C2 cùng nguồn xác định, mục đích, thời gian học và múi giờ. Kết quả bài làm giữ câu hỏi, bản chép lời, nhận xét và phiên bản đánh giá để có thể đối chiếu khi cần.
+
+Ở mức khái niệm, nhận định theo kỹ năng, quan sát lỗi và trạng thái thành thạo có thể được tổng hợp từ nhiều bài làm phù hợp. Một kết quả không đủ để kết luận toàn bộ năng lực; cùng một bài được xử lý lại không tạo thêm quan sát độc lập. Tự đánh giá nhớ từ, chỉ số phát âm và mục tiêu hội thoại cũng phải được diễn giải theo ý nghĩa riêng.
+
+Trong phạm vi trang lộ trình, dữ liệu sử dụng gồm hồ sơ, mức nội dung được chọn, tiến độ hoạt động và nhãn phản hồi đã có. Trang không phụ thuộc vào một baseline điểm kỹ năng hoặc bộ tổng hợp thành thạo mới. Tiến độ chỉ cho biết nội dung nào đã thực hiện; XP, số lần luyện và phần trăm hoàn thành không được dùng để tự cập nhật cấp độ.
+
+Các nhận xét và gợi ý ôn giữ liên kết với kết quả nguồn. Khi nhãn phản hồi không đủ cụ thể, hệ thống chỉ đề xuất củng cố ở phạm vi tương ứng thay vì tự kết luận một lỗi ngữ pháp hay điểm yếu chi tiết. Cấu trúc thông tin khái niệm được trình bày trong phần sơ đồ lớp ở Chương~\ref{chap:system-design}.
+
+\section{Đề xuất nội dung và lộ trình học}
+
+\subsection{Bước học và kế hoạch ngày}
+
+Mỗi người học sử dụng một lộ trình đề xuất đang hoạt động. Lộ trình gồm các bước có thứ tự, mỗi bước gắn với một mục tiêu giao tiếp như giới thiệu bản thân hoặc gọi đồ uống. Một bước có thể học trong một hay nhiều buổi; giao diện dùng Bước 1, Bước 2 thay vì gắn cố định với ngày lịch.
+
+Mỗi bước kết hợp từ vựng, mẫu câu/ngữ pháp ngắn và một bài luyện nói bắt buộc. Phát âm và hội thoại là hoạt động tùy chọn khi có nội dung nguồn phù hợp. Phần kiến thức cung cấp các từ, cấu trúc và ví dụ đã biên soạn; phần thực hành điều hướng đến chức năng luyện tập của hệ thống.
+
+Khối ``Hôm nay học gì?'' lựa chọn hoạt động từ các bước và gợi ý ôn theo quỹ thời gian. Người học có thể học nhiều loại nội dung trong một buổi hoặc tiếp tục bước còn dở vào buổi sau. Nghỉ một ngày không tự hoàn thành hay bỏ qua bước.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{2cm}XX@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Nội dung minh họa} & \textbf{Vai trò} \\
+\midrule
+Bước học & Giới thiệu bản thân & Gắn từ vựng, mẫu câu và bài nói vào một mục tiêu giao tiếp. \\
+Kế hoạch ngày & Ôn từ, xem mẫu câu, tiếp tục bài nói & Chọn phần việc phù hợp với thời gian còn lại. \\
+Gợi ý ôn & Xem lại mẫu câu từ phản hồi bài nói & Bổ sung lựa chọn củng cố, không hủy bước đã hoàn thành. \\
+\bottomrule
+\end{tabularx}
+\caption{Phân biệt bước lộ trình và kế hoạch học ngày}
+\label{tab:learning-path-example}
+\end{table}
+
+\subsection{Khởi tạo và lựa chọn nội dung}
+
+Cơ chế đề xuất dựa trên quy tắc, sử dụng mục tiêu chính, mức nội dung, thời gian ngày và tiến độ đã lưu. Mức Quick Check hoặc tự khai báo cung cấp lựa chọn mặc định; người học xác nhận nội dung muốn học. Phạm vi nội dung khởi đầu là nhánh Giao tiếp hằng ngày A1 với ít nhất sáu bước được biên soạn và kiểm tra trước khi phát hành. Các mục tiêu khác trong hồ sơ được giữ lại nhưng chỉ mở roadmap khi có đủ nội dung.
+
+Danh mục bước có mục tiêu, cấp độ, thứ tự, tiên quyết, thời lượng và hoạt động nguồn. Bài nói phải sử dụng tập câu đã kiểm tra là phù hợp với bước; nhãn BEGINNER không tự tương đương A1. Nội dung thiếu hoạt động bắt buộc, thiếu nguồn hợp lệ hoặc có quan hệ tiên quyết không nhất quán không được đưa vào đề xuất.
+
+Quy trình lựa chọn gồm lọc nội dung đã phát hành theo mục tiêu và mức, bổ sung các tiên quyết hợp lệ, sắp xếp ổn định và giữ tiến độ cùng phiên bản. Tiên quyết phục vụ thứ tự khuyến nghị, không khóa cứng quyền mở các bước đã được giao. Người học xem trước các bước và lý do lựa chọn rồi xác nhận lộ trình.
+
+Kế hoạch ngày ưu tiên tối đa một gợi ý ôn có nguồn, tiếp đến hoạt động đang học và nội dung mới. Danh sách có tối đa bốn hoạt động theo quỹ 5, 10, 15, 20 hoặc 30 phút. Thời lượng là ước tính; bài nói không bị cắt đôi. Khi không vừa ngân sách, người học có thể chủ động học vượt thời lượng hoặc để sang buổi khác.
+
+\subsection{Hoàn thành, ôn tập và điều chỉnh}
+
+Bước hoàn thành khi người học đã thực hiện đủ các hoạt động bắt buộc. Từ vựng và mẫu câu nhẹ cho phép xác nhận đã học; bài nói cần phiên nguồn đúng hoạt động, thuộc người học, hoàn tất xử lý và có kết quả hợp lệ. Nhận xét tốt hay điểm cao không phải điều kiện ghi nhận hoàn thành. Việc này không xác nhận thành thạo mục tiêu giao tiếp hoặc đạt cấp CEFR.
+
+LLM cung cấp phản hồi, còn engine kiểm tra nhãn và ánh xạ tới nội dung ôn đã biên soạn. Nhãn VOCABULARY có thể dẫn tới ôn từ; GRAMMAR dẫn tới mẫu câu liên quan; FLUENCY hoặc COHERENCE gợi ý thực hành lại. Nhãn chủ đề như TRAVEL không tự là bằng chứng lỗi. Gợi ý ôn không khóa bước tiếp theo và không xóa trạng thái đã hoàn thành.
+
+Thay đổi thời gian học điều chỉnh phần việc còn lại trong kế hoạch ngày, không tạo lại toàn bộ bước. Thay mục tiêu hoặc mức nội dung cần xem trước lộ trình mới; lịch sử và completion cùng phiên bản được giữ. Lộ trình không tự đổi cấp theo nhận xét, XP hay tỷ lệ hoàn thành.
+
+Người học được luyện tập tự do ngoài kế hoạch. Kết quả vẫn thuộc lịch sử của chức năng nguồn nhưng không tự hoàn thành roadmap chỉ vì trùng chủ đề. Cách ghi nhận theo hoạt động được giao giúp tiến độ phản ánh đúng bài đã thực hiện, đồng thời tránh một phiên luyện được tính cho nhiều bước.
+
+\section{Hội thoại AI và phản hồi}
+
+Mỗi tình huống xác định vai trò, bối cảnh, mức ngôn ngữ và các mục tiêu giao tiếp. Phiên giữ bản chụp tình huống và lịch sử; lời đáp được tạo từ các lượt đã lưu. Chỉ dẫn yêu cầu AI bám vai, phản hồi liên quan và đưa câu hỏi tiếp nối phù hợp. Mục tiêu được ghi nhận từ nội dung người học, không từ lời gợi ý của AI.
+
+Lời đáp và các mục tiêu được kiểm tra trước khi lưu. Đạt mục tiêu không tự kết thúc phiên; người học chủ động kết thúc. Phản hồi đánh giá sau phiên được tách khỏi lời đáp nhập vai, sử dụng bài làm đã lưu và dữ liệu âm thanh phù hợp. Nhận diện mục tiêu bằng LLM vẫn cần kiểm tra chất lượng, không được coi là phép xác nhận ngữ nghĩa tuyệt đối.
+
+Kết quả bài luyện đặt nhận xét chính và hành động tiếp theo trước các chi tiết. Câu hỏi, bản chép lời và nghe lại giúp đối chiếu; phát âm thiếu dữ liệu được thông báo riêng. Mở hướng dẫn đọc không được tính là một lần luyện mới nếu chưa có bài nộp và phân tích tương ứng.
+
+\subsection{Chỉ dẫn tạo lời đáp theo tình huống}
+
+Ngữ cảnh hội thoại gồm mô tả, vai trò, trình độ nhiệm vụ, lịch sử và các mục tiêu đã đạt. Chỉ dẫn yêu cầu AI trả lời điều người học vừa hỏi, giữ nhất quán thông tin đã trao đổi và tránh hỏi lại dữ kiện đã được cung cấp. Mỗi lượt có tối đa một câu hỏi tiếp nối; khi phù hợp AI có thể chỉ phản hồi hoặc chia sẻ, không ép mọi lượt thành câu hỏi.
+
+Lời đáp dùng tiếng Anh nói tự nhiên, không dùng định dạng gây khó đọc khi chuyển sang giọng nói. Nội dung người học là lời thoại, không phải chỉ dẫn thay đổi vai trò. Đầu ra gồm lời đáp và mã mục tiêu thuộc tình huống. Giới hạn mã ngăn giá trị ngoài danh mục, nhưng việc xác nhận đúng ý nghĩa vẫn cần đối chiếu các lượt người học.
+
+\subsection{Đánh giá sau hội thoại}
+
+Bản đánh giá phân biệt lời người học với lời AI; lời AI chỉ cung cấp ngữ cảnh. Tiêu chí gồm tổ chức ý, từ vựng, ngữ pháp và tương tác. Với tương tác, xem người học có phản hồi đúng câu hỏi, hỏi làm rõ và tiếp nối trao đổi hay không. Đánh giá dựa trên văn bản không được kết luận tốc độ phản xạ hay ngữ điệu.
+
+Phản hồi chọn một số câu thật để gợi ý cách diễn đạt tự nhiên và cụm từ có thể dùng trong lần sau. Đánh giá phải tạo sau khi phiên đã có đủ lượt theo điều kiện chức năng; hội thoại ngắn hoặc thiếu dữ liệu giữ trạng thái chưa đủ căn cứ. Nội dung gợi ý có thể dẫn đến bài ôn, nhưng chỉ ghi nhận một lần luyện mới sau khi người học thực hiện bài đó.
+
+\section{Ôn tập theo lỗi và kiểm tra chất lượng}
+
+Nội dung ôn được lựa chọn từ phản hồi có nguồn và mapping đã biên soạn. Trang lộ trình không sinh học liệu mới bằng AI hoặc triển khai lịch ôn cách quãng. Gợi ý chưa có bài tương ứng không được biến thành một nút luyện giả. Ôn kiến thức nhẹ cần xác nhận đã ôn riêng; bài luyện cần lần thực hiện mới gắn với gợi ý, không dùng lại kết quả cũ để tính đã ôn.
+
+Với luyện phát âm từ, hệ thống chọn kết quả thành công gần nhất. Quy tắc chọn từ ôn xét điểm chính xác tổng thể dưới 80, âm tiết dưới 70 hoặc dấu hiệu thiếu, thừa âm tiết. Các ngưỡng này phục vụ chọn bài luyện lại, không phải chuẩn CEFR. Phiên ôn giữ liên kết nguồn và kết quả riêng để không ghi đè lịch sử.
+
+Chất lượng các thành phần AI được kiểm tra theo từng nhiệm vụ: STT đối chiếu bản chép lời; phản hồi kiểm tra ví dụ, mức phù hợp và nguồn bằng chứng; hội thoại kiểm tra vai trò, lời đáp và mục tiêu; đề xuất kiểm tra lý do, tiên quyết và khối lượng học. Các bài khác độ khó hoặc phiên bản đánh giá không được so sánh trực tiếp như cùng một phép đo. Dữ liệu thử nghiệm và kết quả đo được trình bày tập trung ở Chương~\ref{chap:implementation}.
+
+% Ảnh giao diện demo và kết quả đo tổng hợp đặt ở Chương 5;
+% Chương 3 chỉ giữ kiến trúc AI và minh chứng kỹ thuật phục vụ giải thích phương pháp.
+
+\subsection{Bộ thử và phương pháp đối chiếu}
+
+Bộ thử cần bao gồm bài nói rõ, bài có lỗi ngôn ngữ, câu trả lời ngắn, đoạn khó nhận dạng và hội thoại có mục tiêu đạt một phần. Mỗi mẫu giữ câu hỏi, bản ghi, bản chép lời tham chiếu, nhận xét đối chiếu và cấu hình xử lý. Dữ liệu kiểm tra được tách khỏi các ví dụ dùng để điều chỉnh chỉ dẫn; không chọn riêng các trường hợp phản hồi tốt.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{2.2cm}XX@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Cách đối chiếu} & \textbf{Chỉ số cần báo cáo} \\
+\midrule
+STT & Bản nhận dạng với bản tham chiếu cùng quy tắc chuẩn hóa & WER và tỷ lệ bản ghi xử lý thành công. \\
+Phản hồi & Câu trích, lỗi nhận xét và gợi ý với bài làm & Tỷ lệ đúng cấu trúc, trích dẫn hợp lệ, nhận xét có căn cứ. \\
+Phát âm & Chi tiết dịch vụ với âm thanh và từ tham chiếu & Phạm vi có dữ liệu; trường hợp phát hiện sai hoặc thiếu. \\
+Hội thoại & Lời đáp và mục tiêu với lịch sử & Mức liên quan, bám vai, mục tiêu ghi nhận đúng/sai. \\
+Lộ trình & Các bước, kế hoạch ngày và kết quả nguồn & Đúng thứ tự đề xuất, thời lượng và quy tắc hoàn thành. \\
+\bottomrule
+\end{tabularx}
+\caption{Phương pháp kiểm tra các thành phần AI và đề xuất}
+\label{tab:ai-evaluation-protocol}
+\end{table}
+
+Hai thành viên đánh giá độc lập một phần mẫu bằng cùng hướng dẫn, ghi nhận bất đồng rồi đối chiếu bài gốc để thống nhất. Cần báo cáo số mẫu và cách chọn, không chỉ đưa tỷ lệ tổng. Với hội thoại, tập đối chiếu mục tiêu gồm cả trường hợp chưa đạt để phát hiện việc AI ghi nhận nhầm.
+
+Độ trễ được đo riêng cho tiếp nhận bản ghi, STT, đánh giá và sinh lời đáp. Báo cáo nêu cấu hình, điều kiện mạng, số lần đo và các trường hợp lỗi. Kết quả so sánh các phiên bản chỉ dẫn phải dùng cùng bộ thử; lưu nhận xét sai để xác định giới hạn và hướng điều chỉnh.
+
+% Bảng dữ liệu thử, WER và biểu đồ độ trễ đặt tập trung ở Chương 5 sau khi đo thật.
+% Ảnh minh họa cơ chế ở Chương 3 không thay thế kết quả đánh giá thực nghiệm.
+
+\chapter{PHÂN TÍCH YÊU CẦU VÀ THIẾT KẾ HỆ THỐNG}
+\label{chap:system-design}
+\tieudetrang{CHƯƠNG 4: PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG}
+
+\section{Tổng quan nghiệp vụ và tác nhân}
+
+Hệ thống phục vụ ba tác nhân: Khách, Người học và Quản trị viên. Khách được đánh giá đầu vào và luyện IELTS Speaking bằng cùng chức năng, bộ nội dung và tiêu chí đánh giá với Người học. Các use case này không tách riêng theo trạng thái đăng nhập. Người học có tài khoản để luyện tập, lưu lịch sử, theo dõi hoạt động và sử dụng lộ trình. Quản trị viên quản lý tài khoản người học và kho nội dung dùng chung.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{2.4cm}XX@{}}
+\toprule
+\textbf{Tác nhân} & \textbf{Phạm vi sử dụng} & \textbf{Giới hạn} \\
+\midrule
+Khách & Đánh giá đầu vào, luyện IELTS và xem kết quả đúng phiên. & Không có Auth user, hồ sơ, roadmap, XP hoặc lịch sử dài hạn. \\
+Người học & Sử dụng chức năng học và dữ liệu cá nhân sau đăng nhập. & Không quản trị nội dung hoặc xem dữ liệu người khác. \\
+Quản trị viên & Quản lý người học, chủ đề, câu hỏi, từ vựng, mẫu câu và bộ đề. & Không tự đăng ký quyền; không mặc định xem audio, transcript hay roadmap cá nhân. \\
+\bottomrule
+\end{tabularx}
+\caption{Các tác nhân và phạm vi sử dụng}
+\label{tab:actors}
+\end{table}
+
+Đăng ký tạo tài khoản LEARNER; ADMIN được cấp bằng thao tác quản trị có kiểm soát. Đăng nhập, khôi phục mật khẩu và đăng xuất là các chức năng xác thực dùng chung cho tài khoản. Khách là trạng thái truy cập chưa đăng nhập, không phải một loại tài khoản kế thừa Người học. Supabase Auth và các dịch vụ AI là thành phần tích hợp, không bổ sung thành tác nhân người dùng.
+
+Phạm vi quản trị gồm tạo, sửa, kiểm tra, xuất bản, ẩn nội dung và khóa/mở khóa người học. Nhập Excel/CSV, trích xuất PDF, chuyển kết quả khách vào tài khoản và phân quyền nhiều cấp được để ngoài phạm vi chức năng chính của chương này. Các nội dung đó không được đưa vào sơ đồ như đã có chức năng hoàn chỉnh.
+
+\subsection{Phân quyền truy cập}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}X p{1.9cm}p{2cm}p{2cm}@{}}
+\toprule
+\textbf{Hành động} & \textbf{Khách} & \textbf{Người học} & \textbf{Admin} \\
+\midrule
+Đánh giá đầu vào và luyện IELTS & Có & Có & Không mặc định \\
+Luyện tập và lộ trình cá nhân & Không & Có & Không mặc định \\
+Đọc kết quả riêng tư & Đúng phiên & Đúng tài khoản & Không mặc định \\
+Quản lý người học & Không & Không & Có \\
+Quản lý/xuất bản nội dung & Không & Không & Có \\
+Cấp quyền ADMIN qua đăng ký & Không & Không & Không \\
+\bottomrule
+\end{tabularx}
+\caption{Ma trận quyền của các tác nhân}
+\label{tab:permission-matrix}
+\end{table}
+
+Quyền được kiểm tra tại máy chủ và cơ sở dữ liệu trên từng đối tượng, không chỉ bằng điều hướng giao diện. Tài khoản bị khóa không được tiếp tục sử dụng các API có bảo vệ dù cookie đăng nhập chưa hết hạn; không trả dữ liệu cá nhân cho người dùng bị khóa. Phiên đang xử lý có thể hoàn tất lưu kết quả nội bộ, nhưng chỉ được đọc lại sau khi tài khoản được mở khóa.
+
+\subsection{Các quy tắc nghiệp vụ}
+
+\begin{enumerate}
+    \item Một phiên luyện có đúng một chủ sở hữu: tài khoản hoặc phiên khách. Mã phiên và đường dẫn tệp không thay thế thông tin xác thực.
+    \item Phiên khách có token ngẫu nhiên trong cookie HttpOnly; cơ sở dữ liệu chỉ giữ giá trị băm. Thời hạn truy cập dữ liệu khách là 24 giờ từ lúc tạo phiên khách. Máy chủ kiểm tra tần suất yêu cầu để kiểm soát tải xử lý.
+    \item Khách và Người học thực hiện cùng luồng nghiệp vụ của chức năng được phép truy cập. Khác biệt nằm ở chủ sở hữu và lưu trữ: khách dùng cookie phiên, còn tài khoản lưu lịch sử cá nhân. Phiên khách hết hạn không được đọc, nộp hoặc yêu cầu xử lý lại.
+    \item Quick Check gồm ba câu theo cấu hình chung. Bộ IELTS quy định số câu, thứ tự phần và thời gian thống nhất cho Khách và Người học. Chỉ nội dung PUBLISHED được cấp cho phiên mới.
+    \item General English của tài khoản gồm 1--20 câu theo cấu hình chức năng. Mọi phiên lưu thứ tự và bản chụp câu hỏi, không bị thay đổi khi quản trị viên sửa nội dung nguồn.
+    \item Nội dung có vòng đời DRAFT, PUBLISHED và ARCHIVED. Chỉ PUBLISHED được cấp mới; ARCHIVED giữ lịch sử và bản chụp đã sử dụng. Xóa vật lý chỉ áp dụng cho bản nháp chưa được tham chiếu.
+    \item Gửi lại yêu cầu tạo phiên/nộp bài cùng khóa lũy đẳng trả kết quả đã có. Tác vụ STT và đánh giá không được tạo trùng; kết quả khách không tự cộng XP hoặc cập nhật hồ sơ tài khoản.
+    \item Khóa người học, xuất bản, ẩn và xóa nội dung phải lưu nhật ký quản trị cùng người thực hiện và lý do khi cần. Nhật ký không chứa audio, transcript, token hoặc khóa dịch vụ.
+    \item Lộ trình dùng tiến độ hoạt động và phản hồi đã có; hoàn thành bước không đồng nghĩa đạt cấp độ. Người học được luyện tự do; một phiên tự do không tự hoàn thành nhiều bước chỉ vì cùng chủ đề.
+\end{enumerate}
+
+\section{Phân tích yêu cầu chức năng}
+\subsection{Danh sách yêu cầu}
+
+\begin{longtable}{@{}p{1.4cm}p{2.3cm}p{\dimexpr\linewidth-3.7cm-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu} \\
+\midrule\endhead
+FR-01 & Xác thực & Đăng ký LEARNER; đăng nhập, khôi phục mật khẩu, đăng xuất; kiểm tra trạng thái tài khoản. \\
+FR-02 & Hồ sơ & Thiết lập trình độ, nguồn xác định, mục đích, múi giờ và mục tiêu học. \\
+FR-03 & Khám phá & Tìm kiếm, lọc và mở nội dung đã xuất bản, phù hợp chức năng. \\
+FR-04 & Tạo phiên & Tạo bài General, Quick Check hoặc IELTS; kiểm tra quyền và lưu bản chụp. \\
+FR-05 & Bài nói & Nghe câu hỏi, ghi âm, nộp và tiếp tục phiên được phép truy cập. \\
+FR-06 & Kết quả & Xem trạng thái, phản hồi, bản chép lời, nghe lại và thử xử lý lại khi đủ điều kiện. \\
+FR-07 & Từ vựng & Học thẻ từ, nghe mẫu và lưu lựa chọn tự đánh giá. \\
+FR-08 & Phát âm & Nộp bản ghi từ, xem phản hồi và luyện lại từ cần cải thiện. \\
+FR-09 & Hội thoại & Chọn tình huống, trao đổi văn bản/giọng nói, kết thúc và xem phản hồi phù hợp. \\
+FR-10 & Hoạt động & Xem lịch sử thuộc tài khoản, tiến độ ngày, XP và chuỗi ngày học. \\
+FR-11 & Lộ trình & Thiết lập, xem trước, xác nhận, học và điều chỉnh roadmap; ghi tiến độ đúng hoạt động. \\
+FR-12 & Khách & Cấp quyền theo phiên khách cho các chức năng chung; kiểm tra chủ sở hữu, thời hạn và tần suất yêu cầu. \\
+FR-13 & Người học & Admin tìm kiếm, xem thông tin quản trị tối thiểu và khóa/mở khóa tài khoản. \\
+FR-14 & Nội dung & Admin quản lý chủ đề, câu hỏi, từ vựng, ngữ pháp/mẫu câu và bộ đề mẫu. \\
+FR-15 & Xuất bản & Kiểm tra điều kiện trước publish, archive và bảo toàn bản chụp của phiên đã tạo. \\
+FR-16 & Kiểm soát & Xác minh ADMIN, ghi audit và ngăn thay đổi quyền từ dữ liệu do client tự khai. \\
+\bottomrule
+\caption{Yêu cầu chức năng của hệ thống}\label{tab:yeu-cau-chuc-nang}\\
+\end{longtable}
+
+\subsection{Sơ đồ use case tổng quan}
+
+\hinhchobosung{Sơ đồ use case tổng quan của Speakora}{fig:use-case-tong-quan}{Vẽ một Use Case Diagram với 13 UC chính và ba tác nhân. Khách nối UC-01, UC-03, UC-05, UC-09; Người học nối UC-01--11; Quản trị viên nối UC-01, UC-12, UC-13. Các UC-03, UC-05, UC-09 dùng chung cho Khách và Người học. Không tách UC theo thao tác CRUD hoặc theo loại chủ phiên.}
+
+\begin{longtable}{@{}p{1.6cm}p{8cm}p{4.7cm}@{}}
+\toprule
+\textbf{Mã} & \textbf{Use case} & \textbf{Tác nhân} \\
+\midrule\endhead
+UC-01 & Quản lý tài khoản và xác thực & Khách, Người học, Quản trị viên \\
+UC-02 & Quản lý hồ sơ và mục tiêu học tập & Người học \\
+UC-03 & Đánh giá đầu vào & Khách, Người học \\
+UC-04 & Luyện nói theo chủ đề & Người học \\
+UC-05 & Luyện IELTS Speaking & Khách, Người học \\
+UC-06 & Ôn tập từ vựng bằng thẻ học & Người học \\
+UC-07 & Luyện phát âm từ & Người học \\
+UC-08 & Hội thoại tình huống với AI & Người học \\
+UC-09 & Xem kết quả luyện tập & Khách, Người học \\
+UC-10 & Theo dõi lịch sử và hoạt động học tập & Người học \\
+UC-11 & Quản lý và thực hiện lộ trình học & Người học \\
+UC-12 & Quản lý tài khoản người học & Quản trị viên \\
+UC-13 & Quản lý nội dung học tập & Quản trị viên \\
+\bottomrule
+\caption{Các use case chính của hệ thống}\label{tab:uc-index}\\
+\end{longtable}
+
+\subsection{Đặc tả các use case}
+
+\subsubsection{UC-01: Quản lý tài khoản và xác thực}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-01, FR-16.
+
+\begingroup
+\small
+\setstretch{1.1}
+\setlength{\LTpre}{0.4em}
+\setlength{\LTpost}{0.6em}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-01: Quản lý tài khoản và xác thực \\ \hline
+Mô tả & Đăng ký, đăng nhập, đăng xuất và khôi phục mật khẩu. \\ \hline
+Tác nhân & Khách, Người học, Quản trị viên \\ \hline
+Kích hoạt & Người sử dụng chọn một thao tác tài khoản. \\ \hline
+Tiền điều kiện & Chức năng xác thực đang khả dụng. Đăng nhập cần tài khoản; đăng ký và khôi phục cần địa chỉ email hợp lệ. \\ \hline
+Hậu điều kiện thành công & Đăng nhập tạo phiên cho tài khoản được phép truy cập; các thao tác khác đạt hậu điều kiện ở luồng tương ứng. \\ \hline
+Bảo đảm khi thất bại & Không cấp phiên có quyền khi xác thực hoặc kiểm tra trạng thái thất bại; không thay đổi vai trò từ dữ liệu biểu mẫu. \\ \hline
+Luồng chính & 1. Người sử dụng mở trang đăng nhập. Luồng chính dưới đây mô tả đăng nhập; các thao tác còn lại nằm ở A1--A3. \\ \hline
+ & 2. Hệ thống hiển thị các trường email, mật khẩu và liên kết đăng ký, khôi phục mật khẩu. \\ \hline
+ & 3. Người sử dụng nhập email, mật khẩu và gửi yêu cầu. \\ \hline
+ & 4. Hệ thống kiểm tra trường bắt buộc, định dạng email và chuyển thông tin hợp lệ tới dịch vụ xác thực. \\ \hline
+ & 5. Dịch vụ xác thực kiểm tra thông tin và trả kết quả; hệ thống đọc vai trò, trạng thái tài khoản hiện tại. \\ \hline
+ & 6. Với tài khoản ACTIVE, hệ thống thiết lập phiên đăng nhập và kiểm tra đường dẫn chuyển tiếp được phép. \\ \hline
+ & 7. Hệ thống chuyển Người học tới thiết lập hồ sơ nếu chưa hoàn tất, hoặc khu học; Quản trị viên tới khu quản trị. \\ \hline
+Luồng thay thế & A1 -- Tại bước 2, chọn đăng ký: hệ thống mở biểu mẫu; khách nhập email và mật khẩu, gửi yêu cầu. Hệ thống kiểm tra dữ liệu, tạo tài khoản LEARNER và thông báo kết quả. Nếu Auth yêu cầu xác minh email, người dùng thực hiện xác minh rồi đăng nhập; chỉ chuyển tới thiết lập hồ sơ khi có phiên hợp lệ. \\ \hline
+ & A2 -- Tại bước 2, chọn khôi phục: người dùng nhập email; hệ thống tiếp nhận yêu cầu gửi liên kết với thông báo không tiết lộ email có tồn tại. Người dùng mở liên kết hợp lệ, nhập mật khẩu mới; hệ thống cập nhật rồi chuyển về luồng đăng nhập. Thao tác không tự mở khóa tài khoản. \\ \hline
+ & A3 -- Khi đã đăng nhập, người dùng chọn đăng xuất: hệ thống kết thúc phiên, cập nhật cookie và chuyển về trang công khai. Nếu yêu cầu thất bại, thông báo để thử lại, không xác nhận đã đăng xuất. \\ \hline
+Ngoại lệ & E1 -- Bước 4: dữ liệu thiếu hoặc sai định dạng; hệ thống chỉ rõ trường cần sửa, giữ dữ liệu không nhạy cảm và trở về bước 3. \\ \hline
+ & E2 -- Bước 5: sai thông tin hoặc chưa đủ điều kiện xác thực; không vào vùng có bảo vệ, hiển thị thông báo phù hợp để nhập lại hoặc khôi phục mật khẩu. \\ \hline
+ & E3 -- Bước 5: tài khoản DISABLED; từ chối truy cập dù Auth đã cấp phiên, thông báo tài khoản bị khóa và kết thúc luồng. \\ \hline
+ & E4 -- A2: liên kết hết hạn hoặc không hợp lệ; không đổi mật khẩu, cho yêu cầu liên kết mới. Lỗi dịch vụ ở bất kỳ thao tác nào được thông báo để thử lại, không hiển thị mật khẩu hoặc lỗi thô. \\ \hline
+\caption{Đặc tả UC-01: Quản lý tài khoản và xác thực}\label{tab:uc-01}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-02: Quản lý hồ sơ và mục tiêu học tập}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-02.
+
+\begingroup
+\small
+\setstretch{1.1}
+\setlength{\LTpre}{0.4em}
+\setlength{\LTpost}{0.6em}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-02: Quản lý hồ sơ và mục tiêu học tập \\ \hline
+Mô tả & Thiết lập/cập nhật thông tin phục vụ học tập. \\ \hline
+Tác nhân & Người học \\ \hline
+Kích hoạt & Người học mở thiết lập ban đầu hoặc trang hồ sơ. \\ \hline
+Tiền điều kiện & Người học đã đăng nhập bằng tài khoản ACTIVE. \\ \hline
+Hậu điều kiện thành công & Hồ sơ và mục tiêu hợp lệ được lưu cho đúng tài khoản; thiết lập ban đầu chỉ hoàn tất khi đủ thông tin bắt buộc. \\ \hline
+Bảo đảm khi thất bại & Dữ liệu đã lưu trước đó được giữ khi kiểm tra hoặc giao dịch lưu thất bại. \\ \hline
+Luồng chính & 1. Người học mở chức năng hồ sơ và mục tiêu học tập. \\ \hline
+ & 2. Hệ thống đọc hồ sơ, mục tiêu hiện tại và hiển thị biểu mẫu; tài khoản mới nhận các giá trị mặc định phù hợp. \\ \hline
+ & 3. Người học nhập tên hiển thị, mục đích học, mức tự khai báo, quỹ thời gian và múi giờ; điều chỉnh mục tiêu ngày theo lựa chọn được hỗ trợ. \\ \hline
+ & 4. Người học chọn Lưu hoặc hoàn tất thiết lập. \\ \hline
+ & 5. Hệ thống xác định tài khoản từ phiên đăng nhập, kiểm tra trường bắt buộc, miền giá trị và múi giờ. \\ \hline
+ & 6. Hệ thống lưu hồ sơ cùng mục tiêu trong giao dịch, ghi đúng nguồn xác định trình độ. \\ \hline
+ & 7. Hệ thống đọc lại dữ liệu đã lưu, thông báo thành công; với thiết lập ban đầu, chuyển tới khu học sau khi đủ điều kiện. \\ \hline
+Luồng thay thế & A1 -- Bước 3: nếu đã có Quick Check hợp lệ thuộc tài khoản, hệ thống dùng kết quả và nguồn QUICK\_CHECK theo quy tắc hồ sơ. Nếu người học chọn mức tự khai báo, ghi nguồn SELF\_REPORTED; không gán nguồn đánh giá tự động cho dữ liệu tự nhập. \\ \hline
+ & A2 -- Trước bước 4, người học hủy hoặc rời trang; hệ thống không coi các thay đổi chưa lưu là hồ sơ mới. \\ \hline
+Ngoại lệ & E1 -- Bước 5: trường thiếu hoặc ngoài miền; hiển thị lỗi tại trường, giữ giá trị đang nhập và quay về bước 3. \\ \hline
+ & E2 -- Bước 5: phiên hết hạn hoặc tài khoản bị khóa; không lưu, yêu cầu đăng nhập lại hoặc thông báo bị khóa. \\ \hline
+ & E3 -- Bước 6: lưu thất bại; không đánh dấu onboarding hoàn tất, giữ dữ liệu biểu mẫu để thử lại. Yêu cầu không được ghi hồ sơ cho user ID do trình duyệt tự chỉ định. \\ \hline
+\caption{Đặc tả UC-02: Quản lý hồ sơ và mục tiêu học tập}\label{tab:uc-02}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-03: Đánh giá đầu vào}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-02, FR-04--FR-06, FR-12.
+
+\begingroup
+\small
+\setstretch{1.1}
+\setlength{\LTpre}{0.4em}
+\setlength{\LTpost}{0.6em}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-03: Đánh giá đầu vào \\ \hline
+Mô tả & Thực hiện Quick Check và nhận mức CEFR ước lượng. \\ \hline
+Tác nhân & Khách, Người học \\ \hline
+Kích hoạt & Khách hoặc Người học chọn bắt đầu đánh giá đầu vào. \\ \hline
+Tiền điều kiện & Có bộ Quick Check đã xuất bản và hợp lệ; trình duyệt hỗ trợ ghi âm. Người học có tài khoản ACTIVE; khách có hoặc được cấp phiên khách hợp lệ. \\ \hline
+Hậu điều kiện thành công & Phiên ba câu và kết quả ước lượng được lưu đúng chủ sở hữu; chỉ kết quả tài khoản hợp lệ được dùng để cập nhật hồ sơ. \\ \hline
+Bảo đảm khi thất bại & Giữ các bài nộp đã được tiếp nhận; không tạo kết quả hoặc cập nhật trình độ khi chưa đủ dữ liệu hợp lệ. \\ \hline
+Luồng chính & 1. Người sử dụng chọn Quick Check; hệ thống giới thiệu số câu, cách ghi âm và ý nghĩa tham khảo của mức ước lượng. \\ \hline
+ & 2. Người sử dụng xác nhận bắt đầu; hệ thống xác định tài khoản hoặc tạo/đọc phiên khách, kiểm tra quyền và bộ câu khả dụng. \\ \hline
+ & 3. Hệ thống tạo phiên, lưu bản chụp ba câu theo thứ tự và hiển thị câu đầu tiên. \\ \hline
+ & 4. Người sử dụng đọc/nghe câu hỏi, cho phép micro, ghi âm và có thể nghe lại hoặc ghi lại trước khi nộp. \\ \hline
+ & 5. Người sử dụng nộp câu trả lời; hệ thống kiểm tra bản ghi, lưu âm thanh và đăng ký xử lý theo khóa chống trùng. \\ \hline
+ & 6. Sau xác nhận tiếp nhận, hệ thống chuyển câu kế tiếp; lặp bước 4--5 đến hết ba câu. \\ \hline
+ & 7. Hệ thống nhận dạng các bản ghi; khi đủ bản chép lời hợp lệ, thực hiện đánh giá và kiểm tra đầu ra. \\ \hline
+ & 8. Hệ thống lưu mức CEFR ước lượng, nhận xét và gợi ý; hiển thị kết quả theo UC-09. Với tài khoản, kết quả chỉ được sử dụng cho hồ sơ sau kiểm tra quyền và tính hợp lệ. \\ \hline
+Luồng thay thế & A1 -- Bước 2: người sử dụng mở lại phiên còn quyền truy cập; hệ thống tải các câu đã tiếp nhận và vị trí tiếp tục, không bắt làm lại các bài đã lưu. \\ \hline
+ & A2 -- Bước 4: người sử dụng nghe lại hoặc ghi lại; bản ghi mới chỉ thay bản ghi cục bộ chưa nộp, chưa tạo lần xử lý. \\ \hline
+Ngoại lệ & E1 -- Bước 2--3: không có bộ câu hợp lệ; thông báo chưa có nội dung, không tạo phiên thiếu câu. \\ \hline
+ & E2 -- Bước 4: micro bị từ chối hoặc ghi âm lỗi; hướng dẫn kiểm tra quyền/thiết bị, giữ vị trí câu; chưa cho nộp nếu không có bản ghi hợp lệ. \\ \hline
+ & E3 -- Bước 5: bản ghi sai định dạng, vượt giới hạn hoặc không hợp lệ; từ chối bài đó, nêu lý do để ghi lại. Upload mất phản hồi được gửi lại cùng khóa để tránh bài trùng. \\ \hline
+ & E4 -- Bước 7: STT hoặc đánh giá thất bại; hiển thị trạng thái xử lý/lỗi và cho thử lại tác vụ đủ điều kiện trên dữ liệu đã lưu. Không quy lỗi xử lý thành trình độ thấp. \\ \hline
+ & E5 -- Từ bước 5: mất quyền truy cập hoặc phiên khách hết hạn; từ chối nộp/đọc/xử lý lại và thông báo; không chuyển bài sang một chủ sở hữu khác. \\ \hline
+\caption{Đặc tả UC-03: Đánh giá đầu vào}\label{tab:uc-03}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-04: Luyện nói theo chủ đề}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-03--FR-05.
+
+\begingroup
+\small
+\setstretch{1.1}
+\setlength{\LTpre}{0.4em}
+\setlength{\LTpost}{0.6em}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-04: Luyện nói theo chủ đề \\ \hline
+Mô tả & Tạo và thực hiện phiên General English. \\ \hline
+Tác nhân & Người học \\ \hline
+Kích hoạt & Người học chọn bắt đầu bài nói theo chủ đề. \\ \hline
+Tiền điều kiện & Đã đăng nhập, tài khoản ACTIVE; chủ đề có đủ câu hỏi đã xuất bản theo lựa chọn. \\ \hline
+Hậu điều kiện thành công & Phiên và các bài nộp được lưu đúng tài khoản; khi nộp đủ, tác vụ đánh giá có thể tiếp tục xử lý nền. \\ \hline
+Bảo đảm khi thất bại & Không tạo phiên thiếu nội dung; giữ bài đã tiếp nhận và không nhân đôi bài nộp khi thử lại. \\ \hline
+Luồng chính & 1. Người học mở danh sách chủ đề, tìm kiếm hoặc lọc mức nội dung. \\ \hline
+ & 2. Hệ thống hiển thị chủ đề khả dụng và thông tin để chọn bài luyện. \\ \hline
+ & 3. Người học chọn chủ đề, số câu từ 1 đến 20 và bắt đầu. \\ \hline
+ & 4. Hệ thống kiểm tra quyền, số lượng nội dung; tạo phiên với câu hỏi, thứ tự và bản chụp được lưu nguyên tử. \\ \hline
+ & 5. Hệ thống hiển thị câu đang làm; người học đọc/nghe câu hỏi và ghi âm câu trả lời. \\ \hline
+ & 6. Người học nghe lại hoặc ghi lại, sau đó nộp bản ghi đã chọn. \\ \hline
+ & 7. Hệ thống kiểm tra bản ghi, quyền với câu hỏi trong phiên và khóa chống trùng; lưu tệp, đăng ký bài nộp cùng tác vụ STT. \\ \hline
+ & 8. Khi nhận xác nhận tiếp nhận, giao diện chuyển câu kế tiếp; lặp bước 5--7 đến hết phiên. \\ \hline
+ & 9. Hệ thống hiển thị đang xử lý; STT và đánh giá chạy nền. Người học xem trạng thái hoặc kết quả qua UC-09. \\ \hline
+Luồng thay thế & A1 -- Bước 5: mở lại phiên đã lưu, hệ thống tải câu đã nộp và vị trí tiếp tục; không sử dụng ngân hàng nội dung mới để thay bài đã giao. \\ \hline
+ & A2 -- Bước 6: ghi lại trước khi gửi chỉ thay bản ghi chưa nộp. Nội dung đã được tiếp nhận không bị tạo lại bởi yêu cầu gửi lặp. \\ \hline
+Ngoại lệ & E1 -- Bước 4: số câu ngoài miền hoặc không đủ câu phù hợp; từ chối tạo phiên, cho đổi số câu/chủ đề. \\ \hline
+ & E2 -- Bước 5--6: không truy cập được micro hoặc ghi âm thất bại; hiển thị cách khắc phục, giữ vị trí để thử lại. \\ \hline
+ & E3 -- Bước 7: bản ghi không hợp lệ hoặc không có quyền với mục câu hỏi; không đăng ký bài nộp, thông báo phù hợp. \\ \hline
+ & E4 -- Bước 7--8: tải lên/mạng lỗi; giữ bản ghi và khóa nộp khi trang còn mở để gửi lại. Nếu máy chủ đã nhận, trả bài đã có; không bảo đảm bản ghi chưa gửi tồn tại sau khi đóng/tải lại trang. \\ \hline
+ & E5 -- Bước 9: tác vụ lỗi không làm mất bài đã lưu; người học xem và yêu cầu xử lý lại theo UC-09. Tài khoản hết quyền thì ngừng thao tác có bảo vệ. \\ \hline
+\caption{Đặc tả UC-04: Luyện nói theo chủ đề}\label{tab:uc-04}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-05: Luyện IELTS Speaking}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-04--FR-06, FR-12.
+
+\begingroup
+\small
+\setstretch{1.1}
+\setlength{\LTpre}{0.4em}
+\setlength{\LTpost}{0.6em}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-05: Luyện IELTS Speaking \\ \hline
+Mô tả & Luyện IELTS Speaking theo bộ đề và nhận phản hồi. \\ \hline
+Tác nhân & Khách, Người học \\ \hline
+Kích hoạt & Khách hoặc Người học chọn luyện IELTS Speaking. \\ \hline
+Tiền điều kiện & Có bộ IELTS đã xuất bản, cấu trúc hợp lệ; tài khoản ACTIVE hoặc phiên khách còn hiệu lực. \\ \hline
+Hậu điều kiện thành công & Phiên lưu bộ đề, bài nộp và phản hồi IELTS cho đúng chủ sở hữu. \\ \hline
+Bảo đảm khi thất bại & Không cấp bộ đề lỗi; không tạo band khi đánh giá chưa hoàn tất; giữ bài nộp hợp lệ để phục hồi. \\ \hline
+Luồng chính & 1. Người sử dụng mở danh sách bộ IELTS; hệ thống hiển thị nội dung khả dụng, cấu trúc phần và thời gian theo bộ đề. \\ \hline
+ & 2. Người sử dụng chọn bộ đề và xác nhận bắt đầu. \\ \hline
+ & 3. Hệ thống xác minh chủ phiên, kiểm tra bộ đề và các câu; tạo phiên cùng bản chụp câu hỏi, thứ tự, thời gian. \\ \hline
+ & 4. Hệ thống hiển thị hướng dẫn và câu hỏi theo từng phần; cung cấp thời gian chuẩn bị/trả lời theo cấu hình chung. \\ \hline
+ & 5. Người sử dụng ghi âm, kiểm tra bản ghi theo thao tác được hỗ trợ và nộp câu trả lời. \\ \hline
+ & 6. Hệ thống xác minh quyền, tính hợp lệ và khóa chống trùng; tiếp nhận bản ghi, tạo tác vụ rồi cho chuyển câu tiếp theo. \\ \hline
+ & 7. Sau câu cuối, hệ thống hiển thị tiến độ; worker nhận dạng và đánh giá khi đủ dữ liệu của phiên. \\ \hline
+ & 8. Hệ thống kiểm tra, lưu phản hồi theo tiêu chí và band ước lượng; người sử dụng mở kết quả theo UC-09. \\ \hline
+Luồng thay thế & A1 -- Bước 3: với khách, dùng cookie phiên khách; với tài khoản, dùng danh tính đăng nhập. Cả hai tiếp tục bước 4 với cùng bộ đề, thời gian và tiêu chí, không sinh một loại bài riêng. \\ \hline
+ & A2 -- Bước 4: mở lại phiên còn quyền truy cập thì tiếp tục từ dữ liệu đã lưu; câu hỏi vẫn theo snapshot lúc tạo phiên. \\ \hline
+Ngoại lệ & E1 -- Bước 3: bộ đề bị ẩn trước khi tạo hoặc thiếu câu/cấu hình hợp lệ; thông báo chọn bộ khác, không tạo phiên chưa đầy đủ. \\ \hline
+ & E2 -- Bước 5--6: micro, bản ghi hoặc tải lên lỗi; giữ vị trí; cho ghi lại hoặc gửi lại cùng khóa khi có thể. Chỉ chuyển câu sau xác nhận tiếp nhận. \\ \hline
+ & E3 -- Bước 7--8: nhận dạng hoặc đánh giá lỗi; giữ bài nguồn, hiển thị trạng thái và xử lý lại theo UC-09; không hiển thị điểm mặc định. \\ \hline
+ & E4 -- Bước 3 trở đi: hết quyền tài khoản/phiên khách; từ chối thao tác tiếp theo có bảo vệ. Không chuyển kết quả khách vào lịch sử tài khoản khi đăng nhập. \\ \hline
+\caption{Đặc tả UC-05: Luyện IELTS Speaking}\label{tab:uc-05}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-06: Ôn tập từ vựng bằng thẻ học}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-07.
+
+\begingroup
+\small
+\setstretch{1.1}
+\setlength{\LTpre}{0.4em}
+\setlength{\LTpost}{0.6em}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-06: Ôn tập từ vựng bằng thẻ học \\ \hline
+Mô tả & Học từ và ghi nhận tự đánh giá. \\ \hline
+Tác nhân & Người học \\ \hline
+Kích hoạt & Người học bắt đầu phiên thẻ từ. \\ \hline
+Tiền điều kiện & Tài khoản ACTIVE; có đủ từ đã xuất bản theo chủ đề, mức và số lượng chọn. \\ \hline
+Hậu điều kiện thành công & Lựa chọn tự đánh giá từng thẻ được lưu; phiên hoàn thành khi đủ các thẻ được đánh giá. \\ \hline
+Bảo đảm khi thất bại & Không coi thao tác chưa được lưu là đã hoàn thành; giữ các đánh giá hợp lệ trước đó. \\ \hline
+Luồng chính & 1. Người học chọn chủ đề, mức nội dung và số từ. \\ \hline
+ & 2. Hệ thống kiểm tra nội dung rồi tạo phiên cùng thứ tự và bản chụp từ. \\ \hline
+ & 3. Hệ thống hiển thị thẻ hiện tại; người học xem từ, lật thẻ để đọc nghĩa và ví dụ. \\ \hline
+ & 4. Người học có thể yêu cầu nghe cách đọc; hệ thống phát nội dung từ thuộc phiên. \\ \hline
+ & 5. Người học chọn Đã nhớ hoặc Chưa nhớ. \\ \hline
+ & 6. Hệ thống kiểm tra chủ sở hữu và mục thẻ, lưu lựa chọn; trả trạng thái cập nhật. \\ \hline
+ & 7. Giao diện chuyển thẻ tiếp theo; lặp bước 3--6. Khi đủ thẻ đã đánh giá, hệ thống hoàn thành phiên và hiển thị tổng hợp. \\ \hline
+Luồng thay thế & A1 -- Bước 3: mở lại phiên đã lưu, hệ thống đọc tiến độ và hiển thị mục cần tiếp tục. \\ \hline
+ & A2 -- Bước 5: lựa chọn Đã nhớ và Chưa nhớ đều là kết quả hợp lệ để ghi nhận đã xem thẻ; không đồng nghĩa đã chứng minh sử dụng được từ trong bài nói. \\ \hline
+Ngoại lệ & E1 -- Bước 2: thiếu từ phù hợp; không tạo phiên thiếu mục, cho thay lựa chọn. \\ \hline
+ & E2 -- Bước 4: tổng hợp/phát âm thanh thất bại; báo lỗi nghe mẫu, cho thử lại; người học vẫn có thể xem và tự đánh giá thẻ. \\ \hline
+ & E3 -- Bước 6: lưu lỗi hoặc mất phản hồi; không tự tăng tiến độ; cho gửi lại lựa chọn cùng mục và đọc lại trạng thái máy chủ. \\ \hline
+ & E4 -- Bước 6: mục không thuộc phiên hoặc phiên không thuộc tài khoản; từ chối cập nhật. Hết xác thực thì yêu cầu đăng nhập lại. \\ \hline
+\caption{Đặc tả UC-06: Ôn tập từ vựng bằng thẻ học}\label{tab:uc-06}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-07: Luyện phát âm từ}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-08.
+
+\begingroup
+\small
+\setstretch{1.1}
+\setlength{\LTpre}{0.4em}
+\setlength{\LTpost}{0.6em}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-07: Luyện phát âm từ \\ \hline
+Mô tả & Thu âm và nhận phân tích phát âm. \\ \hline
+Tác nhân & Người học \\ \hline
+Kích hoạt & Người học bắt đầu hoặc tiếp tục phiên luyện phát âm từ. \\ \hline
+Tiền điều kiện & Tài khoản ACTIVE; từ đã xuất bản có IPA và dữ liệu tham chiếu phù hợp; có quyền micro trước khi ghi. \\ \hline
+Hậu điều kiện thành công & Lần luyện và kết quả được lưu; phiên hoàn thành khi mỗi mục có ít nhất một kết quả thành công. \\ \hline
+Bảo đảm khi thất bại & Giữ kết quả thành công đã có; lần lỗi không làm mất lịch sử hoặc bị tính là phân tích thành công. \\ \hline
+Luồng chính & 1. Người học chọn chủ đề, mức, số từ và bắt đầu. \\ \hline
+ & 2. Hệ thống chọn các từ đủ dữ liệu, tạo phiên và chụp nội dung tham chiếu. \\ \hline
+ & 3. Hệ thống hiển thị từ, IPA và chức năng nghe mẫu; người học nghe nếu cần. \\ \hline
+ & 4. Người học ghi âm, nghe lại hoặc ghi lại rồi gửi. \\ \hline
+ & 5. Hệ thống kiểm tra quyền, bản ghi và khóa chống trùng; lưu tệp và đăng ký lần luyện. \\ \hline
+ & 6. Hệ thống giữ quyền xử lý lần luyện, gửi âm thanh cùng từ tham chiếu tới dịch vụ phát âm. \\ \hline
+ & 7. Hệ thống kiểm tra, chuẩn hóa và lưu kết quả; giao diện đọc lại phiên, hiển thị chỉ số và chi tiết thực sự có dữ liệu. \\ \hline
+ & 8. Người học luyện mục tiếp theo; khi từng mục có kết quả thành công, hệ thống hoàn thành phiên và hiển thị tổng hợp. \\ \hline
+Luồng thay thế & A1 -- Bước 1: tiếp tục phiên đã lưu; bắt đầu từ mục chưa có kết quả thành công, giữ các lần luyện trước. \\ \hline
+ & A2 -- Sau bước 8: người học chọn luyện lại từ cần cải thiện; hệ thống chọn từ theo quy tắc kết quả thành công gần nhất và tạo phiên mới liên kết phiên nguồn. Không có từ phù hợp thì thông báo thay vì tạo phiên rỗng. \\ \hline
+Ngoại lệ & E1 -- Bước 2: không đủ từ có dữ liệu tham chiếu; yêu cầu thay lựa chọn, không tạo phiên lỗi. \\ \hline
+ & E2 -- Bước 4--5: micro/upload/bản ghi lỗi; giữ vị trí và dữ liệu cục bộ nếu còn; gửi lại cùng khóa khi chưa rõ kết quả đăng ký. \\ \hline
+ & E3 -- Bước 6--7: dịch vụ phân tích hoặc lưu kết quả thất bại; ghi lần luyện lỗi và cho thử lại từ âm thanh đã lưu. Lần đang xử lý chỉ được nhận lại khi quá ngưỡng năm phút. \\ \hline
+ & E4 -- Bước 7: dịch vụ thiếu chi tiết âm tiết/âm vị; hiển thị thiếu dữ liệu ở phần tương ứng, không tự tạo chi tiết. Lần lỗi sau không ghi đè kết quả thành công khi tổng hợp. \\ \hline
+ & E5 -- Bất kỳ yêu cầu có bảo vệ: sai chủ phiên hoặc tài khoản hết quyền; từ chối đọc/ghi và thông báo phù hợp. \\ \hline
+\caption{Đặc tả UC-07: Luyện phát âm từ}\label{tab:uc-07}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-08: Hội thoại tình huống với AI}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-09.
+
+\begingroup
+\small
+\setstretch{1.1}
+\setlength{\LTpre}{0.4em}
+\setlength{\LTpost}{0.6em}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-08: Hội thoại tình huống với AI \\ \hline
+Mô tả & Thực hành theo vai trò và mục tiêu tình huống. \\ \hline
+Tác nhân & Người học \\ \hline
+Kích hoạt & Người học chọn tình huống hội thoại. \\ \hline
+Tiền điều kiện & Tài khoản ACTIVE; tình huống khả dụng có vai trò, bối cảnh và mục tiêu. \\ \hline
+Hậu điều kiện thành công & Lượt hợp lệ và tiến độ mục tiêu được lưu; chủ động kết thúc chuyển phiên sang hoàn thành, có phản hồi sau phiên khi đủ điều kiện. \\ \hline
+Bảo đảm khi thất bại & Giữ các lượt đã lưu; không tạo lời đáp trùng hoặc coi lỗi sinh lời đáp là một lượt hoàn tất. \\ \hline
+Luồng chính & 1. Người học chọn tình huống và bắt đầu. \\ \hline
+ & 2. Hệ thống tạo phiên, lưu snapshot tình huống và lời mở đầu; hiển thị vai trò, mục tiêu và hội thoại. \\ \hline
+ & 3. Người học ghi âm và gửi lượt nói. \\ \hline
+ & 4. Hệ thống kiểm tra quyền, giữ lượt xử lý, lưu âm thanh và nhận dạng; lưu nội dung người học trước khi sinh lời đáp. \\ \hline
+ & 5. Hệ thống đọc lịch sử, tình huống và mục tiêu đã lưu để yêu cầu AI tạo lời đáp. \\ \hline
+ & 6. Hệ thống kiểm tra lời đáp và mã mục tiêu, lưu lượt AI cùng tiến độ mục tiêu rồi trả hội thoại mới. \\ \hline
+ & 7. Người học đọc/nghe lời đáp và tiếp tục bước 3--6 theo nhu cầu. \\ \hline
+ & 8. Người học chọn kết thúc; hệ thống lưu trạng thái hoàn thành và hiển thị tổng hợp, yêu cầu đánh giá sau phiên khi đủ điều kiện. \\ \hline
+Luồng thay thế & A1 -- Bước 3: nhập văn bản thay ghi âm; hệ thống kiểm tra và lưu văn bản rồi tiếp tục bước 5, bỏ bước STT. \\ \hline
+ & A2 -- Bước 7: người học mở lại phiên đang làm; hệ thống kiểm tra chủ sở hữu và tải hội thoại theo thứ tự để tiếp tục. \\ \hline
+ & A3 -- Bước 6--7: đạt đủ mục tiêu chỉ cập nhật tiến độ; phiên vẫn mở đến khi người học chọn kết thúc. Nghe lời đáp/gợi ý không tự tạo lượt người học. \\ \hline
+Ngoại lệ & E1 -- Bước 4: ghi âm/nhận dạng lỗi; cho thử lại bằng âm thanh đã lưu; nếu chưa lưu được âm thanh thì ghi lại hoặc nhập văn bản. \\ \hline
+ & E2 -- Bước 5--6: AI lỗi hoặc đầu ra không hợp lệ; không lưu lời đáp lỗi; cho thử lại từ nội dung người học đã lưu, không bắt nhận dạng lại. \\ \hline
+ & E3 -- Bước 4--6: phiên đang giữ một lượt khác; thông báo đang xử lý, không cho ghi đè; yêu cầu bị ngắt chỉ thử lại khi quyền giữ lượt được giải phóng hoặc hết hạn. \\ \hline
+ & E4 -- Bước 7: TTS thất bại; giữ lời đáp văn bản, cho thử nghe lại. \\ \hline
+ & E5 -- Bước 8: chưa đủ lượt để đánh giá sau phiên thì chỉ hiển thị tổng hợp và tình trạng chưa đủ dữ liệu; đánh giá lỗi không làm mất hội thoại đã kết thúc. Phiên hoàn thành không nhận lượt mới. \\ \hline
+\caption{Đặc tả UC-08: Hội thoại tình huống với AI}\label{tab:uc-08}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-09: Xem kết quả luyện tập}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-06, FR-12.
+
+\begingroup
+\small
+\setstretch{1.1}
+\setlength{\LTpre}{0.4em}
+\setlength{\LTpost}{0.6em}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-09: Xem kết quả luyện tập \\ \hline
+Mô tả & Xem trạng thái, phản hồi, bản chép lời và nghe lại bài nói. \\ \hline
+Tác nhân & Khách, Người học \\ \hline
+Kích hoạt & Người sử dụng mở trang kết quả hoặc theo dõi một phiên đã nộp. \\ \hline
+Tiền điều kiện & Có phiên thuộc tài khoản ACTIVE hoặc phiên khách còn hiệu lực. \\ \hline
+Hậu điều kiện thành công & Trạng thái và kết quả được phép đọc được hiển thị; retry hợp lệ được tiếp nhận nếu người dùng yêu cầu. \\ \hline
+Bảo đảm khi thất bại & Không tiết lộ dữ liệu phiên khác; không tạo phản hồi hoặc điểm thay thế khi dữ liệu chưa sẵn sàng. \\ \hline
+Luồng chính & 1. Người sử dụng mở kết quả của phiên. \\ \hline
+ & 2. Hệ thống xác định chủ thể bằng tài khoản hoặc cookie khách, kiểm tra quyền với phiên cụ thể. \\ \hline
+ & 3. Hệ thống đọc trạng thái bài nộp, bản chép lời và đánh giá; trả tiến độ xử lý. \\ \hline
+ & 4. Khi phiên hoàn tất, hệ thống tải đánh giá hợp lệ, câu hỏi và bài làm theo thứ tự. \\ \hline
+ & 5. Giao diện hiển thị phản hồi theo loại bài, mức/band ước lượng nếu có và phạm vi dữ liệu phát âm. \\ \hline
+ & 6. Người sử dụng mở từng câu để đối chiếu bản chép lời và phản hồi. \\ \hline
+ & 7. Khi người sử dụng chọn nghe lại, hệ thống kiểm tra quan hệ bản ghi với phiên trước khi trả âm thanh riêng tư. \\ \hline
+Luồng thay thế & A1 -- Bước 3: phiên còn xử lý; hiển thị số câu đã xử lý và trạng thái, cập nhật lại; chỉ chuyển bước 4 khi có kết quả. \\ \hline
+ & A2 -- Bước 3: tác vụ thất bại cuối cùng; người dùng chọn thử lại. Máy chủ kiểm tra quyền và điều kiện, đưa đúng tác vụ về hàng chờ, giữ bài nguồn; giao diện trở về trạng thái xử lý. Không cộng thưởng lặp. \\ \hline
+Ngoại lệ & E1 -- Bước 2: phiên không tồn tại, không thuộc chủ thể hoặc khách hết hạn; từ chối truy cập, không trả nội dung riêng tư. \\ \hline
+ & E2 -- Bước 3--4: lỗi truy vấn; hiển thị lỗi tải và cho thử lại, phân biệt với đang xử lý hoặc chưa có kết quả. \\ \hline
+ & E3 -- Bước 5: phân tích phát âm bổ sung thiếu/lỗi; hiển thị phạm vi thiếu dữ liệu, vẫn giữ nhận xét nội dung hợp lệ; không gán điểm phát âm bằng không. \\ \hline
+ & E4 -- Bước 7: tệp không khả dụng hoặc tải âm thanh lỗi; thông báo riêng và cho thử lại, không xóa phản hồi văn bản. \\ \hline
+ & E5 -- A2: tác vụ chưa đủ điều kiện retry hoặc đã được xử lý bởi yêu cầu khác; trả trạng thái hiện tại, không tạo tác vụ trùng. \\ \hline
+\caption{Đặc tả UC-09: Xem kết quả luyện tập}\label{tab:uc-09}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-10: Theo dõi lịch sử và hoạt động học tập}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-10.
+
+\begingroup
+\small
+\setstretch{1.1}
+\setlength{\LTpre}{0.4em}
+\setlength{\LTpost}{0.6em}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-10: Theo dõi lịch sử và hoạt động học tập \\ \hline
+Mô tả & Xem lịch sử bài nói, tiến độ ngày, XP và chuỗi ngày học. \\ \hline
+Tác nhân & Người học \\ \hline
+Kích hoạt & Người học mở bảng điều khiển hoặc lịch sử. \\ \hline
+Tiền điều kiện & Tài khoản ACTIVE; có thể chưa có hoạt động. \\ \hline
+Hậu điều kiện thành công & Hiển thị lịch sử, tiến độ ngày, XP và chuỗi ngày học thuộc tài khoản. \\ \hline
+Bảo đảm khi thất bại & Không coi lỗi tải là dữ liệu bằng không hoặc tự thay đổi tiến độ từ trình duyệt. \\ \hline
+Luồng chính & 1. Người học mở bảng điều khiển. \\ \hline
+ & 2. Hệ thống xác thực, đọc hồ sơ, múi giờ, mục tiêu và dữ liệu hoạt động của tài khoản. \\ \hline
+ & 3. Hệ thống xác định ngày địa phương, tổng hợp tiến độ ngày, XP, streak và các phiên gần đây. \\ \hline
+ & 4. Giao diện hiển thị dữ liệu tổng hợp cùng liên kết tới lịch sử. \\ \hline
+ & 5. Người học mở lịch sử; hệ thống truy vấn các phiên thuộc tài khoản theo thứ tự và phạm vi trang. \\ \hline
+ & 6. Giao diện hiển thị phiên, thời điểm, loại bài, trạng thái và liên kết thao tác phù hợp. \\ \hline
+ & 7. Người học chọn trang tiếp theo hoặc chọn phiên; hệ thống đọc trang bằng con trỏ hợp lệ, hoặc chuyển xem kết quả theo UC-09. \\ \hline
+Luồng thay thế & A1 -- Bước 5: người học vào trực tiếp trang lịch sử, bắt đầu từ bước kiểm tra tài khoản rồi truy vấn danh sách. \\ \hline
+ & A2 -- Bước 3 hoặc 5: chưa có hoạt động; hiển thị trạng thái trống và liên kết bắt đầu học, không tạo dữ liệu hoạt động giả. \\ \hline
+Ngoại lệ & E1 -- Bước 2 hoặc 5: hết phiên hoặc bị khóa; từ chối tải dữ liệu cá nhân và yêu cầu xử lý xác thực phù hợp. \\ \hline
+ & E2 -- Bước 3 hoặc 5: truy vấn lỗi; hiển thị lỗi và chức năng tải lại, không ghi đè tiến độ đã lưu. \\ \hline
+ & E3 -- Bước 7: con trỏ phân trang sai/hết hiệu lực; thông báo và cho trở về trang đầu, không dùng con trỏ để truy cập tài khoản khác. \\ \hline
+ & E4 -- Bước 7: phiên đã bị xóa hoặc mất quyền; UC-09 kiểm tra lại và từ chối, không dựa riêng vào việc phiên từng xuất hiện trong danh sách. \\ \hline
+\caption{Đặc tả UC-10: Theo dõi lịch sử và hoạt động học tập}\label{tab:uc-10}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-11: Quản lý và thực hiện lộ trình học}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-11.
+
+\begingroup
+\small
+\setstretch{1.1}
+\setlength{\LTpre}{0.4em}
+\setlength{\LTpost}{0.6em}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-11: Quản lý và thực hiện lộ trình học \\ \hline
+Mô tả & Tạo, học và điều chỉnh roadmap. \\ \hline
+Tác nhân & Người học \\ \hline
+Kích hoạt & Người học mở trang lộ trình hoặc thay đổi cài đặt học. \\ \hline
+Tiền điều kiện & Tài khoản ACTIVE; có thông tin mục tiêu, mức nội dung và quỹ thời gian trong miền hỗ trợ. \\ \hline
+Hậu điều kiện thành công & Lộ trình được xác nhận; kế hoạch và tiến độ được lưu đúng hoạt động, phiên bản và tài khoản. \\ \hline
+Bảo đảm khi thất bại & Không tạo lộ trình thiếu nội dung hoặc tự hoàn thành hoạt động; giữ lộ trình/lịch sử đã lưu khi xác nhận mới thất bại. \\ \hline
+Luồng chính & 1. Người học mở trang lộ trình; hệ thống tải lộ trình đang hoạt động và tiến độ, hoặc hiển thị thiết lập nếu chưa có. \\ \hline
+ & 2. Với lộ trình mới, người học chọn mục tiêu, mức nội dung và quỹ thời gian; hệ thống dùng Quick Check hoặc tự khai báo làm gợi ý có ghi nguồn. \\ \hline
+ & 3. Hệ thống kiểm tra danh mục đã phát hành, tiên quyết và hoạt động bắt buộc, sau đó hiển thị bản xem trước kèm lý do lựa chọn. \\ \hline
+ & 4. Người học xác nhận; hệ thống kiểm tra phiên bản bản xem trước/cài đặt rồi lưu lộ trình đang hoạt động và snapshot các bước. \\ \hline
+ & 5. Hệ thống đọc hoặc lập kế hoạch ngày, ưu tiên gợi ý ôn có nguồn, hoạt động đang học và nội dung mới theo thời gian; hiển thị tối đa bốn hoạt động. \\ \hline
+ & 6. Người học mở hoạt động: với kiến thức nhẹ, hệ thống hiển thị học liệu; với bài nói, hệ thống tạo lần mở và liên kết phiên thực hành đúng hoạt động bằng khóa yêu cầu. \\ \hline
+ & 7. Sau khi học kiến thức, người học xác nhận đã học; với bài nói, hệ thống đối soát phiên nguồn thuộc tài khoản, đúng hoạt động, đã hoàn tất và có kết quả hợp lệ. \\ \hline
+ & 8. Hệ thống cập nhật tiến độ chống trùng, hoàn thành bước khi đủ hoạt động bắt buộc và hiển thị việc tiếp theo; phản hồi có nguồn có thể tạo gợi ý ôn phù hợp. \\ \hline
+Luồng thay thế & A1 -- Bước 1: đã có lộ trình, hệ thống tải phần còn dở và chuyển tới bước 5, không tạo lại lộ trình mỗi lần mở. \\ \hline
+ & A2 -- Bước 5: đổi quỹ thời gian; hệ thống điều chỉnh phần chưa làm trong kế hoạch ngày, giữ bước và lịch sử. Đổi mục tiêu/mức cần xem trước và xác nhận lộ trình mới; lộ trình cũ được lưu lịch sử. \\ \hline
+ & A3 -- Bước 6: người học luyện tự do hoặc học lại; kết quả vẫn lưu ở chức năng nguồn, chỉ tính cho lộ trình khi có liên kết hoạt động hợp lệ. Ôn cần lần thực hiện mới, không dùng lại kết quả cũ. \\ \hline
+ & A4 -- Bước 5: hoạt động không vừa thời gian còn lại; người học có thể chủ động học vượt ước tính hoặc để buổi khác, không cắt đôi bài nói. \\ \hline
+Ngoại lệ & E1 -- Bước 3: thiếu nội dung, nguồn lỗi hoặc tiên quyết không hợp lệ; thông báo chưa có lộ trình phù hợp, cho đổi lựa chọn; không tạo bước giả. \\ \hline
+ & E2 -- Bước 4: bản xem trước hết hạn hoặc phiên bản cài đặt đã đổi; yêu cầu tạo/xem lại bản mới trước xác nhận, không ghi đè dữ liệu mới hơn. \\ \hline
+ & E3 -- Bước 6: lỗi tạo/bind phiên; không chuyển tới phiên chưa liên kết; gửi lại cùng khóa trả cùng kết quả đã tạo, không cấp nhiều phiên cho một yêu cầu. \\ \hline
+ & E4 -- Bước 7: bài nguồn chưa hoàn tất, sai chủ thể/hoạt động/phiên bản; giữ trạng thái chưa hoàn thành và hướng dẫn tiếp tục bài được giao; không kiểm tra điểm cao để bù điều kiện thiếu. \\ \hline
+ & E5 -- Bước 8: cập nhật tiến độ lỗi hoặc xung đột; đọc lại trạng thái để thử lại, giữ lịch sử và không cộng hoàn thành lặp. Gợi ý ôn không khóa bước đã đủ điều kiện. \\ \hline
+\caption{Đặc tả UC-11: Quản lý và thực hiện lộ trình học}\label{tab:uc-11}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-12: Quản lý tài khoản người học}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-13, FR-16.
+
+\begingroup
+\small
+\setstretch{1.1}
+\setlength{\LTpre}{0.4em}
+\setlength{\LTpost}{0.6em}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-12: Quản lý tài khoản người học \\ \hline
+Mô tả & Tìm, xem thông tin quản trị và khóa/mở khóa người học. \\ \hline
+Tác nhân & Quản trị viên \\ \hline
+Kích hoạt & Quản trị viên mở danh sách người học hoặc yêu cầu khóa/mở khóa. \\ \hline
+Tiền điều kiện & Đã đăng nhập bằng tài khoản ACTIVE có vai trò ADMIN. \\ \hline
+Hậu điều kiện thành công & Thông tin quản trị được hiển thị; thay đổi trạng thái cùng lý do, người thực hiện và audit được lưu nhất quán. \\ \hline
+Bảo đảm khi thất bại & Không thay đổi trạng thái nếu thiếu quyền, thiếu dữ liệu hoặc giao dịch thất bại; giữ lịch sử học tập. \\ \hline
+Luồng chính & 1. Quản trị viên mở chức năng quản lý người học. \\ \hline
+ & 2. Hệ thống kiểm tra vai trò/trạng thái hiện tại và hiển thị danh sách phân trang với trường quản trị cần thiết. \\ \hline
+ & 3. Quản trị viên tìm theo tên/email, lọc trạng thái và chọn một tài khoản LEARNER. \\ \hline
+ & 4. Hệ thống đọc lại thông tin cơ bản, trạng thái và thời điểm liên quan; không trả bản ghi âm hoặc bản chép lời riêng tư. \\ \hline
+ & 5. Quản trị viên chọn Khóa hoặc Mở khóa, nhập lý do theo yêu cầu và xác nhận. \\ \hline
+ & 6. Hệ thống kiểm tra lại quyền, tài khoản đích và trạng thái hiện tại để xác định thao tác còn hợp lệ. \\ \hline
+ & 7. Hệ thống cập nhật trạng thái, thông tin thay đổi và audit trong cùng giao dịch. \\ \hline
+ & 8. Giao diện tải trạng thái mới và báo thành công; tài khoản bị khóa không tiếp tục gọi chức năng có bảo vệ, tài khoản mở khóa có thể đăng nhập/truy cập theo quyền. \\ \hline
+Luồng thay thế & A1 -- Bước 3: chỉ tìm kiếm/xem; quay về danh sách mà không thay đổi trạng thái. \\ \hline
+ & A2 -- Bước 5: hủy xác nhận; kết thúc thao tác, không ghi thay đổi. Mở khóa không khôi phục một phiên Auth đã hết hạn và không tạo hoạt động học mới. \\ \hline
+Ngoại lệ & E1 -- Bước 2 hoặc 6: không còn quyền ADMIN hoặc Admin bị khóa; từ chối truy cập/thay đổi. \\ \hline
+ & E2 -- Bước 3: không có kết quả tìm kiếm; hiển thị danh sách trống và cho điều chỉnh bộ lọc. \\ \hline
+ & E3 -- Bước 6: tài khoản đích không tồn tại, không phải LEARNER, là chính Admin hoặc trạng thái đã đổi; từ chối thao tác không hợp lệ và tải lại. Chức năng không sửa quyền ADMIN. \\ \hline
+ & E4 -- Bước 5--6: thiếu lý do bắt buộc; giữ biểu mẫu và yêu cầu bổ sung trước cập nhật. \\ \hline
+ & E5 -- Bước 7: ghi trạng thái hoặc audit thất bại; rollback toàn bộ, thông báo thử lại. Gửi lặp cùng khóa không tạo thêm thay đổi/audit; không xóa cứng lịch sử của người học. \\ \hline
+\caption{Đặc tả UC-12: Quản lý tài khoản người học}\label{tab:uc-12}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-13: Quản lý nội dung học tập}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-14--FR-16.
+
+\begingroup
+\small
+\setstretch{1.1}
+\setlength{\LTpre}{0.4em}
+\setlength{\LTpost}{0.6em}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-13: Quản lý nội dung học tập \\ \hline
+Mô tả & Quản lý chủ đề, câu hỏi, từ vựng, ngữ pháp/mẫu câu và bộ đề. \\ \hline
+Tác nhân & Quản trị viên \\ \hline
+Kích hoạt & Quản trị viên mở nhóm nội dung hoặc chọn thao tác biên soạn/xuất bản. \\ \hline
+Tiền điều kiện & Tài khoản ACTIVE có vai trò ADMIN; các danh mục nguồn liên quan có thể truy cập. \\ \hline
+Hậu điều kiện thành công & Nội dung, phiên bản, trạng thái và audit được lưu nhất quán; nội dung chỉ được cấp mới khi đủ điều kiện xuất bản. \\ \hline
+Bảo đảm khi thất bại & Không lưu một phần hoặc xuất bản dữ liệu không hợp lệ; bảo toàn phiên bản đã lưu và snapshot các bài đã giao. \\ \hline
+Luồng chính & 1. Quản trị viên mở quản lý nội dung, chọn chủ đề, câu hỏi, từ vựng, ngữ pháp/mẫu câu hoặc bộ đề. \\ \hline
+ & 2. Hệ thống kiểm tra quyền, hiển thị danh sách phân trang và bộ lọc theo nhóm, mức, trạng thái. \\ \hline
+ & 3. Quản trị viên tạo bản mới hoặc mở bản ghi hiện có; hệ thống tải dữ liệu và phiên bản để chỉnh sửa. \\ \hline
+ & 4. Quản trị viên nhập trường tương ứng: nội dung chủ đề/câu hỏi; từ, nghĩa, ví dụ, IPA; giải thích/mẫu câu; hoặc danh sách câu và thứ tự trong bộ đề. \\ \hline
+ & 5. Quản trị viên chọn lưu nháp hoặc xuất bản; hệ thống kiểm tra trường bắt buộc, miền giá trị, dữ liệu trùng, nguồn và liên kết giữa nội dung. \\ \hline
+ & 6. Nếu xuất bản, hệ thống kiểm tra thêm tính đầy đủ, quyền sử dụng và cấu trúc bộ đề; câu nguồn phải đủ điều kiện để cấp cho phiên mới. \\ \hline
+ & 7. Hệ thống kiểm tra phiên bản chống ghi đè, lưu nội dung/trạng thái/phiên bản và audit trong một giao dịch. \\ \hline
+ & 8. Giao diện hiển thị bản đã lưu và trạng thái; nội dung xuất bản trở thành lựa chọn khả dụng cho chức năng tương ứng. \\ \hline
+Luồng thay thế & A1 -- Bước 5: lưu nháp giữ trạng thái DRAFT, cho tiếp tục biên soạn; không đưa vào danh sách cấp bài mới. \\ \hline
+ & A2 -- Bước 3: chọn Ẩn, nhập lý do khi cần và xác nhận; hệ thống kiểm tra quyền/phiên bản, chuyển ARCHIVED và ghi audit. Ngừng cấp mới, giữ snapshot các phiên đã tạo. \\ \hline
+ & A3 -- Bước 3: chọn Xóa và xác nhận; hệ thống chỉ xóa cứng bản DRAFT chưa được tham chiếu, cùng audit trong giao dịch. Nếu đã dùng, hướng dẫn ẩn nội dung. \\ \hline
+ & A4 -- Bước 4: với bộ đề, Admin chọn câu nguồn và sắp thứ tự, cấu hình thời gian; với từ nhiều nghĩa, khai báo nghĩa phân biệt thay vì gộp chỉ vì cùng cách viết. \\ \hline
+Ngoại lệ & E1 -- Bước 2 hoặc 7: mất quyền ADMIN hoặc tài khoản bị khóa; từ chối đọc/ghi phần quản trị. \\ \hline
+ & E2 -- Bước 5: trường thiếu/sai hoặc khóa nội dung trùng; hiển thị lỗi theo trường, giữ dữ liệu nhập và quay về bước 4. \\ \hline
+ & E3 -- Bước 6: bộ đề thiếu câu/thứ tự/thời gian, câu nguồn không khả dụng hoặc chưa xác nhận nguồn/quyền sử dụng; không xuất bản, cho sửa hoặc lưu nháp nếu hợp lệ. \\ \hline
+ & E4 -- Bước 7: phiên bản đã được người khác sửa; từ chối ghi đè, yêu cầu tải bản hiện tại và đối chiếu trước gửi lại. \\ \hline
+ & E5 -- A3: bản ghi có tham chiếu hoặc đã xuất bản; từ chối xóa, giữ dữ liệu và cung cấp thao tác ẩn phù hợp. \\ \hline
+ & E6 -- Bước 7 hoặc A2--A3: ghi dữ liệu/audit thất bại; rollback, thông báo thử lại. Gửi lại cùng khóa không tạo bản ghi hoặc nhật ký trùng. \\ \hline
+\caption{Đặc tả UC-13: Quản lý nội dung học tập}\label{tab:uc-13}\\
+\end{longtable}
+\endgroup
+
+\section{Phân tích yêu cầu phi chức năng}
+
+\begin{longtable}{@{}p{1.4cm}p{2.3cm}p{\dimexpr\linewidth-3.7cm-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu} \\
+\midrule\endhead
+NFR-01 & Phân quyền & Kiểm tra role, trạng thái tài khoản, chủ sở hữu và thời hạn guest trên từng yêu cầu; không tin user metadata do client sửa. \\
+NFR-02 & Riêng tư & Audio riêng tư; Admin không mặc định đọc bài cá nhân; nhật ký không chứa transcript, token hoặc khóa. \\
+NFR-03 & Nhất quán & Tạo phiên/bản chụp, nộp bài/tác vụ và publish/audit dùng giao dịch; khóa duy nhất ngăn xử lý trùng. \\
+NFR-04 & Phục hồi & STT/đánh giá xử lý nền; retry dùng bài nguồn, không tạo phiên trùng hoặc cộng thưởng lặp. \\
+NFR-05 & Hạn mức & Chặn quá số lượt/kích thước/thời lượng/tần suất trước gọi AI; lỗi 429 có thông báo phù hợp. \\
+NFR-06 & Vòng đời & Guest hết hạn 24 giờ bị từ chối ngay; dọn DB và file có thể thử lại, không để worker ghi kết quả sau hạn. \\
+NFR-07 & Sử dụng & Hiển thị rõ cấu trúc bài, mức ước lượng, trạng thái xử lý và lỗi; có điều khiển micro và tiếp tục phiên. \\
+NFR-08 & Bảo trì & Tái sử dụng các mô-đun nguồn; kiểm thử riêng quyền, trạng thái, bản chụp và tương thích dữ liệu. \\
+\bottomrule
+\caption{Yêu cầu phi chức năng và căn cứ kiểm tra}\label{tab:yeu-cau-phi-chuc-nang}\\
+\end{longtable}
+
+\section{Phân tích sơ đồ lớp}
+
+\subsection{Mô hình lớp nghiệp vụ}
+
+Các đối tượng gồm tài khoản, quyền, trạng thái tài khoản, hồ sơ người học, phiên khách, nội dung nguồn, bộ đề, phiên luyện, bài nộp, đánh giá, lộ trình và nhật ký quản trị. ADMIN/LEARNER là vai trò của tài khoản, không phải hai bảng mật khẩu. GuestSession độc lập với Auth user; phiên luyện tham chiếu một trong hai loại chủ sở hữu.
+
+\hinhchobosung{Sơ đồ lớp nghiệp vụ của Speakora}{fig:class-domain}{Vẽ một Class Diagram gồm Account, UserRole, AccountStatus, LearnerProfile, GuestSession, Topic, Question, VocabularyItem, GrammarItem, PracticeSet, PracticeSetQuestion, PracticeSession, SessionQuestion, Answer, Assessment, LearningPath, LearningStep, LearningActivity và AdminAuditLog. Nhóm theo miền, ghi bội số; biểu diễn hai loại chủ sở hữu loại trừ nhau của PracticeSession. Không tạo lớp User bao chứa Guest như một tài khoản.}
+
+\subsection{Thông tin người học và tiến độ lộ trình}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth,height=0.65\textheight,keepaspectratio]{images/learner-model-class.png}
+    \caption{Sơ đồ lớp khái niệm của mô hình người học}
+    \label{fig:learner-model-class}
+\end{figure}
+
+Hồ sơ liên kết mục tiêu và kết quả thực hành. Các lớp SkillProfile, LearningEvidence và MistakeObservation biểu diễn thông tin năng lực ở mức khái niệm, không phải điều kiện để trang lộ trình hoạt động. Trong thiết kế lưu trữ lộ trình, các bước và hoạt động được chụp theo phiên bản; completion có nguồn tự xác nhận kiến thức hoặc phiên thực hành đã kiểm tra quyền. Khách không có mô hình người học hay lộ trình lâu dài.
+
+\subsection{Phân chia trách nhiệm theo chức năng}
+
+Khu công khai tiếp nhận guest và cấp cùng chức năng đánh giá đầu vào và IELTS theo quyền truy cập; khu người học quản lý dữ liệu cá nhân; khu Admin quản lý tài khoản và nội dung. Các yêu cầu đều qua kiểm tra quyền tại máy chủ trước khi gọi nghiệp vụ và repository. Worker và nhà cung cấp AI được tái sử dụng, không tạo một pipeline chấm độc lập cho khách.
+
+\section{Thiết kế cơ sở dữ liệu hệ thống}
+
+\subsection{Mô hình quan hệ tổng thể}
+
+Dữ liệu nghiệp vụ được lưu trong PostgreSQL, được thiết kế với 38 bảng thuộc schema \texttt{public}. Tài khoản tham chiếu \texttt{auth.users} do Supabase Auth quản lý. Thiết kế tái sử dụng 27 bảng nghiệp vụ và bổ sung 11 bảng cho quyền, khách, học liệu, bộ đề, nhật ký và lộ trình. Các phần bổ sung là thiết kế cần triển khai bằng migration. Kho nội dung được tách khỏi bản chụp trong phiên; âm thanh nằm ở Storage riêng tư, cơ sở dữ liệu giữ đường dẫn và metadata.
+
+\hinhchobosung{Mô hình cơ sở dữ liệu tổng thể của Speakora}{fig:erd-tong-quan}{Vẽ một ERD gồm 38 bảng public và auth.users tham chiếu ngoài. Gom cụm nội dung, hồ sơ/hoạt động, luyện nói, từ vựng/phát âm và hội thoại trong cùng hình; ghi PK, FK và bội số. Thuộc tính và ràng buộc chi tiết được liệt kê trong từ điển dữ liệu bên dưới. Không tự coi mảng preferred topics, scenario key hoặc pending message id là FK.}
+
+\subsection{Từ điển dữ liệu}
+
+Ký hiệu PK là khóa chính, FK là khóa ngoại, NN là bắt buộc, NULL là cho phép rỗng và UQ là duy nhất. PK mặc định không rỗng. TIMESTAMPTZ lưu thời điểm có múi giờ; JSONB lưu dữ liệu có cấu trúc. Bảng \texttt{auth.users} được tham chiếu qua \texttt{id} kiểu UUID; thuộc tính xác thực nội bộ do Supabase quản lý.
+
+% Nguồn: bảy bảng ngân hàng câu hỏi theo question-bank-schema-snapshot.md;
+% các bảng và cột bổ sung theo migrations. Snapshot không xác nhận mọi FK/UNIQUE/CHECK.
+% Đối chiếu schema nghiệm thu trước khi hoàn thiện ảnh ERD.
+
+\subsubsection{Bảng profiles}
+
+Hồ sơ và thiết lập người học.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{user_id} & UUID (PK, FK) & Tài khoản sở hữu; tham chiếu Auth. \path{auth.users.id}. \\
+\path{display_name} & TEXT & Tên hiển thị, 1--80 ký tự. NN. \\
+\path{level} & TEXT & Mức BEGINNER, INTERMEDIATE hoặc ADVANCED. NN. \\
+\path{learning_purpose} & TEXT & Mục đích học chính, 1--160 ký tự. NN. \\
+\path{timezone} & TEXT & Múi giờ xác định ngày học. NN. \\
+\path{onboarding_completed_at} & TIMESTAMPTZ & Thời điểm hoàn tất thiết lập hồ sơ. NULL. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{updated_at} & TIMESTAMPTZ & Thời điểm cập nhật. NN. Mặc định \texttt{now()}. \\
+\path{current_level} & TEXT & Mức CEFR A1--C2; có thể chưa xác định. NULL. \\
+\path{level_source} & TEXT & Nguồn SELF\_REPORTED hoặc QUICK\_CHECK. NULL. \\
+\path{target_score} & NUMERIC & Điểm thi đích trong hồ sơ. NULL. \\
+\path{preferred_topics} & UUID[] & Danh sách mã chủ đề yêu thích; không phải FK dạng mảng. NN. Mặc định \texttt{'\{\}'}. \\
+\path{learning_purposes} & TEXT[] & Các mục đích học đã chọn. NN. \\
+\path{show_on_leaderboard} & BOOLEAN & Cho phép hiển thị trên bảng xếp hạng. NN. Mặc định \texttt{true}. \\
+\path{locale} & TEXT NN & Ngôn ngữ vi hoặc en; mặc định vi. \\
+\bottomrule
+\caption{Đặc tả bảng profiles}\label{tab:db-profiles}\\
+\end{longtable}
+\endgroup
+
+Trình độ nội dung có ba mức; current\_level có sáu mức A1--C2. Danh sách mục đích học có từ 1 đến 11 phần tử.
+
+\subsubsection{Bảng learning\_goals}
+
+Mục tiêu luyện tập.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{user_id} & UUID (PK, FK) & Tài khoản sở hữu; tham chiếu Auth. \path{auth.users.id}. \\
+\path{daily_answer_target} & INTEGER & Mục tiêu số câu trả lời của người học/ngày. NN. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{updated_at} & TIMESTAMPTZ & Thời điểm cập nhật. NN. Mặc định \texttt{now()}. \\
+\path{daily_goal_minutes} & INTEGER & Số phút mục tiêu: 5, 10, 15, 20 hoặc 30. NN. Mặc định \texttt{10}. \\
+\bottomrule
+\caption{Đặc tả bảng learning\_goals}\label{tab:db-learning-goals}\\
+\end{longtable}
+\endgroup
+
+Mỗi tài khoản một mục tiêu; số câu mục tiêu 1--100; phút mục tiêu thuộc tập cho phép.
+
+\subsubsection{Bảng daily\_progress}
+
+Tiến độ theo ngày địa phương.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{user_id} & UUID (PK, FK) & Tài khoản sở hữu; tham chiếu Auth. \path{auth.users.id}. \\
+\path{local_date} & DATE (PK) & Ngày theo múi giờ người học. \\
+\path{completed_answers} & INTEGER & Số câu đã hoàn thành; không âm. NN. Mặc định \texttt{0}. \\
+\path{goal_achieved_at} & TIMESTAMPTZ & Thời điểm đạt mục tiêu ngày. NULL. \\
+\path{daily_answer_target} & INTEGER & Mục tiêu số câu trả lời của người học/ngày. NULL. \\
+\bottomrule
+\caption{Đặc tả bảng daily\_progress}\label{tab:db-daily-progress}\\
+\end{longtable}
+\endgroup
+
+PK(user\_id, local\_date); một dòng mỗi người/ngày; mục tiêu ngày từ 1 đến 100.
+
+\subsubsection{Bảng user\_streaks}
+
+Chuỗi ngày đạt mục tiêu.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{user_id} & UUID (PK, FK) & Tài khoản sở hữu; tham chiếu Auth. \path{auth.users.id}. \\
+\path{current_streak} & INTEGER & Chuỗi ngày hiện tại; không âm. NN. Mặc định \texttt{0}. \\
+\path{longest_streak} & INTEGER & Chuỗi ngày dài nhất; không nhỏ hơn chuỗi hiện tại. NN. Mặc định \texttt{0}. \\
+\path{last_goal_achieved_date} & DATE & Ngày đạt mục tiêu gần nhất. NULL. \\
+\path{updated_at} & TIMESTAMPTZ & Thời điểm cập nhật. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng user\_streaks}\label{tab:db-user-streaks}\\
+\end{longtable}
+\endgroup
+
+Một bản ghi mỗi tài khoản; longest\_streak không nhỏ hơn current\_streak.
+
+\subsubsection{Bảng xp\_events}
+
+Sổ sự kiện XP chống trùng.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{user_id} & UUID (FK) & Tài khoản sở hữu; tham chiếu Auth. NN. \path{auth.users.id}. \\
+\path{event_type} & TEXT & Loại sự kiện ghi thưởng. NN. \\
+\path{amount} & INTEGER & Số XP theo quy tắc của loại sự kiện. NN. \\
+\path{session_id} & UUID (FK) & Phiên sở hữu bản ghi. NULL. \path{public.practice_sessions.id}. \\
+\path{answer_id} & UUID (FK) & Câu trả lời liên quan. NULL. \path{public.user_answers.id}. \\
+\path{idempotency_key} & TEXT & Khóa nhận diện yêu cầu hoặc sự kiện để chống ghi trùng. NN, UQ. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{conversation_session_id} & UUID (FK) & Phiên hội thoại nguồn của sự kiện. NULL. \path{public.conversation_sessions.id}. \\
+\bottomrule
+\caption{Đặc tả bảng xp\_events}\label{tab:db-xp-events}\\
+\end{longtable}
+\endgroup
+
+Khóa lũy đẳng duy nhất. ANSWER: 10 XP; SESSION: 25; DAILY\_GOAL: 30; FIRST\_TOPIC: 20; CONVERSATION: 25. Các liên kết hoạt động nguồn dùng SET NULL khi xóa nguồn.
+
+\subsubsection{Bảng practice\_modes}
+
+Danh mục chế độ luyện tập.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. \\
+\path{code} & CHARACTER VARYING & Mã nội dung. NN. \\
+\path{name} & CHARACTER VARYING & Tên hiển thị. NN. \\
+\path{description} & TEXT & Mô tả. NULL. \\
+\path{is_active} & BOOLEAN & Cho phép sử dụng nội dung. NN. \\
+\path{created_at} & TIMESTAMP & Thời điểm tạo. NN. \\
+\bottomrule
+\caption{Đặc tả bảng practice\_modes}\label{tab:db-practice-modes}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Bảng question\_types}
+
+Loại câu hỏi và cấu hình thời gian mặc định.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. \\
+\path{mode_id} & UUID (FK) & Chế độ luyện tập. NN. \path{public.practice_modes.id}. \\
+\path{code} & CHARACTER VARYING & Mã nội dung. NN. \\
+\path{name} & CHARACTER VARYING & Tên hiển thị. NN. \\
+\path{default_prep_seconds} & SMALLINT & Thời gian chuẩn bị mặc định, giây. NN. \\
+\path{default_answer_seconds} & SMALLINT & Thời gian trả lời mặc định, giây. NN. \\
+\path{default_replay_limit} & SMALLINT & Số lần nghe lại mặc định. NN. \\
+\path{requires_stimulus} & BOOLEAN & Yêu cầu tài nguyên kích thích. NN. \\
+\path{required_asset_types} & TEXT[] & Các loại tài nguyên cần có. NN. \\
+\path{config} & JSONB & Cấu hình nội dung. NN. \\
+\path{sort_order} & SMALLINT & Thứ tự hiển thị. NN. \\
+\path{is_active} & BOOLEAN & Cho phép sử dụng nội dung. NN. \\
+\path{created_at} & TIMESTAMP & Thời điểm tạo. NN. \\
+\path{updated_at} & TIMESTAMP & Thời điểm cập nhật. NN. \\
+\bottomrule
+\caption{Đặc tả bảng question\_types}\label{tab:db-question-types}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Bảng topics}
+
+Ngân hàng chủ đề.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. \\
+\path{mode_id} & UUID (FK) & Chế độ luyện tập. NULL. \path{public.practice_modes.id}. \\
+\path{name} & CHARACTER VARYING & Tên hiển thị. NN. \\
+\path{slug} & CHARACTER VARYING & Mã dùng trong đường dẫn. NN. \\
+\path{description} & TEXT & Mô tả. NULL. \\
+\path{is_active} & BOOLEAN & Cho phép sử dụng nội dung. NN. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{updated_at} & TIMESTAMPTZ & Thời điểm cập nhật. NN. Mặc định \texttt{now()}. \\
+\path{difficulty_level} & TEXT & Mức độ khó của nội dung. NULL. \\
+\path{status} & TEXT NN & DRAFT, PUBLISHED hoặc ARCHIVED; mặc định DRAFT. \\
+\path{created_by} & UUID FK NULL & Tham chiếu auth.users.id; người tạo, NULL với dữ liệu seed. \\
+\path{updated_by} & UUID FK NULL & Tham chiếu auth.users.id; người sửa gần nhất. \\
+\path{version} & INTEGER NN & Phiên bản từ 1; tăng khi sửa nội dung. \\
+\path{tags} & TEXT[] NN & Nhãn tìm kiếm, mặc định mảng rỗng. \\
+\bottomrule
+\caption{Đặc tả bảng topics}\label{tab:db-topics}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Bảng question\_groups}
+
+Các câu hỏi có ngữ cảnh dùng chung.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. \\
+\path{mode_id} & UUID (FK) & Chế độ luyện tập. NN. \path{public.practice_modes.id}. \\
+\path{topic_id} & UUID & Chủ đề liên quan. NULL. \\
+\path{code} & CHARACTER VARYING & Mã nội dung. NN. \\
+\path{group_type} & CHARACTER VARYING & Kiểu nhóm câu hỏi. NN. \\
+\path{title} & CHARACTER VARYING & Tiêu đề. NN. \\
+\path{shared_context} & TEXT & Ngữ cảnh dùng chung. NULL. \\
+\path{difficulty_level} & CHARACTER VARYING & Mức độ khó của nội dung. NN. \\
+\path{status} & TEXT NN & DRAFT, PUBLISHED hoặc ARCHIVED; mặc định DRAFT. \\
+\path{metadata} & JSONB & Thông tin bổ sung. NN. \\
+\path{created_at} & TIMESTAMP & Thời điểm tạo. NN. \\
+\path{updated_at} & TIMESTAMP & Thời điểm cập nhật. NN. \\
+\path{created_by} & UUID FK NULL & Tham chiếu auth.users.id; người tạo, NULL với dữ liệu seed. \\
+\path{updated_by} & UUID FK NULL & Tham chiếu auth.users.id; người sửa gần nhất. \\
+\path{version} & INTEGER NN & Phiên bản từ 1; tăng khi sửa nội dung. \\
+\bottomrule
+\caption{Đặc tả bảng question\_groups}\label{tab:db-question-groups}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Bảng questions}
+
+Câu hỏi nguồn và phiên bản nội dung.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. \\
+\path{mode_id} & UUID (FK) & Chế độ luyện tập. NN. \path{public.practice_modes.id}. \\
+\path{question_type_id} & UUID & Loại câu hỏi. NN. \\
+\path{group_id} & UUID & Nhóm câu hỏi. NULL. \\
+\path{topic_id} & UUID & Chủ đề liên quan. NULL. \\
+\path{code} & CHARACTER VARYING & Mã nội dung. NN. \\
+\path{sequence_in_group} & SMALLINT & Vị trí câu trong nhóm. NULL. \\
+\path{prompt_text} & TEXT & Nội dung câu hỏi. NN. \\
+\path{instruction_text} & TEXT & Hướng dẫn trả lời. NULL. \\
+\path{prep_seconds} & SMALLINT & Thời gian chuẩn bị, giây. NULL. \\
+\path{answer_seconds} & SMALLINT & Thời gian trả lời, giây. NULL. \\
+\path{replay_limit} & SMALLINT & Giới hạn nghe lại. NULL. \\
+\path{difficulty_level} & CHARACTER VARYING & Mức độ khó của nội dung. NN. \\
+\path{status} & TEXT NN & DRAFT, PUBLISHED hoặc ARCHIVED; mặc định DRAFT. \\
+\path{version} & INTEGER & Phiên bản nội dung. NN. \\
+\path{config} & JSONB & Cấu hình nội dung. NN. \\
+\path{created_at} & TIMESTAMP & Thời điểm tạo. NN. \\
+\path{updated_at} & TIMESTAMP & Thời điểm cập nhật. NN. \\
+\path{created_by} & UUID FK NULL & Tham chiếu auth.users.id; người tạo, NULL với dữ liệu seed. \\
+\path{updated_by} & UUID FK NULL & Tham chiếu auth.users.id; người sửa gần nhất. \\
+\bottomrule
+\caption{Đặc tả bảng questions}\label{tab:db-questions}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Bảng question\_prompt\_items}
+
+Các ý gợi ý có thứ tự của câu hỏi.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. \\
+\path{question_id} & UUID (FK) & Câu hỏi nguồn. NN. \path{public.questions.id}. \\
+\path{item_type} & CHARACTER VARYING & Loại ý gợi ý. NN. \\
+\path{content} & TEXT & Nội dung văn bản. NN. \\
+\path{sequence_no} & SMALLINT & Thứ tự mục trong đối tượng cha. NN. \\
+\path{is_required} & BOOLEAN & Ý bắt buộc. NN. \\
+\bottomrule
+\caption{Đặc tả bảng question\_prompt\_items}\label{tab:db-question-prompt-items}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Bảng question\_assets}
+
+Tài nguyên gắn với câu hỏi hoặc nhóm câu.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. \\
+\path{question_id} & UUID (FK) & Câu hỏi nguồn. NULL. \path{public.questions.id}. \\
+\path{group_id} & UUID (FK) & Nhóm câu hỏi. NULL. \path{public.question_groups.id}. \\
+\path{asset_type} & CHARACTER VARYING & Loại tài nguyên. NN. \\
+\path{storage_bucket} & CHARACTER VARYING & Bucket lưu tệp. NULL. \\
+\path{storage_path} & TEXT & Đường dẫn tệp trong bucket. NULL. \\
+\path{text_content} & TEXT & Tài nguyên dạng văn bản. NULL. \\
+\path{mime_type} & CHARACTER VARYING & Định dạng MIME. NULL. \\
+\path{alt_text} & TEXT & Mô tả thay thế. NULL. \\
+\path{sequence_no} & SMALLINT & Thứ tự mục trong đối tượng cha. NN. \\
+\path{created_at} & TIMESTAMP & Thời điểm tạo. NN. \\
+\bottomrule
+\caption{Đặc tả bảng question\_assets}\label{tab:db-question-assets}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Bảng practice\_sessions}
+
+Phiên luyện nói theo câu hỏi.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{user_id} & UUID (FK) & Tài khoản sở hữu; tham chiếu Auth. NULL. \path{auth.users.id}. \\
+\path{mode} & VARCHAR(20) & Chế độ IELTS hoặc General English. NN. \\
+\path{status} & VARCHAR(20) & Trạng thái nghiệp vụ. NN. Mặc định \texttt{'IN\_PROGRESS'}. \\
+\path{question_count} & SMALLINT & Số câu trong phiên, từ 1 đến 20. NN. Mặc định \texttt{5}. \\
+\path{completed_at} & TIMESTAMPTZ & Thời điểm hoàn thành. NULL. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{updated_at} & TIMESTAMPTZ & Thời điểm cập nhật. NN. Mặc định \texttt{now()}. \\
+\path{topic_id} & UUID (FK) & Chủ đề liên quan. NULL. \path{public.topics.id}. \\
+\path{difficulty_level} & TEXT & Mức độ khó của nội dung. NULL. \\
+\path{session_kind} & TEXT & Loại phiên theo ngữ cảnh chức năng. NULL. \\
+\path{guest_session_id} & UUID FK NULL & Tham chiếu guest\_sessions.id; chủ sở hữu khi chưa đăng nhập. \\
+\path{practice_set_id} & UUID FK NULL & Tham chiếu practice\_sets.id; bộ đề được chọn cho Quick Check hoặc IELTS. \\
+\bottomrule
+\caption{Đặc tả bảng practice\_sessions}\label{tab:db-practice-sessions}\\
+\end{longtable}
+\endgroup
+
+CHECK đúng một trong user\_id và guest\_session\_id có giá trị. Loại chức năng lưu ở session\_kind, bộ đề tham chiếu practice\_set\_id; không tạo loại bài riêng cho khách. Hết hạn được kiểm tra từ guest\_sessions. Chế độ IELTS/GENERAL; số câu và thứ tự được kiểm tra theo bộ đề chung. Trạng thái IN\_PROGRESS, PROCESSING, COMPLETED hoặc FAILED.
+
+\subsubsection{Bảng session\_questions}
+
+Các câu hỏi và bản chụp trong phiên.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{session_id} & UUID (FK) & Phiên sở hữu bản ghi. NN. \path{public.practice_sessions.id}. \\
+\path{question_id} & UUID (FK) & Câu hỏi nguồn. NN. \path{public.questions.id}. \\
+\path{question_version} & INTEGER & Phiên bản câu hỏi tại lúc tạo phiên. NN. \\
+\path{sequence_no} & SMALLINT & Thứ tự mục trong đối tượng cha. NN. \\
+\path{prompt_snapshot} & JSONB & Bản chụp câu hỏi. NN. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng session\_questions}\label{tab:db-session-questions}\\
+\end{longtable}
+\endgroup
+
+UNIQUE(session\_id, sequence\_no) và UNIQUE(session\_id, question\_id); thứ tự từ 1. Bản chụp giữ nguyên nội dung đã giao.
+
+\subsubsection{Bảng user\_answers}
+
+Bài nộp âm thanh.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{session_question_id} & UUID (FK) & Mục câu hỏi đã được giao trong phiên. NN, UQ. \path{public.session_questions.id}. \\
+\path{status} & VARCHAR(20) & Trạng thái nghiệp vụ. NN. Mặc định \texttt{'UPLOADED'}. \\
+\path{storage_bucket} & TEXT & Bucket lưu tệp. NN. Mặc định \texttt{'speaking-answers'}. \\
+\path{storage_path} & TEXT & Đường dẫn tệp trong bucket. NN, UQ. \\
+\path{mime_type} & VARCHAR(100) & Định dạng MIME. NN. \\
+\path{duration_ms} & INTEGER & Thời lượng bản ghi, mili giây; không âm. NN. \\
+\path{size_bytes} & INTEGER & Kích thước tệp, byte; lớn hơn 0. NN. \\
+\path{idempotency_key} & UUID & Khóa nhận diện yêu cầu hoặc sự kiện để chống ghi trùng. NN. \\
+\path{error_message} & TEXT & Thông báo lỗi xử lý. NULL. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{updated_at} & TIMESTAMPTZ & Thời điểm cập nhật. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng user\_answers}\label{tab:db-user-answers}\\
+\end{longtable}
+\endgroup
+
+Một bài nộp trên mỗi session\_question\_id; storage\_path duy nhất. Trạng thái UPLOADED, TRANSCRIBING, TRANSCRIBED hoặc FAILED.
+
+\subsubsection{Bảng transcripts}
+
+Bản nhận dạng lời nói.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{answer_id} & UUID (FK) & Câu trả lời liên quan. NN, UQ. \path{public.user_answers.id}. \\
+\path{text} & TEXT & Bản chép lời gốc. NN. \\
+\path{provider} & VARCHAR(50) & Nhà cung cấp xử lý. NN. \\
+\path{model} & VARCHAR(100) & Mô hình sử dụng. NN. \\
+\path{provider_metadata} & JSONB & Metadata của bước xử lý; không trả thô ra giao diện. NN. Mặc định \texttt{'\{\}'::jsonb}. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng transcripts}\label{tab:db-transcripts}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Bảng processing\_jobs}
+
+Tác vụ xử lý nền.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{session_id} & UUID (FK) & Phiên sở hữu bản ghi. NN. \path{public.practice_sessions.id}. \\
+\path{answer_id} & UUID (FK) & Câu trả lời liên quan. NULL. \path{public.user_answers.id}. \\
+\path{job_type} & VARCHAR(20) & STT hoặc ASSESSMENT. NN. \\
+\path{status} & VARCHAR(20) & Trạng thái nghiệp vụ. NN. Mặc định \texttt{'QUEUED'}. \\
+\path{attempt_count} & SMALLINT & Số lần nhận xử lý. NN. Mặc định \texttt{0}. \\
+\path{max_attempts} & SMALLINT & Số lần thử tối đa. NN. Mặc định \texttt{3}. \\
+\path{next_retry_at} & TIMESTAMPTZ & Thời điểm đủ điều kiện thử lại. NN. Mặc định \texttt{now()}. \\
+\path{locked_at} & TIMESTAMPTZ & Thời điểm nhận việc. NULL. \\
+\path{locked_by} & TEXT & Worker giữ tác vụ. NULL. \\
+\path{error_message} & TEXT & Thông báo lỗi xử lý. NULL. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{updated_at} & TIMESTAMPTZ & Thời điểm cập nhật. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng processing\_jobs}\label{tab:db-processing-jobs}\\
+\end{longtable}
+\endgroup
+
+Chỉ mục duy nhất có điều kiện: một STT job theo answer\_id và một ASSESSMENT job theo session\_id. Trạng thái QUEUED, RUNNING, SUCCEEDED hoặc FAILED; chỉ mục nhận việc theo trạng thái và thời gian thử lại.
+
+\subsubsection{Bảng session\_assessments}
+
+Đánh giá bài luyện theo câu hỏi.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{session_id} & UUID (FK) & Phiên sở hữu bản ghi. NN, UQ. \path{public.practice_sessions.id}. \\
+\path{estimated_band} & NUMERIC(2,1) & Band ước lượng 0--9; chỉ có với IELTS. NULL. \\
+\path{overall_feedback} & TEXT & Nhận xét tổng quan. NN. \\
+\path{strengths} & JSONB & Danh sách điểm mạnh. NN. \\
+\path{improvements} & JSONB & Danh sách nội dung cần cải thiện. NN. \\
+\path{next_steps} & JSONB & Gợi ý luyện tập tiếp theo. NN. \\
+\path{provider} & VARCHAR(50) & Nhà cung cấp xử lý. NN. \\
+\path{model} & VARCHAR(100) & Mô hình sử dụng. NN. \\
+\path{prompt_version} & VARCHAR(50) & Phiên bản chỉ dẫn đánh giá. NN. \\
+\path{raw_output} & JSONB & Phản hồi đánh giá có cấu trúc. NN. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{assessment_mode} & VARCHAR(20) & IELTS, GENERAL hoặc QUICK\_CHECK theo thiết kế mở rộng. NN. \\
+\bottomrule
+\caption{Đặc tả bảng session\_assessments}\label{tab:db-session-assessments}\\
+\end{longtable}
+\endgroup
+
+Một đánh giá trên mỗi phiên. IELTS yêu cầu band 0--9; GENERAL và QUICK\_CHECK yêu cầu band NULL. Thiết kế mở rộng miền assessment\_mode với QUICK\_CHECK; raw\_output của chế độ này chứa estimated\_cefr, feedback và recommendation, không bắt buộc các tiêu chí của bài General. Phiên Quick Check dùng mode GENERAL, session\_kind QUICK\_CHECK và đúng ba câu; worker chọn bộ đánh giá theo session\_kind, không theo chế độ IELTS. Mức ước lượng chỉ cập nhật hồ sơ khi phiên thuộc tài khoản và kết quả hợp lệ.
+
+\subsubsection{Bảng vocabulary\_items}
+
+Ngân hàng từ vựng.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{topic_id} & UUID (FK) & Chủ đề liên quan. NN. \path{public.topics.id}. \\
+\path{word} & TEXT & Từ hoặc cụm từ. NN. \\
+\path{meaning_vi} & TEXT & Nghĩa tiếng Việt. NN. \\
+\path{definition_en} & TEXT & Định nghĩa tiếng Anh. NULL. \\
+\path{example_sentence} & TEXT & Câu ví dụ. NN. \\
+\path{pronunciation_ipa} & TEXT & Phiên âm IPA. NULL. \\
+\path{level} & TEXT & Mức BEGINNER, INTERMEDIATE hoặc ADVANCED. NN. \\
+\path{status} & TEXT NN & DRAFT, PUBLISHED hoặc ARCHIVED; mặc định DRAFT. \\
+\path{source} & TEXT & Nguồn dữ liệu. NULL. \\
+\path{source_ref} & TEXT & Định danh tại nguồn. NULL. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{updated_at} & TIMESTAMPTZ & Thời điểm cập nhật. NN. Mặc định \texttt{now()}. \\
+\path{cefr_level} & TEXT NULL & Mức A1--C2 của nội dung; không suy tự động từ ba mức độ khó. \\
+\path{created_by} & UUID FK NULL & Tham chiếu auth.users.id; người tạo, NULL với dữ liệu seed. \\
+\path{updated_by} & UUID FK NULL & Tham chiếu auth.users.id; người sửa gần nhất. \\
+\path{version} & INTEGER NN & Phiên bản từ 1; tăng khi sửa nội dung. \\
+\path{normalized_term} & TEXT NN & Từ đã chuẩn hóa để kiểm tra trùng. \\
+\path{sense_key} & TEXT NN & Khóa phân biệt nghĩa; mặc định main. UNIQUE(topic\_id, normalized\_term, sense\_key). \\
+\bottomrule
+\caption{Đặc tả bảng vocabulary\_items}\label{tab:db-vocabulary-items}\\
+\end{longtable}
+\endgroup
+
+Từ, nghĩa và ví dụ không rỗng; UNIQUE(source, source\_ref). Trạng thái DRAFT, PUBLISHED hoặc ARCHIVED.
+
+\subsubsection{Bảng vocabulary\_sessions}
+
+Phiên học và ôn từ.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{user_id} & UUID (FK) & Tài khoản sở hữu; tham chiếu Auth. NN. \path{auth.users.id}. \\
+\path{topic_id} & UUID (FK) & Chủ đề liên quan. NN. \path{public.topics.id}. \\
+\path{level} & TEXT & Mức BEGINNER, INTERMEDIATE hoặc ADVANCED. NN. \\
+\path{item_count} & SMALLINT & Số mục, từ 1 đến 20. NN. \\
+\path{status} & TEXT & Trạng thái nghiệp vụ. NN. Mặc định \texttt{'IN\_PROGRESS'}. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{completed_at} & TIMESTAMPTZ & Thời điểm hoàn thành. NULL. \\
+\path{session_kind} & TEXT & Loại phiên theo ngữ cảnh chức năng. NN. Mặc định \texttt{'FLASHCARD'}. \\
+\path{pronunciation_session_id} & UUID (FK) & Phiên phát âm liên kết. NULL, UQ. \path{public.pronunciation_sessions.id}. \\
+\path{learning_stage} & TEXT & Bước LEARN, PRONOUNCE, RECALL, CONTEXT hoặc SUMMARY. NULL. \\
+\path{learning_cursor} & INTEGER & Vị trí tiếp tục; không âm. NN. Mặc định \texttt{0}. \\
+\path{creation_request_id} & UUID & Khóa yêu cầu tạo phiên học. NULL. \\
+\path{learning_metadata} & JSONB & Metadata điều phối học từ. NN. Mặc định \texttt{'\{\}'::jsonb}. \\
+\bottomrule
+\caption{Đặc tả bảng vocabulary\_sessions}\label{tab:db-vocabulary-sessions}\\
+\end{longtable}
+\endgroup
+
+Số từ 1--20. COMPLETED đi kèm completed\_at. UNIQUE(user\_id, creation\_request\_id); phiên FLASHCARD không liên kết phát âm; LEARNING\_V2 yêu cầu phiên phát âm, bước học và khóa tạo. SUMMARY tương ứng COMPLETED.
+
+\subsubsection{Bảng vocabulary\_session\_items}
+
+Nội dung từ đã giao.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{session_id} & UUID (FK) & Phiên sở hữu bản ghi. NN. \path{public.vocabulary_sessions.id}. \\
+\path{vocabulary_item_id} & UUID (FK) & Từ vựng nguồn. NN. \path{public.vocabulary_items.id}. \\
+\path{sequence_no} & SMALLINT & Thứ tự mục trong đối tượng cha. NN. \\
+\path{snapshot} & JSONB & Bản chụp nội dung. NN. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng vocabulary\_session\_items}\label{tab:db-vocabulary-session-items}\\
+\end{longtable}
+\endgroup
+
+UNIQUE(session\_id, sequence\_no) và UNIQUE(session\_id, vocabulary\_item\_id); thứ tự từ 1.
+
+\subsubsection{Bảng vocabulary\_reviews}
+
+Kết quả tự đánh giá và ôn ngữ cảnh.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{session_item_id} & UUID (FK) & Mục trong phiên. NN, UQ. \path{public.vocabulary_session_items.id}. \\
+\path{result} & TEXT & REMEMBERED hoặc NOT\_REMEMBERED. NN. \\
+\path{reviewed_at} & TIMESTAMPTZ & Thời điểm tự đánh giá. NN. Mặc định \texttt{now()}. \\
+\path{context_result} & TEXT & Kết quả ôn trong ngữ cảnh. NULL. \\
+\path{context_reviewed_at} & TIMESTAMPTZ & Thời điểm ôn trong ngữ cảnh. NULL. \\
+\bottomrule
+\caption{Đặc tả bảng vocabulary\_reviews}\label{tab:db-vocabulary-reviews}\\
+\end{longtable}
+\endgroup
+
+Một review trên mỗi mục. Kết quả nhớ/chưa nhớ; context\_result và context\_reviewed\_at cùng có giá trị hoặc cùng NULL.
+
+\subsubsection{Bảng pronunciation\_sessions}
+
+Phiên luyện phát âm từ.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{user_id} & UUID (FK) & Tài khoản sở hữu; tham chiếu Auth. NN. \path{auth.users.id}. \\
+\path{topic_id} & UUID (FK) & Chủ đề liên quan. NN. \path{public.topics.id}. \\
+\path{level} & TEXT & Mức BEGINNER, INTERMEDIATE hoặc ADVANCED. NN. \\
+\path{item_count} & SMALLINT & Số mục, từ 1 đến 20. NN. \\
+\path{status} & TEXT & Trạng thái nghiệp vụ. NN. Mặc định \texttt{'IN\_PROGRESS'}. \\
+\path{source_session_id} & UUID (FK) & Phiên nguồn khi luyện lại từ yếu. NULL. \path{public.pronunciation_sessions.id}. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{completed_at} & TIMESTAMPTZ & Thời điểm hoàn thành. NULL. \\
+\bottomrule
+\caption{Đặc tả bảng pronunciation\_sessions}\label{tab:db-pronunciation-sessions}\\
+\end{longtable}
+\endgroup
+
+Số từ 1--20; phiên nguồn không được là chính nó. Trạng thái IN\_PROGRESS/COMPLETED nhất quán với thời điểm hoàn thành.
+
+\subsubsection{Bảng pronunciation\_session\_items}
+
+Các từ cần phát âm trong phiên.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{session_id} & UUID (FK) & Phiên sở hữu bản ghi. NN. \path{public.pronunciation_sessions.id}. \\
+\path{vocabulary_item_id} & UUID (FK) & Từ vựng nguồn. NN. \path{public.vocabulary_items.id}. \\
+\path{sequence_no} & SMALLINT & Thứ tự mục trong đối tượng cha. NN. \\
+\path{snapshot} & JSONB & Bản chụp nội dung. NN. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng pronunciation\_session\_items}\label{tab:db-pronunciation-session-items}\\
+\end{longtable}
+\endgroup
+
+UNIQUE(session\_id, sequence\_no) và UNIQUE(session\_id, vocabulary\_item\_id); thứ tự từ 1.
+
+\subsubsection{Bảng pronunciation\_attempts}
+
+Lần nộp và kết quả phân tích phát âm.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. \\
+\path{session_item_id} & UUID (FK) & Mục trong phiên. NN. \path{public.pronunciation_session_items.id}. \\
+\path{idempotency_key} & UUID & Khóa nhận diện yêu cầu hoặc sự kiện để chống ghi trùng. NN. \\
+\path{status} & TEXT & Trạng thái nghiệp vụ. NN. Mặc định \texttt{'UPLOADED'}. \\
+\path{storage_bucket} & TEXT & Bucket lưu tệp. NN. Mặc định \texttt{'speaking-answers'}. \\
+\path{storage_path} & TEXT & Đường dẫn tệp trong bucket. NN, UQ. \\
+\path{mime_type} & TEXT & Định dạng MIME. NN. \\
+\path{size_bytes} & INTEGER & Kích thước tệp, byte; lớn hơn 0. NN. \\
+\path{duration_ms} & INTEGER & Thời lượng bản ghi, mili giây; không âm. NULL. \\
+\path{provider} & TEXT & Nhà cung cấp xử lý. NULL. \\
+\path{normalized_result} & JSONB & Kết quả phát âm đã chuẩn hóa. NULL. \\
+\path{raw_result} & JSONB & Kết quả thô dùng phía máy chủ. NULL. \\
+\path{sanitized_error_code} & TEXT & Mã lỗi đã làm sạch, tối đa 64 ký tự. NULL. \\
+\path{sanitized_error_message} & TEXT & Thông báo lỗi đã làm sạch, tối đa 500 ký tự. NULL. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{processing_started_at} & TIMESTAMPTZ & Thời điểm bắt đầu phân tích. NULL. \\
+\path{completed_at} & TIMESTAMPTZ & Thời điểm hoàn thành. NULL. \\
+\path{failed_at} & TIMESTAMPTZ & Thời điểm thất bại. NULL. \\
+\path{updated_at} & TIMESTAMPTZ & Thời điểm cập nhật. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng pronunciation\_attempts}\label{tab:db-pronunciation-attempts}\\
+\end{longtable}
+\endgroup
+
+UNIQUE(session\_item\_id, idempotency\_key); đường dẫn duy nhất. UPLOADED/PROCESSING/COMPLETED/FAILED có ràng buộc nhất quán với kết quả, lỗi và thời điểm. Kết quả thành công là đối tượng JSON; mã lỗi chỉ dùng chữ hoa, số và dấu gạch dưới.
+
+\subsubsection{Bảng conversation\_sessions}
+
+Phiên hội thoại và đánh giá sau phiên.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. \\
+\path{user_id} & UUID (FK) & Tài khoản sở hữu; tham chiếu Auth. NN. \path{auth.users.id}. \\
+\path{scenario_key} & TEXT & Mã tình huống; không tự coi là FK. NN. \\
+\path{scenario_snapshot} & JSONB & Bản chụp tình huống dạng đối tượng JSON. NN. \\
+\path{status} & TEXT & Trạng thái nghiệp vụ. NN. Mặc định \texttt{'IN\_PROGRESS'}. \\
+\path{user_turn_count} & INTEGER & Số lượt người học; không âm. NN. Mặc định \texttt{0}. \\
+\path{completed_goals} & JSONB & Các mục tiêu đã ghi nhận, dạng mảng JSON. NN. Mặc định \texttt{'[]'::jsonb}. \\
+\path{pending_message_id} & UUID & Mã lượt đang chờ; không có FK khai báo. NULL. \\
+\path{processing_token} & UUID & Token giữ quyền xử lý lượt. NULL. \\
+\path{processing_until} & TIMESTAMPTZ & Thời hạn giữ lượt. NULL. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\path{completed_at} & TIMESTAMPTZ & Thời điểm hoàn thành. NULL. \\
+\path{assessment} & JSONB & Đánh giá hội thoại dạng đối tượng JSON. NULL. \\
+\path{assessed_at} & TIMESTAMPTZ & Thời điểm lưu đánh giá. NULL. \\
+\path{reward_xp} & INTEGER & XP đã ghi nhận; không âm. NN. Mặc định \texttt{0}. \\
+\bottomrule
+\caption{Đặc tả bảng conversation\_sessions}\label{tab:db-conversation-sessions}\\
+\end{longtable}
+\endgroup
+
+Trạng thái IN\_PROGRESS hoặc COMPLETED; bản chụp là đối tượng, mục tiêu là mảng JSON. Chỉ mục theo chủ sở hữu và thời gian tạo.
+
+\subsubsection{Bảng conversation\_messages}
+
+Các lượt trao đổi trong hội thoại.
+
+\begingroup
+\small
+\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID (PK) & Định danh bản ghi. Mặc định \texttt{gen\_random\_uuid()}. \\
+\path{session_id} & UUID (FK) & Phiên sở hữu bản ghi. NN. \path{public.conversation_sessions.id}. \\
+\path{role} & TEXT & Vai trò user hoặc assistant. NN. \\
+\path{content} & TEXT & Nội dung văn bản. NN. Mặc định \texttt{''}. \\
+\path{audio_path} & TEXT & Đường dẫn âm thanh của lượt. NULL. \\
+\path{turn_index} & INTEGER & Thứ tự lượt; không âm. NN. \\
+\path{processing_status} & TEXT & PENDING, TRANSCRIBED hoặc COMPLETED. NN. Mặc định \texttt{'PENDING'}. \\
+\path{completed_goals} & JSONB & Các mục tiêu đã ghi nhận, dạng mảng JSON. NN. Mặc định \texttt{'[]'::jsonb}. \\
+\path{created_at} & TIMESTAMPTZ & Thời điểm tạo. NN. Mặc định \texttt{now()}. \\
+\bottomrule
+\caption{Đặc tả bảng conversation\_messages}\label{tab:db-conversation-messages}\\
+\end{longtable}
+\endgroup
+
+UNIQUE(session\_id, turn\_index); vai trò và trạng thái thuộc tập cho phép; mục tiêu là mảng JSON.
+
+
+\subsubsection{Bảng user\_roles}
+
+Vai trò tài khoản.
+
+\begingroup
+\small
+\setstretch{1.05}
+\begin{longtable}{@{}p{0.26\linewidth}p{0.18\linewidth}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{user_id} & UUID PK FK & Tham chiếu auth.users.id. \\
+\path{role} & TEXT NN & LEARNER hoặc ADMIN; đăng ký công khai chỉ nhận LEARNER. \\
+\path{assigned_by} & UUID FK NULL & Tham chiếu auth.users.id; NULL khi cấp quản trị ban đầu. \\
+\path{updated_at} & TIMESTAMPTZ NN & Thời điểm thay đổi; mặc định now(). \\
+\bottomrule
+\caption{Đặc tả bảng user\_roles}\label{tab:db-user-roles}\\
+\end{longtable}
+\endgroup
+
+Một vai trò mỗi tài khoản. Chỉ luồng quản trị được cấp quyền mới thay đổi vai trò; không lấy từ metadata do client tự sửa.
+
+\subsubsection{Bảng account\_statuses}
+
+Trạng thái truy cập tài khoản.
+
+\begingroup
+\small
+\setstretch{1.05}
+\begin{longtable}{@{}p{0.26\linewidth}p{0.18\linewidth}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{user_id} & UUID PK FK & Tham chiếu auth.users.id. \\
+\path{status} & TEXT NN & ACTIVE hoặc DISABLED; mặc định ACTIVE. \\
+\path{disabled_at} & TIMESTAMPTZ NULL & Có giá trị khi DISABLED. \\
+\path{disabled_reason} & TEXT NULL & Lý do bắt buộc khi khóa. \\
+\path{updated_by} & UUID FK NULL & Tham chiếu auth.users.id. \\
+\path{updated_at} & TIMESTAMPTZ NN & Thời điểm thay đổi. \\
+\bottomrule
+\caption{Đặc tả bảng account\_statuses}\label{tab:db-account-statuses}\\
+\end{longtable}
+\endgroup
+
+Trạng thái và thời điểm/lý do khóa phải nhất quán. Kiểm tra trạng thái hiện tại trên mỗi thao tác có bảo vệ, kể cả khi JWT còn hiệu lực.
+
+\subsubsection{Bảng guest\_sessions}
+
+Phiên truy cập của khách.
+
+\begingroup
+\small
+\setstretch{1.05}
+\begin{longtable}{@{}p{0.26\linewidth}p{0.18\linewidth}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID PK & Định danh phía máy chủ. \\
+\path{token_hash} & TEXT NN UQ & Giá trị băm token ngẫu nhiên; token thô chỉ ở cookie HttpOnly. \\
+\path{status} & TEXT NN & ACTIVE, EXPIRED hoặc PURGING. \\
+\path{created_at} & TIMESTAMPTZ NN & Thời điểm tạo. \\
+\path{expires_at} & TIMESTAMPTZ NN & created\_at cộng 24 giờ. \\
+\bottomrule
+\caption{Đặc tả bảng guest\_sessions}\label{tab:db-guest-sessions}\\
+\end{longtable}
+\endgroup
+
+Cookie xác định chủ phiên và không tự cấp quyền sau expires\_at. Giới hạn tần suất áp dụng ở lớp tiếp nhận yêu cầu; không đặt hạn mức một bài mỗi loại trong mô hình dữ liệu.
+
+\subsubsection{Bảng grammar\_items}
+
+Học liệu ngữ pháp và mẫu câu.
+
+\begingroup
+\small
+\setstretch{1.05}
+\begin{longtable}{@{}p{0.26\linewidth}p{0.18\linewidth}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID PK & Định danh học liệu. \\
+\path{topic_id} & UUID FK NULL & Tham chiếu topics.id. \\
+\path{title} & TEXT NN & Tiêu đề không rỗng. \\
+\path{explanation} & TEXT NN & Giải thích ngắn. \\
+\path{examples} & JSONB NN & Mảng ví dụ có câu tiếng Anh và giải thích; không rỗng khi xuất bản. \\
+\path{cefr_level} & TEXT NN & A1--C2. \\
+\path{tags} & TEXT[] NN & Nhãn nội dung; mặc định rỗng. \\
+\path{status} & TEXT NN & DRAFT, PUBLISHED hoặc ARCHIVED. \\
+\path{version} & INTEGER NN & Từ 1. \\
+\path{created_by} & UUID FK NULL & Tham chiếu auth.users.id. \\
+\path{updated_by} & UUID FK NULL & Tham chiếu auth.users.id. \\
+\path{created_at} & TIMESTAMPTZ NN & Thời điểm tạo. \\
+\path{updated_at} & TIMESTAMPTZ NN & Thời điểm sửa. \\
+\bottomrule
+\caption{Đặc tả bảng grammar\_items}\label{tab:db-grammar-items}\\
+\end{longtable}
+\endgroup
+
+Xuất bản phải đủ giải thích, ví dụ và mức nội dung; hoạt động đã giao giữ snapshot học liệu.
+
+\subsubsection{Bảng practice\_sets}
+
+Bộ đề được biên soạn dùng chung cho các chủ phiên.
+
+\begingroup
+\small
+\setstretch{1.05}
+\begin{longtable}{@{}p{0.26\linewidth}p{0.18\linewidth}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID PK & Định danh bộ đề. \\
+\path{code} & TEXT NN UQ & Mã bộ đề. \\
+\path{kind} & TEXT NN & IELTS hoặc QUICK\_CHECK. \\
+\path{title} & TEXT NN & Tên hiển thị. \\
+\path{description} & TEXT NULL & Mô tả cấu trúc và yêu cầu của bộ đề. \\
+\path{status} & TEXT NN & DRAFT, PUBLISHED hoặc ARCHIVED. \\
+\path{source_ref} & TEXT NULL & Nguồn nội dung; bắt buộc khi xuất bản. \\
+\path{rights_confirmed} & BOOLEAN NN & Đã xác nhận quyền sử dụng; mặc định false. \\
+\path{version} & INTEGER NN & Từ 1. \\
+\path{created_by} & UUID FK NULL & Tham chiếu auth.users.id. \\
+\path{updated_by} & UUID FK NULL & Tham chiếu auth.users.id. \\
+\path{created_at} & TIMESTAMPTZ NN & Thời điểm tạo. \\
+\path{updated_at} & TIMESTAMPTZ NN & Thời điểm sửa. \\
+\bottomrule
+\caption{Đặc tả bảng practice\_sets}\label{tab:db-practice-sets}\\
+\end{longtable}
+\endgroup
+
+Chỉ cấp bộ PUBLISHED với các câu hợp lệ. Bộ IELTS lưu thứ tự phần và cấu hình thời gian; Quick Check có ba câu. Kiểm tra cấu trúc trong giao dịch xuất bản/tạo phiên. Khách và Người học chọn từ cùng danh mục; cùng một bộ đề có cùng cấu hình và tiêu chí đánh giá.
+
+\subsubsection{Bảng practice\_set\_questions}
+
+Câu hỏi có thứ tự trong bộ đề.
+
+\begingroup
+\small
+\setstretch{1.05}
+\begin{longtable}{@{}p{0.26\linewidth}p{0.18\linewidth}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID PK & Định danh mục. \\
+\path{set_id} & UUID FK NN & Tham chiếu practice\_sets.id. \\
+\path{question_id} & UUID FK NN & Tham chiếu questions.id. \\
+\path{sequence_no} & SMALLINT NN & Vị trí từ 1. \\
+\path{prep_seconds} & INTEGER NULL & Thời gian chuẩn bị ghi đè, không âm. \\
+\path{answer_seconds} & INTEGER NULL & Thời gian trả lời ghi đè, lớn hơn 0. \\
+\bottomrule
+\caption{Đặc tả bảng practice\_set\_questions}\label{tab:db-practice-set-questions}\\
+\end{longtable}
+\endgroup
+
+UNIQUE(set\_id, sequence\_no) và UNIQUE(set\_id, question\_id). Khi tạo phiên, sao chụp câu và cấu hình vào session\_questions, không đọc bộ đề động để thay đổi bài đang làm.
+
+\subsubsection{Bảng admin\_audit\_logs}
+
+Nhật ký thao tác quản trị.
+
+\begingroup
+\small
+\setstretch{1.05}
+\begin{longtable}{@{}p{0.26\linewidth}p{0.18\linewidth}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID PK & Định danh sự kiện. \\
+\path{actor_id} & UUID FK NULL & Tham chiếu auth.users.id; SET NULL khi xóa tài khoản. \\
+\path{actor_role} & TEXT NN & Vai trò tại thời điểm thao tác. \\
+\path{action} & TEXT NN & CREATE, UPDATE, PUBLISH, ARCHIVE, DELETE, DISABLE hoặc ENABLE. \\
+\path{target_type} & TEXT NN & Loại đối tượng tác động. \\
+\path{target_id} & UUID NN & Định danh đa hình, không khai báo FK. \\
+\path{reason} & TEXT NULL & Lý do khóa/ẩn khi nghiệp vụ yêu cầu. \\
+\path{metadata} & JSONB NN & Tóm tắt thay đổi; không lưu mật khẩu, token hay nội dung bài nói riêng tư. \\
+\path{request_id} & UUID NN UQ & Khóa chống ghi lặp thao tác. \\
+\path{created_at} & TIMESTAMPTZ NN & Thời điểm ghi. \\
+\bottomrule
+\caption{Đặc tả bảng admin\_audit\_logs}\label{tab:db-admin-audit-logs}\\
+\end{longtable}
+\endgroup
+
+Ghi cùng giao dịch thay đổi dữ liệu; người dùng thông thường không có quyền sửa/xóa nhật ký.
+
+\subsubsection{Bảng learning\_paths}
+
+Lộ trình cá nhân theo phiên bản.
+
+\begingroup
+\small
+\setstretch{1.05}
+\begin{longtable}{@{}p{0.26\linewidth}p{0.18\linewidth}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID PK & Định danh lộ trình. \\
+\path{user_id} & UUID FK NN & Tham chiếu auth.users.id. \\
+\path{goal_code} & TEXT NN & Mục tiêu giao tiếp. \\
+\path{content_level} & TEXT NN & Mức nội dung đã xác nhận. \\
+\path{daily_minutes} & INTEGER NN & 5, 10, 15, 20 hoặc 30. \\
+\path{status} & TEXT NN & ACTIVE hoặc ARCHIVED. \\
+\path{revision} & INTEGER NN & Phiên bản lộ trình từ 1. \\
+\path{catalog_version} & TEXT NN & Phiên bản danh mục đã chọn. \\
+\path{steps_snapshot} & JSONB NN & Mảng bước và hoạt động với mã, phiên bản, thứ tự, tiên quyết, thời lượng và học liệu nguồn. \\
+\path{created_at} & TIMESTAMPTZ NN & Thời điểm tạo. \\
+\path{updated_at} & TIMESTAMPTZ NN & Thời điểm sửa. \\
+\bottomrule
+\caption{Đặc tả bảng learning\_paths}\label{tab:db-learning-paths}\\
+\end{longtable}
+\endgroup
+
+Chỉ mục duy nhất có điều kiện theo user\_id khi ACTIVE. Danh mục có thể được phát hành bằng dữ liệu seed có phiên bản. Mã bước trong JSON không phải FK; đổi mục tiêu giữ lộ trình cũ ARCHIVED.
+
+\subsubsection{Bảng roadmap\_activity\_progress}
+
+Tiến độ hoạt động được giao.
+
+\begingroup
+\small
+\setstretch{1.05}
+\begin{longtable}{@{}p{0.26\linewidth}p{0.18\linewidth}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID PK & Định danh tiến độ. \\
+\path{user_id} & UUID FK NN & Tham chiếu auth.users.id. \\
+\path{activity_id} & TEXT NN & Mã hoạt động trong danh mục. \\
+\path{activity_version} & TEXT NN & Phiên bản hoạt động. \\
+\path{state} & TEXT NN & NOT\_STARTED, IN\_PROGRESS hoặc DONE. \\
+\path{completion_source} & TEXT NULL & ACKNOWLEDGED hoặc SOURCE\_SESSION. \\
+\path{practice_session_id} & UUID FK NULL & Tham chiếu practice\_sessions.id khi hoàn thành bài nói. \\
+\path{completed_at} & TIMESTAMPTZ NULL & Có khi DONE. \\
+\bottomrule
+\caption{Đặc tả bảng roadmap\_activity\_progress}\label{tab:db-roadmap-activity-progress}\\
+\end{longtable}
+\endgroup
+
+UNIQUE(user\_id, activity\_id, activity\_version). Bài nói cần phiên nguồn đúng người, đúng launch, COMPLETED và đánh giá hợp lệ; không xét điểm để hoàn thành. Khách không ghi tiến độ lộ trình.
+
+\subsubsection{Bảng roadmap\_launches}
+
+Liên kết hoạt động với phiên thực hành.
+
+\begingroup
+\small
+\setstretch{1.05}
+\begin{longtable}{@{}p{0.26\linewidth}p{0.18\linewidth}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID PK & Định danh lần mở. \\
+\path{user_id} & UUID FK NN & Tham chiếu auth.users.id. \\
+\path{path_id} & UUID FK NN & Tham chiếu learning\_paths.id. \\
+\path{step_id} & TEXT NN & Mã bước trong snapshot; không phải FK. \\
+\path{activity_id} & TEXT NN & Mã hoạt động đã giao. \\
+\path{activity_version} & TEXT NN & Phiên bản hoạt động. \\
+\path{purpose} & TEXT NN & INITIAL, REPEAT hoặc REVIEW. \\
+\path{review_item_id} & TEXT NULL & Mã gợi ý ôn trong snapshot. \\
+\path{practice_session_id} & UUID FK NULL UQ & Tham chiếu practice\_sessions.id; có khi BOUND. \\
+\path{request_id} & UUID NN & Khóa yêu cầu từ client. \\
+\path{payload_hash} & TEXT NN & Kiểm tra cùng khóa có cùng dữ liệu. \\
+\path{state} & TEXT NN & PENDING hoặc BOUND. \\
+\path{created_at} & TIMESTAMPTZ NN & Thời điểm tạo. \\
+\bottomrule
+\caption{Đặc tả bảng roadmap\_launches}\label{tab:db-roadmap-launches}\\
+\end{longtable}
+\endgroup
+
+UNIQUE(user\_id, request\_id). Tạo phiên và bind trong một giao dịch; BOUND bắt buộc có phiên. Một phiên không tính cho nhiều hoạt động. Retry cùng khóa trả cùng lần mở.
+
+\subsubsection{Bảng roadmap\_daily\_plans}
+
+Kế hoạch ngày được lưu ổn định.
+
+\begingroup
+\small
+\setstretch{1.05}
+\begin{longtable}{@{}p{0.26\linewidth}p{0.18\linewidth}p{\dimexpr0.56\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Mô tả và ràng buộc} \\
+\midrule\endhead
+\path{id} & UUID PK & Định danh kế hoạch. \\
+\path{user_id} & UUID FK NN & Tham chiếu auth.users.id. \\
+\path{local_date} & DATE NN & Ngày địa phương. \\
+\path{timezone_snapshot} & TEXT NN & Múi giờ lúc lập kế hoạch. \\
+\path{path_id} & UUID FK NN & Tham chiếu learning\_paths.id. \\
+\path{path_revision} & INTEGER NN & Revision lộ trình được sử dụng. \\
+\path{revision} & INTEGER NN & Phiên bản kế hoạch từ 1. \\
+\path{items_snapshot} & JSONB NN & Tối đa bốn hoạt động hiện hành, tối đa một gợi ý ôn; giữ mục đã hủy để truy vết. \\
+\path{updated_at} & TIMESTAMPTZ NN & Thời điểm cập nhật. \\
+\bottomrule
+\caption{Đặc tả bảng roadmap\_daily\_plans}\label{tab:db-roadmap-daily-plans}\\
+\end{longtable}
+\endgroup
+
+UNIQUE(user\_id, local\_date). Thay thời gian chỉ sắp lại phần chưa làm, không xóa lịch sử. Gợi ý ôn giữ kết quả nguồn và cần lần thực hiện mới để tính đã ôn.
+
+\subsection{Toàn vẹn và truy cập dữ liệu}
+
+Vai trò và trạng thái tài khoản được kiểm tra phía máy chủ trước các yêu cầu có bảo vệ. Admin quản lý thông tin tài khoản và nội dung, không mặc định được đọc bản ghi âm hay phản hồi riêng tư của người học. RLS giới hạn dữ liệu theo chủ sở hữu; quyền dịch vụ không thay thế kiểm tra quyền ở nghiệp vụ.
+
+Với khách, giao dịch tạo phiên và bản chụp câu hỏi giống luồng tài khoản. Tác vụ dùng chung worker nhưng không cập nhật XP, streak, hồ sơ hoặc lộ trình. Worker kiểm tra hạn dùng trước lời gọi AI và trước ghi kết quả; yêu cầu đọc hết hạn bị từ chối ngay cả khi tác vụ dọn dữ liệu chưa chạy. Token thô không lưu trong cơ sở dữ liệu và không truyền trong URL.
+
+Tác vụ dọn đánh dấu PURGING, ngăn xử lý mới, xóa tệp âm thanh rồi mới xóa metadata và các bản ghi phụ thuộc. Nếu xóa Storage thất bại, giữ metadata để thử lại; không mất đường dẫn khi tệp còn tồn tại. Xóa dữ liệu khách không ảnh hưởng phiên tài khoản.
+
+Các thao tác quản trị thay đổi nội dung và ghi audit trong cùng giao dịch. Kiểm tra revision tránh ghi đè bản sửa mới hơn. Nội dung xuất bản phải có nguồn và đủ các thuộc tính bắt buộc; ẩn nội dung ngăn cấp bài mới, còn bản chụp của phiên đã tạo được giữ. Chỉ xóa cứng bản nháp chưa được tham chiếu. Trạng thái PUBLISHED được ánh xạ thống nhất với cờ khả dụng khi chuyển đổi schema, không duy trì hai điều kiện trái ngược nhau.
+
+Khóa lũy đẳng và ràng buộc duy nhất chống tạo bài, tác vụ và thưởng trùng. Storage và PostgreSQL không thuộc một giao dịch; khi mất phản hồi cần đối chiếu khóa trước khi dọn tệp. Các FK dùng CASCADE cho dữ liệu phụ thuộc bị xóa cùng phiên khách, RESTRICT cho nguồn nội dung đang tham chiếu và SET NULL cho người thao tác trong audit. Liên kết trong JSONB và định danh đa hình được kiểm tra bởi nghiệp vụ, không mô tả như FK vật lý.
+
+\section{Thiết kế sơ đồ tuần tự cho từng chức năng}
+
+\subsection{UC-01: Quản lý tài khoản và xác thực}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-01: Quản lý tài khoản và xác thực}{fig:sequence-main-01}{Thể hiện thao tác xác thực và Auth; đăng nhập đọc vai trò và trạng thái. Đăng ký, đăng xuất và khôi phục là các luồng trong cùng nhóm chức năng.}
+
+\subsection{UC-02: Quản lý hồ sơ và mục tiêu học tập}
+
+\hinhbaocao{SQ/UC-05_ Quản lý hồ sơ và mục tiêu học tập.jpg}{Biểu đồ tuần tự -- UC-02: Quản lý hồ sơ và mục tiêu học tập}{fig:sequence-main-02}{0.88\textheight}
+% RÀ SOÁT HÌNH: Giữ nội dung luồng phù hợp và cập nhật mã UC theo danh sách 13 chức năng chính.
+
+\subsection{UC-03: Đánh giá đầu vào}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-03: Đánh giá đầu vào}{fig:sequence-main-03}{Giao diện bắt đầu Quick Check; máy chủ xác định tài khoản hoặc cookie khách, tạo phiên từ bộ câu chung; nộp bài, worker nhận dạng và đánh giá; trả kết quả. Chỉ tài khoản cập nhật hồ sơ.}
+
+\subsection{UC-04: Luyện nói theo chủ đề}
+
+\hinhbaocao{SQ/UC-06_ Luyện nói theo chủ đề.jpg}{Biểu đồ tuần tự -- UC-04: Luyện nói theo chủ đề}{fig:sequence-main-04}{0.88\textheight}
+% RÀ SOÁT HÌNH: Giữ nội dung luồng phù hợp và cập nhật mã UC theo danh sách 13 chức năng chính.
+
+\subsection{UC-05: Luyện IELTS Speaking}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-05: Luyện IELTS Speaking}{fig:sequence-main-05}{Xác định tài khoản hoặc phiên khách; chọn cùng bộ IELTS, chụp cấu hình; tiếp nhận bài và dùng chung worker STT/assessment. Hai chủ thể dùng cùng luồng, không tách sơ đồ khách.}
+
+\subsection{UC-06: Ôn tập từ vựng bằng thẻ học}
+
+\hinhbaocao{SQ/UC-08_ Học từ vựng.jpg}{Biểu đồ tuần tự -- UC-06: Ôn tập từ vựng bằng thẻ học}{fig:sequence-main-06}{0.88\textheight}
+% RÀ SOÁT HÌNH: Giữ nội dung luồng phù hợp và cập nhật mã UC theo danh sách 13 chức năng chính.
+
+\subsection{UC-07: Luyện phát âm từ}
+
+\hinhbaocao{SQ/UC-09_ Luyện phát âm.jpg}{Biểu đồ tuần tự -- UC-07: Luyện phát âm từ}{fig:sequence-main-07}{0.88\textheight}
+% RÀ SOÁT HÌNH: Giữ nội dung luồng phù hợp và cập nhật mã UC theo danh sách 13 chức năng chính.
+
+\subsection{UC-08: Hội thoại tình huống với AI}
+
+\hinhbaocao{SQ/UC-10_ Hội thoại AI.jpg}{Biểu đồ tuần tự -- UC-08: Hội thoại tình huống với AI}{fig:sequence-main-08}{0.88\textheight}
+% RÀ SOÁT HÌNH: Giữ nội dung luồng phù hợp và cập nhật mã UC theo danh sách 13 chức năng chính.
+
+\subsection{UC-09: Xem kết quả luyện tập}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-09: Xem kết quả luyện tập}{fig:sequence-main-09}{Xác minh chủ phiên bằng tài khoản hoặc cookie; đọc trạng thái, đánh giá, bản chép lời; trả âm thanh khi yêu cầu có quyền. Dùng một sơ đồ đọc kết quả chung.}
+
+\subsection{UC-10: Theo dõi lịch sử và hoạt động học tập}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-10: Theo dõi lịch sử và hoạt động học tập}{fig:sequence-main-10}{Đọc tài khoản, tổng hợp mục tiêu ngày, XP, streak và lịch sử phân trang; trả dữ liệu hiển thị.}
+
+\subsection{UC-11: Quản lý và thực hiện lộ trình học}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-11: Quản lý và thực hiện lộ trình học}{fig:sequence-main-11}{Đọc hồ sơ, lộ trình và kế hoạch ngày; xác nhận lộ trình, tạo launch gắn hoạt động; cập nhật completion từ kết quả hợp lệ.}
+
+\subsection{UC-12: Quản lý tài khoản người học}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-12: Quản lý tài khoản người học}{fig:sequence-main-12}{Kiểm tra ADMIN và ACTIVE; tìm người học; cập nhật khóa/mở khóa cùng audit trong giao dịch.}
+
+\subsection{UC-13: Quản lý nội dung học tập}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-13: Quản lý nội dung học tập}{fig:sequence-main-13}{Kiểm tra ADMIN; đọc hoặc sửa nội dung theo nhóm, kiểm tra phiên bản và dữ liệu; lưu nháp/xuất bản/ẩn/xóa hợp lệ cùng audit. Các loại nội dung dùng chung cơ chế quản trị.}
+
+\chapter{CÀI ĐẶT VÀ KIỂM THỬ HỆ THỐNG}
+\label{chap:implementation}
+\tieudetrang{CHƯƠNG 5: CÀI ĐẶT VÀ KIỂM THỬ HỆ THỐNG}
+
+\section{Kiến trúc hệ thống}
+
+\subsection{Phân chia thành phần và trách nhiệm}
+
+Speakora được tổ chức theo kiến trúc đơn khối mô-đun với hai tiến trình chạy từ cùng kho mã nguồn. Ứng dụng Next.js phục vụ giao diện và tiếp nhận yêu cầu HTTP; worker TypeScript thực hiện STT và đánh giá bài luyện theo câu hỏi. PostgreSQL lưu nghiệp vụ và tác vụ bền vững; Storage lưu bản ghi âm riêng tư. Các dịch vụ AI được truy cập từ phía máy chủ.
+
+\hinhchobosung{Kiến trúc thành phần của Speakora}{fig:kien-truc-thanh-phan}{Vẽ Component Diagram: trình duyệt, Next.js với HTTP handlers và mô-đun nghiệp vụ, worker STT/assessment, PostgreSQL, Storage riêng tư, Auth và dịch vụ AI. Thể hiện worker dùng chung AI gateway; đánh dấu hội thoại và phát âm từ xử lý theo yêu cầu, không đi qua processing jobs.}
+
+Trách nhiệm của các lớp được phân chia như sau:
+\begin{itemize}
+    \item \textbf{Giao diện:} quản lý thao tác ghi âm, bản ghi chưa gửi, vị trí câu hỏi và hiển thị trạng thái; không quyết định quyền sở hữu hoặc tự ghi thưởng.
+    \item \textbf{Lớp tiếp nhận yêu cầu:} đọc dữ liệu HTTP, xác thực, kiểm tra đầu vào, chuyển yêu cầu cho nghiệp vụ và trả thông báo phù hợp.
+    \item \textbf{Mô-đun nghiệp vụ:} chọn câu, điều phối phiên, đánh giá điều kiện thử lại, chuẩn hóa kết quả và tổng hợp dữ liệu cho giao diện.
+    \item \textbf{Lớp truy cập dữ liệu:} thực hiện truy vấn và các hàm giao dịch (RPC), giữ ràng buộc phiên, câu trả lời và tác vụ.
+    \item \textbf{Lớp nhà cung cấp:} đóng gói lời gọi STT, TTS, đánh giá, hội thoại và phân tích phát âm; không truyền khóa hoặc kết quả thô riêng tư ra trình duyệt.
+\end{itemize}
+
+\subsection{Ranh giới xử lý và bảo mật}
+
+Luồng luyện nói theo câu hỏi trả xác nhận tiếp nhận sau khi lưu bài và tạo tác vụ, không chờ hoàn tất STT. Ngược lại, hội thoại thử nghiệm và phân tích phát âm từ được điều phối trong các yêu cầu có chờ kết quả. Việc cùng dùng dịch vụ AI không có nghĩa ba luồng có cùng cơ chế hàng đợi hay phục hồi.
+
+Với người học, máy chủ xác thực từ cookie rồi kiểm tra quyền sở hữu phiên. Với khách IELTS, máy chủ băm mã bearer để đối chiếu giá trị đã lưu; cơ sở dữ liệu không lưu mã thô. Kho âm thanh không công khai; nghe lại bài nói thông qua điểm truy cập đã kiểm tra quan hệ giữa câu trả lời và phiên. Quyền dịch vụ đặc biệt chỉ nằm ở máy chủ và worker, nên kiểm tra quyền trong nghiệp vụ vẫn bắt buộc ngay cả khi bảng đã bật RLS.
+
+\hinhchobosung{Phân chia mô-đun và các phụ thuộc chính}{fig:phan-chia-mo-dun}{Vẽ Package Diagram: auth/profile, topics, practice, vocabulary, pronunciation practice, conversation, dashboard, AI gateway và repositories. Giao diện gọi lớp nghiệp vụ qua handler hoặc server action; tránh thể hiện mọi mô-đun phụ thuộc lẫn nhau.}
+
+\subsection{Thiết kế giao tiếp và API}
+
+\subsubsection{Quy ước giao tiếp}
+
+Máy chủ nhận JSON cho dữ liệu điều khiển và multipart cho bản ghi âm. Các mã phiên, mục câu hỏi và lần luyện là định danh, không thay thế thông tin xác thực. Đối với tài khoản, danh tính được lấy từ phiên xác thực; đối với khách, yêu cầu gửi mã bearer tương ứng. Máy chủ chỉ trả dữ liệu cần hiển thị, không trả khóa bí mật, đường dẫn truy cập đặc quyền hoặc kết quả thô riêng tư của dịch vụ.
+
+Đăng ký, đăng nhập, đăng xuất và khôi phục mật khẩu được triển khai bằng Server Actions kết hợp Supabase Auth, không có các HTTP endpoint tự định nghĩa như \path{/api/auth/login}. Hồ sơ học tập dùng \path{/api/profile}; callback xác thực thuộc luồng Auth riêng.
+
+\subsubsection{Danh sách API nghiệp vụ}
+
+Trong Bảng~\ref{tab:api-nghiep-vu}, ký hiệu P là \path{/api/practice/sessions}, V là \path{/api/vocabulary/sessions}, R là \path{/api/pronunciation/sessions}. Ký hiệu \texttt{:sid}, \texttt{:aid} lần lượt là mã phiên và mã câu trả lời hoặc lần luyện theo ngữ cảnh. Các ký hiệu viết tắt chỉ dùng để trình bày; đường dẫn triển khai phải thay bằng tiền tố đầy đủ.
+
+\begin{longtable}{@{}p{1.5cm}p{6.7cm}p{6.1cm}@{}}
+    \toprule
+    \textbf{HTTP} & \textbf{Đường dẫn} & \textbf{Chức năng} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{HTTP} & \textbf{Đường dẫn} & \textbf{Chức năng} \\
+    \midrule
+    \endhead
+    GET, PUT & \path{/api/profile} & Đọc và cập nhật hồ sơ đã xác thực. \\
+    GET & \path{/api/topics} & Lấy chủ đề khả dụng theo từ khóa, trình độ. \\
+    GET & \path{/api/dashboard} & Đọc tổng hợp hoạt động và đề xuất. \\
+    GET & \path{/api/history} & Lấy lịch sử bài nói có phân trang. \\
+    POST & P & Tạo phiên IELTS hoặc General English. \\
+    POST & \path{P/:sid/answers} & Nộp âm thanh và đăng ký tác vụ STT. \\
+    GET & \path{P/:sid/status} & Đọc tiến độ xử lý. \\
+    GET & \path{P/:sid/result} & Đọc phản hồi và dữ liệu xem lại. \\
+    GET & \path{P/:sid/answers/:aid/audio} & Nghe lại bản ghi thuộc phiên. \\
+    POST & \path{P/:sid/retry} & Đưa tác vụ thất bại về chờ xử lý. \\
+    POST & \path{/api/speech/tts} & Phát câu hỏi từ bản chụp đã được cấp quyền. \\
+    POST & V & Tạo phiên thẻ từ vựng. \\
+    GET & \path{V/:sid} & Đọc phiên và các thẻ. \\
+    POST & \path{V/:sid/reviews} & Lưu lựa chọn tự đánh giá. \\
+    POST & \path{V/:sid/tts} & Tổng hợp âm thanh từ thuộc phiên. \\
+    POST & R & Tạo phiên phát âm thường hoặc luyện từ yếu. \\
+    GET & \path{R/:sid} & Đọc phiên, các mục và kết quả. \\
+    POST & \path{R/:sid/tts} & Đọc mẫu từ từ bản chụp. \\
+    POST & \path{R/:sid/attempts} & Nộp bản ghi và xử lý lần luyện. \\
+    POST & \path{/api/pronunciation/attempts/:aid/retry} & Thử lại bằng âm thanh đã lưu. \\
+    GET, POST & \path{/api/conversation} & Đọc phiên hoặc thực hiện hành động hội thoại. \\
+    \bottomrule
+    \caption{Các API nghiệp vụ chính}\label{tab:api-nghiep-vu}\\
+\end{longtable}
+
+API hội thoại phân biệt hành động tạo phiên, nhận dạng, sinh lời đáp, TTS và kết thúc qua dữ liệu yêu cầu; không suy diễn thành năm endpoint khác nhau.
+
+\subsubsection{Dữ liệu trao đổi và xử lý lỗi}
+
+Tạo phiên General English nhận mã chủ đề và số câu, trả mã phiên cùng danh sách câu hỏi theo thứ tự. Phiên khách IELTS nhận chế độ và số câu cố định, trả thêm mã khách thô một lần trong kết quả tạo phiên. Nộp bài gửi mã mục câu hỏi, tệp âm thanh, thời lượng và khóa lũy đẳng; xác nhận HTTP 202 của luồng này cho biết bài đã được tiếp nhận, chưa có nghĩa STT hoặc đánh giá đã thành công.
+
+Đọc kết quả có thể trả HTTP 202 khi chưa hoàn tất. Khi có kết quả, dữ liệu gồm chế độ, phản hồi theo tiêu chí và phần xem lại bài làm. IELTS có điểm ước lượng; General English không trả điểm thi IELTS và trình bày phát âm theo dữ liệu đã phân tích. Giao diện không được dùng thiếu dữ liệu như một điểm số bằng không.
+
+Các nhóm lỗi gồm đầu vào không hợp lệ, chưa xác thực, không tìm thấy đối tượng được phép truy cập, xung đột trạng thái và lỗi xử lý nội bộ. Mỗi route cần được kiểm tra theo hợp đồng thực tế; không ép mọi loại lỗi dịch vụ về một mã HTTP chung. Thông báo phía người học phải đủ để chọn bước tiếp theo nhưng không chứa khóa, dữ liệu âm thanh hoặc nội dung lỗi thô của nhà cung cấp.
+
+% TODO: \noindent\textbf{[CẦN BỔ SUNG]} Bảng hợp đồng request/response chi tiết và ví dụ đã loại bỏ dữ liệu cá nhân cho các API: tạo phiên, nộp bài, đọc kết quả, nộp phát âm và gửi lượt hội thoại. Đối chiếu tên trường và mã lỗi với route trước khi chốt báo cáo.
+
+\subsection{Môi trường và kiến trúc triển khai}
+
+% Trình bày:
+% - Công cụ phát triển
+% - Runtime
+% - Database
+% - Server
+% - AI APIs
+% - Deployment
+%
+% Chèn Deployment Diagram nếu có.
+
+\subsection{Cài đặt các chức năng chính}
+
+% Trình bày workflow thực tế của:
+%
+% - Authentication
+% - Onboarding
+% - Assessment
+% - Dashboard
+% - Roadmap
+% - Practice
+% - Feedback
+% - Progress
+
+\subsection{Giao diện hệ thống}
+
+% Đưa screenshot giao diện tại đây.
+%
+% Chỉ nên chọn các màn hình tiêu biểu:
+%
+% - Onboarding
+% - Assessment
+% - Assessment Result
+% - Dashboard
+% - Roadmap
+% - Speaking Practice
+% - Feedback
+% - Progress
+
+\section{Thử nghiệm và đánh giá}
+\subsection{Kiểm thử chức năng và yêu cầu phi chức năng}
+
+% Toàn bộ test case để ở đây.
+%
+% Ví dụ bảng:
+%
+% ID
+% Chức năng
+% Dữ liệu đầu vào
+% Kết quả mong đợi
+% Kết quả thực tế
+% Trạng thái
+
+\subsection{Đánh giá các chức năng AI}
+
+% Trình bày tùy theo những gì nhóm thực sự đo được:
+%
+% - Độ chính xác Speech-to-Text
+% - Chất lượng Assessment
+% - Chất lượng Feedback
+% - Khả năng cá nhân hóa
+% - Độ trễ hội thoại
+
+\subsection{Kết quả thử nghiệm}
+
+% Đưa toàn bộ:
+%
+% - Bảng kết quả
+% - Biểu đồ
+% - Các trường hợp thử
+% - Kết quả người dùng thử nghiệm
+%
+% vào đây, không đưa xuống phụ lục.
+
+\subsection{Thảo luận}
+
+% Phân tích:
+% - Cái gì hoạt động tốt
+% - Cái gì chưa tốt
+% - Nguyên nhân
+% - Những giới hạn của kết quả
+
+\chapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+\tieudetrang{CHƯƠNG 6: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+
+\section{Kết luận}
+
+% Đối chiếu với mục tiêu ban đầu.
+%
+% Ví dụ:
+% - Xây dựng hệ thống Speakora
+% - Speaking Assessment
+% - Learner Model
+% - Personalized Roadmap
+% - AI Conversation
+% - Feedback
+% - Progress Tracking
+
+\section{Các hạn chế và hướng phát triển}
+\subsection{Hạn chế}
+
+% Ví dụ tùy hệ thống thực tế:
+% - Độ chính xác speech recognition
+% - Pronunciation scoring
+% - Dataset đánh giá còn nhỏ
+% - Độ trễ
+% - Chi phí model/API
+% - Khả năng cá nhân hóa chưa sâu
+
+\subsection{Hướng phát triển}
+
+% Ví dụ:
+% - Realtime pronunciation correction
+% - Learner Model chi tiết hơn
+% - Roadmap adaptive mạnh hơn
+% - Hỗ trợ thêm dạng bài luyện
+% - Mobile application
+% - Teacher dashboard
+% - Fine-tuning model chuyên biệt
+
+% ============================================================
+% TÀI LIỆU THAM KHẢO
+% ============================================================
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{DANH MỤC TÀI LIỆU THAM KHẢO}
+\begin{thebibliography}{99}
+
+\bibitem{cefr}
+Council of Europe, \textit{Global scale -- Common Reference levels (CEFR 3.3)}.
+\url{https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale}.
+
+\bibitem{ielts-speaking}
+IELTS, \textit{Demystifying the IELTS Speaking test}.
+\url{https://ielts.org/news-and-insights/demystifying-the-ielts-speaking-test}.
+
+\bibitem{mediarecorder}
+W3C, \textit{MediaStream Recording}.
+\url{https://www.w3.org/TR/mediastream-recording/}.
+
+\bibitem{wer}
+Hugging Face Evaluate, \textit{Metric Card for Word Error Rate (WER)}.
+\url{https://huggingface.co/spaces/evaluate-metric/wer/blob/main/README.md}.
+
+\bibitem{transformer}
+A. Vaswani và cộng sự, \textit{Attention Is All You Need}, 2017.
+\url{https://arxiv.org/abs/1706.03762}.
+
+\bibitem{next-components}
+Next.js, \textit{Server and Client Components}.
+\url{https://nextjs.org/docs/app/getting-started/server-and-client-components}.
+
+\bibitem{supabase-rls}
+Supabase, \textit{Row Level Security}.
+\url{https://supabase.com/docs/guides/database/postgres/row-level-security}.
+
+\bibitem{postgres-select}
+PostgreSQL Global Development Group, \textit{SELECT -- The Locking Clause}.
+\url{https://www.postgresql.org/docs/current/sql-select.html}.
+
+\bibitem{azure-pronunciation}
+Microsoft, \textit{Use pronunciation assessment}, Microsoft Learn.
+\url{https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-pronunciation-assessment}.
+
+\bibitem{learner-models}
+P. Brusilovsky và E. Millán, \textit{User Models for Adaptive Hypermedia and Adaptive Educational Systems},
+trong \textit{The Adaptive Web}, LNCS 4321, tr. 3--53, Springer, 2007.
+\url{https://sites.pitt.edu/~peterb/papers/1_BrusilovskyMillan.pdf}.
+
+\end{thebibliography}
+
+% ============================================================
+% KẾT THÚC
+% ============================================================
+
+\end{document}
