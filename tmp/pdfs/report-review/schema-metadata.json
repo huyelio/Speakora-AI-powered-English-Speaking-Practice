@@ -1,0 +1,497 @@
+{
+  "practice_modes": {
+    "columns": {
+      "id": "uuid not null primary key",
+      "code": "character varying not null",
+      "name": "character varying not null",
+      "description": "text",
+      "is_active": "boolean not null",
+      "created_at": "timestamp with time zone not null"
+    },
+    "constraints": [],
+    "snapshot": true
+  },
+  "question_types": {
+    "columns": {
+      "id": "uuid not null primary key",
+      "mode_id": "uuid not null references public.practice_modes(id)",
+      "code": "character varying not null",
+      "name": "character varying not null",
+      "default_prep_seconds": "smallint not null",
+      "default_answer_seconds": "smallint not null",
+      "default_replay_limit": "smallint not null",
+      "requires_stimulus": "boolean not null",
+      "required_asset_types": "text[] not null",
+      "config": "jsonb not null",
+      "sort_order": "smallint not null",
+      "is_active": "boolean not null",
+      "created_at": "timestamp with time zone not null",
+      "updated_at": "timestamp with time zone not null"
+    },
+    "constraints": [],
+    "snapshot": true
+  },
+  "topics": {
+    "columns": {
+      "id": "uuid not null primary key",
+      "mode_id": "uuid references public.practice_modes(id)",
+      "name": "character varying not null",
+      "slug": "character varying not null",
+      "description": "text",
+      "is_active": "boolean not null",
+      "created_at": "timestamptz not null default now()",
+      "updated_at": "timestamptz not null default now()",
+      "difficulty_level": "text check (\n    difficulty_level is null\n    or difficulty_level in ('BEGINNER', 'INTERMEDIATE', 'ADVANCED')\n  )"
+    },
+    "constraints": [],
+    "snapshot": true
+  },
+  "question_groups": {
+    "columns": {
+      "id": "uuid not null primary key",
+      "mode_id": "uuid not null references public.practice_modes(id)",
+      "topic_id": "uuid",
+      "code": "character varying not null",
+      "group_type": "character varying not null",
+      "title": "character varying not null",
+      "shared_context": "text",
+      "difficulty_level": "character varying not null",
+      "status": "character varying not null",
+      "metadata": "jsonb not null",
+      "created_at": "timestamp with time zone not null",
+      "updated_at": "timestamp with time zone not null"
+    },
+    "constraints": [],
+    "snapshot": true
+  },
+  "questions": {
+    "columns": {
+      "id": "uuid not null primary key",
+      "mode_id": "uuid not null references public.practice_modes(id)",
+      "question_type_id": "uuid not null",
+      "group_id": "uuid",
+      "topic_id": "uuid",
+      "code": "character varying not null",
+      "sequence_in_group": "smallint",
+      "prompt_text": "text not null",
+      "instruction_text": "text",
+      "prep_seconds": "smallint",
+      "answer_seconds": "smallint",
+      "replay_limit": "smallint",
+      "difficulty_level": "character varying not null",
+      "status": "character varying not null",
+      "version": "integer not null",
+      "config": "jsonb not null",
+      "created_at": "timestamp with time zone not null",
+      "updated_at": "timestamp with time zone not null"
+    },
+    "constraints": [],
+    "snapshot": true
+  },
+  "question_prompt_items": {
+    "columns": {
+      "id": "uuid not null primary key",
+      "question_id": "uuid not null references public.questions(id)",
+      "item_type": "character varying not null",
+      "content": "text not null",
+      "sequence_no": "smallint not null",
+      "is_required": "boolean not null"
+    },
+    "constraints": [],
+    "snapshot": true
+  },
+  "question_assets": {
+    "columns": {
+      "id": "uuid not null primary key",
+      "question_id": "uuid references public.questions(id)",
+      "group_id": "uuid references public.question_groups(id)",
+      "asset_type": "character varying not null",
+      "storage_bucket": "character varying",
+      "storage_path": "text",
+      "text_content": "text",
+      "mime_type": "character varying",
+      "alt_text": "text",
+      "sequence_no": "smallint not null",
+      "created_at": "timestamp with time zone not null"
+    },
+    "constraints": [],
+    "snapshot": true
+  },
+  "practice_sessions": {
+    "columns": {
+      "id": "uuid primary key default gen_random_uuid()",
+      "user_id": "uuid null references auth.users(id) on delete set null",
+      "mode": "varchar(20) not null check (mode = 'IELTS')",
+      "status": "varchar(20) not null default 'IN_PROGRESS' check (status in ('IN_PROGRESS','PROCESSING','COMPLETED','FAILED'))",
+      "guest_token_hash": "text ",
+      "question_count": "smallint not null default 5 check (question_count = 5)",
+      "completed_at": "timestamptz null",
+      "created_at": "timestamptz not null default now()",
+      "updated_at": "timestamptz not null default now()",
+      "topic_id": "uuid references public.topics(id) on delete set null",
+      "difficulty_level": "text check (difficulty_level in ('BEGINNER', 'INTERMEDIATE', 'ADVANCED'))",
+      "session_kind": "text"
+    },
+    "constraints": [
+      "constraint practice_sessions_mode_check check (mode in ('IELTS', 'GENERAL'))",
+      "constraint practice_sessions_owner_check check (\n    (user_id is not null) <> (guest_token_hash is not null)\n  )",
+      "constraint practice_sessions_question_count_check\n    check (question_count between 1 and 20)"
+    ],
+    "snapshot": false
+  },
+  "session_questions": {
+    "columns": {
+      "id": "uuid primary key default gen_random_uuid()",
+      "session_id": "uuid not null references public.practice_sessions(id) on delete cascade",
+      "question_id": "uuid not null references public.questions(id) on delete restrict",
+      "question_version": "integer not null",
+      "sequence_no": "smallint not null check (sequence_no between 1 and 5)",
+      "prompt_snapshot": "jsonb not null",
+      "created_at": "timestamptz not null default now()"
+    },
+    "constraints": [
+      "unique(session_id, sequence_no)",
+      "unique(session_id, question_id)",
+      "constraint session_questions_sequence_no_check\n    check (sequence_no >= 1)"
+    ],
+    "snapshot": false
+  },
+  "user_answers": {
+    "columns": {
+      "id": "uuid primary key default gen_random_uuid()",
+      "session_question_id": "uuid not null unique references public.session_questions(id) on delete cascade",
+      "status": "varchar(20) not null default 'UPLOADED' check (status in ('UPLOADED','TRANSCRIBING','TRANSCRIBED','FAILED'))",
+      "storage_bucket": "text not null default 'speaking-answers'",
+      "storage_path": "text not null unique",
+      "mime_type": "varchar(100) not null",
+      "duration_ms": "integer not null check (duration_ms >= 0)",
+      "size_bytes": "integer not null check (size_bytes > 0)",
+      "idempotency_key": "uuid not null",
+      "error_message": "text null",
+      "created_at": "timestamptz not null default now()",
+      "updated_at": "timestamptz not null default now()"
+    },
+    "constraints": [
+      "unique(session_question_id, idempotency_key)"
+    ],
+    "snapshot": false
+  },
+  "transcripts": {
+    "columns": {
+      "id": "uuid primary key default gen_random_uuid()",
+      "answer_id": "uuid not null unique references public.user_answers(id) on delete cascade",
+      "text": "text not null",
+      "provider": "varchar(50) not null",
+      "model": "varchar(100) not null",
+      "provider_metadata": "jsonb not null default '{}'::jsonb",
+      "created_at": "timestamptz not null default now()"
+    },
+    "constraints": [],
+    "snapshot": false
+  },
+  "processing_jobs": {
+    "columns": {
+      "id": "uuid primary key default gen_random_uuid()",
+      "session_id": "uuid not null references public.practice_sessions(id) on delete cascade",
+      "answer_id": "uuid null references public.user_answers(id) on delete cascade",
+      "job_type": "varchar(20) not null check (job_type in ('STT','ASSESSMENT'))",
+      "status": "varchar(20) not null default 'QUEUED' check (status in ('QUEUED','RUNNING','SUCCEEDED','FAILED'))",
+      "attempt_count": "smallint not null default 0",
+      "max_attempts": "smallint not null default 3",
+      "next_retry_at": "timestamptz not null default now()",
+      "locked_at": "timestamptz null",
+      "locked_by": "text null",
+      "error_message": "text null",
+      "created_at": "timestamptz not null default now()",
+      "updated_at": "timestamptz not null default now()"
+    },
+    "constraints": [],
+    "snapshot": false
+  },
+  "session_assessments": {
+    "columns": {
+      "id": "uuid primary key default gen_random_uuid()",
+      "session_id": "uuid not null unique references public.practice_sessions(id) on delete cascade",
+      "estimated_band": "numeric(2,1)  check (estimated_band between 0 and 9)",
+      "overall_feedback": "text not null",
+      "strengths": "jsonb not null",
+      "improvements": "jsonb not null",
+      "next_steps": "jsonb not null",
+      "provider": "varchar(50) not null",
+      "model": "varchar(100) not null",
+      "prompt_version": "varchar(50) not null",
+      "raw_output": "jsonb not null",
+      "created_at": "timestamptz not null default now()",
+      "assessment_mode": "varchar(20) not null"
+    },
+    "constraints": [
+      "constraint session_assessments_assessment_mode_check\n    check (assessment_mode in ('IELTS', 'GENERAL'))",
+      "constraint session_assessments_mode_band_check\n    check (\n      (assessment_mode = 'IELTS' and estimated_band is not null)\n      or (assessment_mode = 'GENERAL' and estimated_band is null)\n    )"
+    ],
+    "snapshot": false
+  },
+  "profiles": {
+    "columns": {
+      "user_id": "uuid primary key references auth.users(id) on delete cascade",
+      "display_name": "text not null check (char_length(display_name) between 1 and 80)",
+      "level": "text not null check (level in ('BEGINNER', 'INTERMEDIATE', 'ADVANCED'))",
+      "learning_purpose": "text not null check (char_length(learning_purpose) between 1 and 160)",
+      "timezone": "text not null",
+      "onboarding_completed_at": "timestamptz",
+      "created_at": "timestamptz not null default now()",
+      "updated_at": "timestamptz not null default now()",
+      "current_level": "text check (current_level in ('A1','A2','B1','B2','C1','C2'))",
+      "level_source": "text check (level_source in ('SELF_REPORTED','QUICK_CHECK'))",
+      "target_score": "numeric",
+      "preferred_topics": "uuid[] not null default '{}'",
+      "learning_purposes": "text[] not null",
+      "show_on_leaderboard": "boolean not null default true"
+    },
+    "constraints": [
+      "constraint profiles_learning_purposes_count\n  check (cardinality(learning_purposes) between 1 and 11)"
+    ],
+    "snapshot": false
+  },
+  "learning_goals": {
+    "columns": {
+      "user_id": "uuid primary key references auth.users(id) on delete cascade",
+      "daily_answer_target": "integer not null check (daily_answer_target between 1 and 100)",
+      "created_at": "timestamptz not null default now()",
+      "updated_at": "timestamptz not null default now()",
+      "daily_goal_minutes": "integer not null default 10\n    check (daily_goal_minutes in (5,10,15,20,30))"
+    },
+    "constraints": [],
+    "snapshot": false
+  },
+  "daily_progress": {
+    "columns": {
+      "user_id": "uuid not null references auth.users(id) on delete cascade",
+      "local_date": "date not null",
+      "completed_answers": "integer not null default 0 check (completed_answers >= 0)",
+      "goal_achieved_at": "timestamptz",
+      "daily_answer_target": "integer\n  check (daily_answer_target between 1 and 100)"
+    },
+    "constraints": [
+      "primary key (user_id, local_date)"
+    ],
+    "snapshot": false
+  },
+  "xp_events": {
+    "columns": {
+      "id": "uuid primary key default gen_random_uuid()",
+      "user_id": "uuid not null references auth.users(id) on delete cascade",
+      "event_type": "text not null check (event_type in ('ANSWER', 'SESSION', 'DAILY_GOAL', 'FIRST_TOPIC'))",
+      "amount": "integer not null check (\n    (event_type = 'ANSWER' and amount = 10)\n    or (event_type = 'SESSION' and amount = 25)\n    or (event_type = 'DAILY_GOAL' and amount = 30)\n    or (event_type = 'FIRST_TOPIC' and amount = 20)\n  )",
+      "session_id": "uuid references public.practice_sessions(id) on delete set null",
+      "answer_id": "uuid references public.user_answers(id) on delete set null",
+      "idempotency_key": "text not null unique",
+      "created_at": "timestamptz not null default now()",
+      "conversation_session_id": "uuid references public.conversation_sessions(id) on delete set null"
+    },
+    "constraints": [
+      "constraint xp_events_session_id_fkey foreign key (session_id)\n    references public.practice_sessions(id) on delete set null",
+      "constraint xp_events_answer_id_fkey foreign key (answer_id)\n    references public.user_answers(id) on delete set null",
+      "constraint xp_events_event_type_check\n    check (event_type in ('ANSWER', 'SESSION', 'DAILY_GOAL', 'FIRST_TOPIC', 'CONVERSATION'))",
+      "constraint xp_events_amount_check check (\n    (event_type = 'ANSWER' and amount = 10)\n    or (event_type = 'SESSION' and amount = 25)\n    or (event_type = 'DAILY_GOAL' and amount = 30)\n    or (event_type = 'FIRST_TOPIC' and amount = 20)\n    or (event_type = 'CONVERSATION' and amount = 25)\n  )"
+    ],
+    "snapshot": false
+  },
+  "user_streaks": {
+    "columns": {
+      "user_id": "uuid primary key references auth.users(id) on delete cascade",
+      "current_streak": "integer not null default 0 check (current_streak >= 0)",
+      "longest_streak": "integer not null default 0 check (longest_streak >= 0)",
+      "last_goal_achieved_date": "date",
+      "updated_at": "timestamptz not null default now()"
+    },
+    "constraints": [
+      "check (longest_streak >= current_streak)"
+    ],
+    "snapshot": false
+  },
+  "vocabulary_items": {
+    "columns": {
+      "id": "uuid primary key default gen_random_uuid()",
+      "topic_id": "uuid not null references public.topics (id) on delete restrict",
+      "word": "text not null",
+      "meaning_vi": "text not null",
+      "definition_en": "text",
+      "example_sentence": "text not null",
+      "pronunciation_ipa": "text",
+      "level": "text not null check (level in ('BEGINNER', 'INTERMEDIATE', 'ADVANCED'))",
+      "status": "text not null default 'ACTIVE' check (status in ('DRAFT', 'ACTIVE', 'ARCHIVED'))",
+      "source": "text",
+      "source_ref": "text",
+      "created_at": "timestamptz not null default now()",
+      "updated_at": "timestamptz not null default now()"
+    },
+    "constraints": [
+      "constraint vocabulary_items_word_nonempty check (char_length(trim(word)) > 0)",
+      "constraint vocabulary_items_meaning_nonempty check (char_length(trim(meaning_vi)) > 0)",
+      "constraint vocabulary_items_example_nonempty check (char_length(trim(example_sentence)) > 0)",
+      "constraint vocabulary_items_source_ref_key unique (source, source_ref)"
+    ],
+    "snapshot": false
+  },
+  "vocabulary_sessions": {
+    "columns": {
+      "id": "uuid primary key default gen_random_uuid()",
+      "user_id": "uuid not null references auth.users (id) on delete cascade",
+      "topic_id": "uuid not null references public.topics (id) on delete restrict",
+      "level": "text not null check (level in ('BEGINNER', 'INTERMEDIATE', 'ADVANCED'))",
+      "item_count": "smallint not null check (item_count between 1 and 20)",
+      "status": "text not null default 'IN_PROGRESS' check (status in ('IN_PROGRESS', 'COMPLETED'))",
+      "created_at": "timestamptz not null default now()",
+      "completed_at": "timestamptz",
+      "session_kind": "text not null default 'FLASHCARD' check (session_kind in ('FLASHCARD','LEARNING_V2'))",
+      "pronunciation_session_id": "uuid unique references public.pronunciation_sessions(id) on delete restrict",
+      "learning_stage": "text check (learning_stage in ('LEARN','PRONOUNCE','RECALL','CONTEXT','SUMMARY'))",
+      "learning_cursor": "integer not null default 0 check (learning_cursor >= 0)",
+      "creation_request_id": "uuid",
+      "learning_metadata": "jsonb not null default '{}'::jsonb"
+    },
+    "constraints": [
+      "constraint vocabulary_sessions_completed_consistency check (\n    (status = 'COMPLETED' and completed_at is not null)\n    or (status = 'IN_PROGRESS' and completed_at is null)\n  )",
+      "constraint vocabulary_learning_request_unique unique(user_id, creation_request_id)",
+      "constraint vocabulary_learning_shape check (\n    (session_kind='FLASHCARD' and learning_stage is null and pronunciation_session_id is null)\n    or (session_kind='LEARNING_V2' and learning_stage is not null and pronunciation_session_id is not null\n      and creation_request_id is not null\n      and ((learning_stage='SUMMARY' and status='COMPLETED') or (learning_stage<>'SUMMARY' and status='IN_PROGRESS')))\n  )"
+    ],
+    "snapshot": false
+  },
+  "vocabulary_session_items": {
+    "columns": {
+      "id": "uuid primary key default gen_random_uuid()",
+      "session_id": "uuid not null references public.vocabulary_sessions (id) on delete cascade",
+      "vocabulary_item_id": "uuid not null references public.vocabulary_items (id) on delete restrict",
+      "sequence_no": "smallint not null check (sequence_no >= 1)",
+      "snapshot": "jsonb not null",
+      "created_at": "timestamptz not null default now()"
+    },
+    "constraints": [
+      "unique (session_id, sequence_no)",
+      "unique (session_id, vocabulary_item_id)"
+    ],
+    "snapshot": false
+  },
+  "vocabulary_reviews": {
+    "columns": {
+      "id": "uuid primary key default gen_random_uuid()",
+      "session_item_id": "uuid not null unique references public.vocabulary_session_items (id) on delete cascade",
+      "result": "text not null check (result in ('REMEMBERED', 'NOT_REMEMBERED'))",
+      "reviewed_at": "timestamptz not null default now()",
+      "context_result": "text check(context_result in ('REMEMBERED','NOT_REMEMBERED'))",
+      "context_reviewed_at": "timestamptz"
+    },
+    "constraints": [
+      "constraint vocabulary_context_consistency check ((context_result is null) = (context_reviewed_at is null))"
+    ],
+    "snapshot": false
+  },
+  "pronunciation_sessions": {
+    "columns": {
+      "id": "uuid primary key default gen_random_uuid()",
+      "user_id": "uuid not null references auth.users (id) on delete cascade",
+      "topic_id": "uuid not null references public.topics (id) on delete restrict",
+      "level": "text not null check (level in ('BEGINNER', 'INTERMEDIATE', 'ADVANCED'))",
+      "item_count": "smallint not null check (item_count between 1 and 20)",
+      "status": "text not null default 'IN_PROGRESS' check (status in ('IN_PROGRESS', 'COMPLETED'))",
+      "source_session_id": "uuid references public.pronunciation_sessions (id) on delete restrict",
+      "created_at": "timestamptz not null default now()",
+      "completed_at": "timestamptz"
+    },
+    "constraints": [
+      "constraint pronunciation_sessions_source_not_self check (source_session_id is null or source_session_id <> id)",
+      "constraint pronunciation_sessions_completed_consistency check (\n    (status = 'IN_PROGRESS' and completed_at is null)\n    or (status = 'COMPLETED' and completed_at is not null)\n  )"
+    ],
+    "snapshot": false
+  },
+  "pronunciation_session_items": {
+    "columns": {
+      "id": "uuid primary key default gen_random_uuid()",
+      "session_id": "uuid not null references public.pronunciation_sessions (id) on delete cascade",
+      "vocabulary_item_id": "uuid not null references public.vocabulary_items (id) on delete restrict",
+      "sequence_no": "smallint not null check (sequence_no >= 1)",
+      "snapshot": "jsonb not null",
+      "created_at": "timestamptz not null default now()"
+    },
+    "constraints": [
+      "constraint pronunciation_session_items_snapshot_object check (jsonb_typeof(snapshot) = 'object')",
+      "constraint pronunciation_session_items_snapshot_word check (\n    snapshot ? 'word' and char_length(trim(snapshot ->> 'word')) > 0\n  )",
+      "constraint pronunciation_session_items_snapshot_ipa check (\n    snapshot ? 'pronunciation_ipa' and char_length(trim(snapshot ->> 'pronunciation_ipa')) > 0\n  )",
+      "constraint pronunciation_session_items_snapshot_meaning check (\n    snapshot ? 'meaning_vi' and char_length(trim(snapshot ->> 'meaning_vi')) > 0\n  )",
+      "constraint pronunciation_session_items_snapshot_level check (\n    snapshot ? 'level' and snapshot ->> 'level' in ('BEGINNER', 'INTERMEDIATE', 'ADVANCED')\n  )",
+      "unique (session_id, sequence_no)",
+      "unique (session_id, vocabulary_item_id)"
+    ],
+    "snapshot": false
+  },
+  "pronunciation_attempts": {
+    "columns": {
+      "id": "uuid primary key",
+      "session_item_id": "uuid not null references public.pronunciation_session_items (id) on delete cascade",
+      "idempotency_key": "uuid not null",
+      "status": "text not null default 'UPLOADED' check (status in ('UPLOADED', 'PROCESSING', 'COMPLETED', 'FAILED'))",
+      "storage_bucket": "text not null default 'speaking-answers'",
+      "storage_path": "text not null unique",
+      "mime_type": "text not null",
+      "size_bytes": "integer not null check (size_bytes > 0)",
+      "duration_ms": "integer check (duration_ms is null or duration_ms >= 0)",
+      "provider": "text",
+      "normalized_result": "jsonb",
+      "raw_result": "jsonb",
+      "sanitized_error_code": "text",
+      "sanitized_error_message": "text",
+      "created_at": "timestamptz not null default now()",
+      "processing_started_at": "timestamptz",
+      "completed_at": "timestamptz",
+      "failed_at": "timestamptz",
+      "updated_at": "timestamptz not null default now()"
+    },
+    "constraints": [
+      "constraint pronunciation_attempts_storage_path_nonempty check (char_length(trim(storage_path)) > 0)",
+      "constraint pronunciation_attempts_mime_type_nonempty check (char_length(trim(mime_type)) > 0)",
+      "constraint pronunciation_attempts_error_code_safe check (\n    sanitized_error_code is null\n    or (char_length(sanitized_error_code) between 1 and 64 and sanitized_error_code ~ '^[A-Z0-9_]+$')\n  )",
+      "constraint pronunciation_attempts_error_message_safe check (\n    sanitized_error_message is null or char_length(sanitized_error_message) between 1 and 500\n  )",
+      "constraint pronunciation_attempts_status_consistency check (\n    (\n      status = 'UPLOADED'\n      and provider is null\n      and normalized_result is null\n      and raw_result is null\n      and sanitized_error_code is null\n      and sanitized_error_message is null\n      and processing_started_at is null\n      and completed_at is null\n      and failed_at is null\n    )\n    or (\n      status = 'PROCESSING'\n      and provider is null\n      and normalized_result is null\n      and raw_result is null\n      and sanitized_error_code is null\n      and sanitized_error_message is null\n      and processing_started_at is not null\n      and completed_at is null\n      and failed_at is null\n    )\n    or (\n      status = 'COMPLETED'\n      and provider is not null\n      and char_length(trim(provider)) > 0\n      and normalized_result is not null\n      and jsonb_typeof(normalized_result) = 'object'\n      and raw_result is not null\n      and jsonb_typeof(raw_result) = 'object'\n      and sanitized_error_code is null\n      and sanitized_error_message is null\n      and processing_started_at is not null\n      and completed_at is not null\n      and failed_at is null\n    )\n    or (\n      status = 'FAILED'\n      and normalized_result is null\n      and raw_result is null\n      and sanitized_error_code is not null\n      and char_length(sanitized_error_code) > 0\n      and sanitized_error_message is not null\n      and char_length(sanitized_error_message) > 0\n      and processing_started_at is not null\n      and completed_at is null\n      and failed_at is not null\n    )\n  )",
+      "unique (session_item_id, idempotency_key)"
+    ],
+    "snapshot": false
+  },
+  "conversation_sessions": {
+    "columns": {
+      "id": "uuid primary key",
+      "user_id": "uuid not null references auth.users(id) on delete cascade",
+      "scenario_key": "text not null",
+      "scenario_snapshot": "jsonb not null check (jsonb_typeof(scenario_snapshot) = 'object')",
+      "status": "text not null default 'IN_PROGRESS' check (status in ('IN_PROGRESS', 'COMPLETED'))",
+      "user_turn_count": "integer not null default 0 check (user_turn_count >= 0)",
+      "completed_goals": "jsonb not null default '[]'::jsonb check (jsonb_typeof(completed_goals) = 'array')",
+      "pending_message_id": "uuid",
+      "processing_token": "uuid",
+      "processing_until": "timestamptz",
+      "created_at": "timestamptz not null default now()",
+      "completed_at": "timestamptz",
+      "assessment": "jsonb check (assessment is null or jsonb_typeof(assessment) = 'object')",
+      "assessed_at": "timestamptz",
+      "reward_xp": "integer not null default 0 check (reward_xp >= 0)"
+    },
+    "constraints": [],
+    "snapshot": false
+  },
+  "conversation_messages": {
+    "columns": {
+      "id": "uuid primary key default gen_random_uuid()",
+      "session_id": "uuid not null references public.conversation_sessions(id) on delete cascade",
+      "role": "text not null check (role in ('user', 'assistant'))",
+      "content": "text not null default ''",
+      "audio_path": "text",
+      "turn_index": "integer not null check (turn_index >= 0)",
+      "processing_status": "text not null default 'PENDING' check (processing_status in ('PENDING', 'TRANSCRIBED', 'COMPLETED'))",
+      "completed_goals": "jsonb not null default '[]'::jsonb check (jsonb_typeof(completed_goals) = 'array')",
+      "created_at": "timestamptz not null default now()"
+    },
+    "constraints": [
+      "unique(session_id, turn_index)"
+    ],
+    "snapshot": false
+  }
+}

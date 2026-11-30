@@ -1,0 +1,115 @@
+\section{Thiết kế sơ đồ tuần tự cho từng chức năng}
+
+\subsection{UC-01: Đăng ký tài khoản}
+
+\hinhbaocao{SQ/UC01.png}{Sequence Diagram -- UC-01: Đăng ký tài khoản}{fig:sequence-dang-ky}{0.82\textheight}
+
+\subsection{UC-02: Đăng nhập}
+
+\hinhbaocao{SQ/UC02.png}{Sequence Diagram -- UC-02: Đăng nhập}{fig:sequence-dang-nhap}{0.82\textheight}
+
+\subsection{UC-03: Khôi phục mật khẩu}
+
+\hinhbaocao{SQ/UC-03_ Khôi phục mật khẩu.jpg}{Sequence Diagram -- UC-03: Khôi phục mật khẩu}{fig:sequence-khoi-phuc-mat-khau}{0.82\textheight}
+
+\subsection{UC-04: Đăng xuất}
+
+\hinhbaocao{SQ/UC-04_ Đăng xuất.jpg}{Biểu đồ tuần tự -- UC-04: Đăng xuất}{fig:sequence-dang-xuat}{0.88\textheight}
+
+% RÀ SOÁT HÌNH: [CẦN SỬA ẢNH] Chỉ giữ bước 1--11. Xóa bước 12--19 đang sót từ luồng khôi phục mật khẩu; đăng xuất không tạo lại session và không gọi updateUser().
+
+\subsection{UC-05: Quản lý hồ sơ và mục tiêu học tập}
+
+\hinhbaocao{SQ/UC-05_ Quản lý hồ sơ và mục tiêu học tập.jpg}{Biểu đồ tuần tự -- UC-05: Lưu hồ sơ và mục tiêu học tập}{fig:sequence-onboarding}{0.88\textheight}
+
+\subsection{UC-06: Luyện nói theo chủ đề}
+
+\hinhbaocao{SQ/UC-06_ Luyện nói theo chủ đề.jpg}{Biểu đồ tuần tự -- UC-06: Tạo phiên và nộp bài theo chủ đề}{fig:sequence-nop-bai}{0.88\textheight}
+
+\hinhchobosung{Xử lý nền STT và đánh giá sau khi nộp bài của UC-06}{fig:sequence-worker-chi-tiet}{Vẽ biểu đồ tuần tự luồng chính; giữ tên thành phần, thông điệp gọi và trả về phù hợp với chức năng.}
+
+% RÀ SOÁT HÌNH: [CẦN SỬA NHÃN ẢNH] Bước 5 ghi getGeneralQuestionCandidates() và selectGeneralQuestions(); bước 27 là tạo tác vụ STT, không phải lưu kết quả STT. Bước 32 trả HTTP 202; bước 33 hiển thị câu tiếp theo hoặc trạng thái đang xử lý, chưa phải kết quả đánh giá.
+
+\subsection{UC-07: Luyện IELTS Speaking}
+
+\hinhbaocao{SQ/UC-07_ Luyện IELTS.jpg}{Biểu đồ tuần tự -- UC-07: Khởi tạo phiên luyện IELTS}{fig:sequence-ielts}{0.88\textheight}
+
+\subsection{UC-08: Ôn tập từ vựng bằng thẻ học}
+
+\hinhbaocao{SQ/UC-08_ Học từ vựng.jpg}{Biểu đồ tuần tự -- UC-08: Tạo phiên và ôn tập từ vựng}{fig:sequence-tu-vung}{0.88\textheight}
+
+% RÀ SOÁT HÌNH: [CẦN BỔ SUNG NHÃN ẢNH] Bước 1 có cả lựa chọn trình độ. Bước 31 cần thể hiện cập nhật vocabulary sessions sang COMPLETED khi đủ thẻ; bước 34 hiển thị tổng hợp nếu đây là thẻ cuối.
+
+\subsection{UC-09: Luyện phát âm từ}
+
+\hinhbaocao{SQ/UC-09_ Luyện phát âm.jpg}{Biểu đồ tuần tự -- UC-09: Tạo phiên và phân tích phát âm từ}{fig:sequence-phat-am}{0.88\textheight}
+
+% RÀ SOÁT HÌNH: [CẦN BỔ SUNG NHÃN ẢNH] RPC complete pronunciation attempt còn kiểm tra và cập nhật trạng thái phiên trong pronunciation sessions khi mỗi mục đã có kết quả thành công. Việc tải lại phiên trước khi hiển thị được lược trên hình.
+
+\subsection{UC-10: Hội thoại tình huống với AI}
+
+\hinhbaocao{SQ/UC-10_ Hội thoại AI.jpg}{Biểu đồ tuần tự -- UC-10: Hội thoại bằng giọng nói và kết thúc phiên}{fig:sequence-hoi-thoai}{0.88\textheight}
+
+% RÀ SOÁT HÌNH: [CẦN BỔ SUNG NHÃN ẢNH] Bước 32 cần ghi claim() rồi load() để thể hiện giữ quyền xử lý trước sinh lời đáp; thêm khung loop quanh bước 12--47. speechProvider và conversationProvider là boundary tích hợp dịch vụ; conversationStore là control truy cập dữ liệu.
+
+\subsection{UC-11: Xem kết quả luyện tập}
+
+\hinhchobosung{Sequence Diagram -- UC-11: Xem kết quả luyện tập}{fig:sequence-ket-qua}{Vẽ biểu đồ tuần tự luồng chính; giữ tên thành phần, thông điệp gọi và trả về phù hợp với chức năng.}
+
+\subsection{UC-12: Xem lịch sử luyện nói}
+
+\hinhchobosung{Sequence Diagram -- UC-12: Xem lịch sử luyện nói}{fig:sequence-lich-su}{Vẽ biểu đồ tuần tự luồng chính; giữ tên thành phần, thông điệp gọi và trả về phù hợp với chức năng.}
+
+\subsection{UC-13: Theo dõi hoạt động học tập}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-13: Theo dõi hoạt động học tập}{fig:sequence-uc-13}{Giao diện yêu cầu bảng điều khiển; máy chủ xác thực, repository đọc dữ liệu hoạt động theo tài khoản và trả DTO hiển thị.}
+
+\subsection{UC-14: Quản lý và thực hiện lộ trình học}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-14: Quản lý và thực hiện lộ trình học}{fig:sequence-uc-14}{Kiểm tra tài khoản, đọc lộ trình và kế hoạch ngày; xác nhận preview, tạo launch và bind phiên đúng hoạt động; cập nhật completion từ kết quả hợp lệ. Tách các pha thành hình nếu cần.}
+
+\subsection{UC-15: Trải nghiệm hệ thống với tư cách khách}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-15: Trải nghiệm hệ thống với tư cách khách}{fig:sequence-uc-15}{Trình duyệt yêu cầu trải nghiệm; máy chủ tạo hoặc đọc cookie HttpOnly, kiểm tra thời hạn và trả danh sách bộ đề dùng thử đã xuất bản.}
+
+\subsection{UC-16: Đánh giá đầu vào dùng thử}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-16: Đánh giá đầu vào dùng thử}{fig:sequence-uc-16}{Kiểm tra cookie, thời hạn và giới hạn tần suất; giữ hạn mức QUICK CHECK cùng giao dịch tạo phiên ba câu; tiếp nhận bài và dùng worker chung để lưu kết quả tạm.}
+
+\subsection{UC-17: Thi thử IELTS Speaking với tư cách khách}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-17: Thi thử IELTS Speaking với tư cách khách}{fig:sequence-uc-17}{Kiểm tra phiên khách và hạn mức IELTS; chọn bộ đề xuất bản cho khách, chụp năm câu theo Part 1/1/2/3/3; nộp bài và xử lý nền dùng chung.}
+
+\subsection{UC-18: Xem kết quả dùng thử}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-18: Xem kết quả dùng thử}{fig:sequence-uc-18}{Đọc cookie, kiểm tra quyền phiên và thời hạn trước truy vấn trạng thái, kết quả hoặc âm thanh; không ghi hồ sơ và thưởng.}
+
+\subsection{UC-19: Quản lý tài khoản người học}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-19: Quản lý tài khoản người học}{fig:sequence-uc-19}{Kiểm tra ADMIN và trạng thái ACTIVE; đọc danh sách tài khoản người học; thao tác khóa hoặc mở khóa ghi trạng thái và audit trong một giao dịch.}
+
+\subsection{UC-20: Quản lý chủ đề và câu hỏi luyện nói}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-20: Quản lý chủ đề và câu hỏi luyện nói}{fig:sequence-uc-20}{Kiểm tra ADMIN; tải và sửa chủ đề, câu hỏi với version; kiểm tra tham chiếu và lưu thay đổi cùng audit. Xuất bản theo UC-24.}
+
+\subsection{UC-21: Quản lý từ vựng}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-21: Quản lý từ vựng}{fig:sequence-uc-21}{Kiểm tra ADMIN; kiểm tra từ, nghĩa, ví dụ, IPA và khóa phân biệt nghĩa; lưu dữ liệu cùng audit với kiểm tra phiên bản.}
+
+\subsection{UC-22: Quản lý ngữ pháp và mẫu câu}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-22: Quản lý ngữ pháp và mẫu câu}{fig:sequence-uc-22}{Kiểm tra ADMIN; kiểm tra giải thích, ví dụ và CEFR; lưu học liệu mẫu câu cùng audit.}
+
+\subsection{UC-23: Quản lý bộ đề mẫu}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-23: Quản lý bộ đề mẫu}{fig:sequence-uc-23}{Kiểm tra ADMIN; đọc câu nguồn, sắp thứ tự bộ đề; kiểm tra cấu trúc Quick Check hoặc IELTS rút gọn, lưu bộ đề và audit trong giao dịch.}
+
+\subsection{UC-24: Xuất bản, ẩn và xóa nội dung}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-24: Xuất bản, ẩn và xóa nội dung}{fig:sequence-uc-24}{Kiểm tra ADMIN và version; kiểm tra tính đầy đủ và tham chiếu; giao dịch xuất bản, ẩn hoặc xóa nháp hợp lệ cùng audit; giữ snapshot phiên cũ.}
+
+\subsection{UC-25: Đánh giá đầu vào của người học}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-25: Đánh giá đầu vào của người học}{fig:sequence-uc-25}{Kiểm tra tài khoản ACTIVE; tạo Quick Check ba câu thuộc tài khoản, tiếp nhận bài và gọi pipeline xử lý chung; lưu mức ước lượng hợp lệ với nguồn QUICK CHECK vào hồ sơ.}
+
+% RÀ SOÁT PHẠM VI MỚI: Hình đăng nhập cần đọc role/status; IELTS tài khoản chọn bộ đề đã xuất bản; mọi chức năng tài khoản kiểm tra ACTIVE. Các hình đang có cần đối chiếu lại trước nghiệm thu.

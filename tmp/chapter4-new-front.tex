@@ -1,0 +1,982 @@
+\chapter{PHÂN TÍCH YÊU CẦU VÀ THIẾT KẾ HỆ THỐNG}
+\label{chap:system-design}
+\tieudetrang{CHƯƠNG 4: PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG}
+
+\section{Tổng quan nghiệp vụ và tác nhân}
+
+Hệ thống phục vụ ba tác nhân: Khách, Người học và Quản trị viên. Khách sử dụng hai trải nghiệm công khai là đánh giá đầu vào mẫu và bài IELTS Speaking mô phỏng rút gọn. Người học có tài khoản để luyện tập, lưu lịch sử, theo dõi hoạt động và sử dụng lộ trình. Quản trị viên quản lý tài khoản người học và kho nội dung dùng chung.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{2.4cm}XX@{}}
+\toprule
+\textbf{Tác nhân} & \textbf{Phạm vi sử dụng} & \textbf{Giới hạn} \\
+\midrule
+Khách & Bắt đầu bài mẫu được công khai và xem kết quả đúng phiên. & Không có Auth user, hồ sơ, roadmap, XP hoặc lịch sử dài hạn. \\
+Người học & Sử dụng chức năng học và dữ liệu cá nhân sau đăng nhập. & Không quản trị nội dung hoặc xem dữ liệu người khác. \\
+Quản trị viên & Quản lý người học, chủ đề, câu hỏi, từ vựng, mẫu câu và bộ đề. & Không tự đăng ký quyền; không mặc định xem audio, transcript hay roadmap cá nhân. \\
+\bottomrule
+\end{tabularx}
+\caption{Các tác nhân và phạm vi sử dụng}
+\label{tab:actors}
+\end{table}
+
+Đăng ký tạo tài khoản LEARNER; ADMIN được cấp bằng thao tác quản trị có kiểm soát. Đăng nhập, khôi phục mật khẩu và đăng xuất là các chức năng xác thực dùng chung cho tài khoản. Khách là trạng thái truy cập chưa đăng nhập, không phải một loại tài khoản kế thừa Người học. Supabase Auth và các dịch vụ AI là thành phần tích hợp, không bổ sung thành tác nhân người dùng.
+
+Phạm vi quản trị gồm tạo, sửa, kiểm tra, xuất bản, ẩn nội dung và khóa/mở khóa người học. Nhập Excel/CSV, trích xuất PDF, chuyển kết quả khách vào tài khoản và phân quyền nhiều cấp được để ngoài phạm vi chức năng chính của chương này. Các nội dung đó không được đưa vào sơ đồ như đã có chức năng hoàn chỉnh.
+
+\subsection{Phân quyền truy cập}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}X p{1.9cm}p{2cm}p{2cm}@{}}
+\toprule
+\textbf{Hành động} & \textbf{Khách} & \textbf{Người học} & \textbf{Admin} \\
+\midrule
+Làm bài dùng thử công khai & Có & Không cần phiên khách & Không cần \\
+Luyện tập và lộ trình cá nhân & Không & Có & Không mặc định \\
+Đọc kết quả riêng tư & Đúng phiên & Đúng tài khoản & Không mặc định \\
+Quản lý người học & Không & Không & Có \\
+Quản lý/xuất bản nội dung & Không & Không & Có \\
+Cấp quyền ADMIN qua đăng ký & Không & Không & Không \\
+\bottomrule
+\end{tabularx}
+\caption{Ma trận quyền của các tác nhân}
+\label{tab:permission-matrix}
+\end{table}
+
+Quyền được kiểm tra tại máy chủ và cơ sở dữ liệu trên từng đối tượng, không chỉ bằng điều hướng giao diện. Tài khoản bị khóa không được tiếp tục sử dụng các API có bảo vệ dù cookie đăng nhập chưa hết hạn; không trả dữ liệu cá nhân cho người dùng bị khóa. Phiên đang xử lý có thể hoàn tất lưu kết quả nội bộ, nhưng chỉ được đọc lại sau khi tài khoản được mở khóa.
+
+\subsection{Các quy tắc nghiệp vụ}
+
+\begin{enumerate}
+    \item Một phiên luyện có đúng một chủ sở hữu: tài khoản hoặc phiên khách. Mã phiên và đường dẫn tệp không thay thế thông tin xác thực.
+    \item Phiên khách có token ngẫu nhiên trong cookie HttpOnly; cơ sở dữ liệu chỉ giữ giá trị băm. Thời hạn dùng thử và kết quả là 24 giờ từ lúc tạo phiên khách. Xóa cookie không phải cơ chế hạn mức duy nhất; máy chủ kiểm tra thêm tần suất theo nguồn truy cập.
+    \item Mỗi phiên khách được tạo tối đa một bài Quick Check và một bài IELTS mẫu. Hạn mức được giữ khi tạo bài trong giao dịch; tải lại hoặc thử lại dùng chính bài đó, không cấp thêm một bài mới. Phiên hết hạn không được nộp, xử lý lại hoặc đọc kết quả.
+    \item Quick Check mẫu gồm ba câu được cấu hình. IELTS mô phỏng rút gọn gồm năm câu theo thứ tự Part 1, Part 1, Part 2, Part 3, Part 3; không gọi là kỳ thi IELTS đầy đủ. Chỉ bài PUBLISHED và guest\_enabled mới cấp cho khách.
+    \item General English của tài khoản gồm 1--20 câu theo cấu hình chức năng. Mọi phiên lưu thứ tự và bản chụp câu hỏi, không bị thay đổi khi quản trị viên sửa nội dung nguồn.
+    \item Nội dung có vòng đời DRAFT, PUBLISHED và ARCHIVED. Chỉ PUBLISHED được cấp mới; ARCHIVED giữ lịch sử và bản chụp đã sử dụng. Xóa vật lý chỉ áp dụng cho bản nháp chưa được tham chiếu.
+    \item Gửi lại yêu cầu tạo phiên/nộp bài cùng khóa lũy đẳng trả kết quả đã có. Tác vụ STT và đánh giá không được tạo trùng; khách không được cộng XP hoặc tạo baseline tài khoản.
+    \item Khóa người học, xuất bản, ẩn và xóa nội dung phải lưu nhật ký quản trị cùng người thực hiện và lý do khi cần. Nhật ký không chứa audio, transcript, token hoặc khóa dịch vụ.
+    \item Lộ trình dùng tiến độ hoạt động và phản hồi đã có; hoàn thành bước không đồng nghĩa đạt cấp độ. Người học được luyện tự do; một phiên tự do không tự hoàn thành nhiều bước chỉ vì cùng chủ đề.
+\end{enumerate}
+
+\section{Phân tích yêu cầu chức năng}
+\subsection{Danh sách yêu cầu}
+
+\begin{longtable}{@{}p{1.4cm}p{2.3cm}p{\dimexpr\linewidth-3.7cm-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu} \\
+\midrule\endhead
+FR-01 & Xác thực & Đăng ký LEARNER; đăng nhập, khôi phục mật khẩu, đăng xuất; kiểm tra trạng thái tài khoản. \\
+FR-02 & Hồ sơ & Thiết lập trình độ, nguồn xác định, mục đích, múi giờ và mục tiêu học. \\
+FR-03 & Khám phá & Tìm kiếm, lọc và mở nội dung đã xuất bản, phù hợp chức năng. \\
+FR-04 & Tạo phiên & Tạo bài General, Quick Check hoặc IELTS; kiểm tra quyền và lưu bản chụp. \\
+FR-05 & Bài nói & Nghe câu hỏi, ghi âm, nộp và tiếp tục phiên được phép truy cập. \\
+FR-06 & Kết quả & Xem trạng thái, phản hồi, bản chép lời, nghe lại và thử xử lý lại khi đủ điều kiện. \\
+FR-07 & Từ vựng & Học thẻ từ, nghe mẫu và lưu lựa chọn tự đánh giá. \\
+FR-08 & Phát âm & Nộp bản ghi từ, xem phản hồi và luyện lại từ cần cải thiện. \\
+FR-09 & Hội thoại & Chọn tình huống, trao đổi văn bản/giọng nói, kết thúc và xem phản hồi phù hợp. \\
+FR-10 & Hoạt động & Xem lịch sử thuộc tài khoản, tiến độ ngày, XP và chuỗi ngày học. \\
+FR-11 & Lộ trình & Thiết lập, xem trước, xác nhận, học và điều chỉnh roadmap; ghi tiến độ đúng hoạt động. \\
+FR-12 & Khách & Tạo phiên dùng thử không Auth user; giới hạn loại bài, số lượt và thời hạn. \\
+FR-13 & Người học & Admin tìm kiếm, xem thông tin quản trị tối thiểu và khóa/mở khóa tài khoản. \\
+FR-14 & Nội dung & Admin quản lý chủ đề, câu hỏi, từ vựng, ngữ pháp/mẫu câu và bộ đề mẫu. \\
+FR-15 & Xuất bản & Kiểm tra điều kiện trước publish, archive và bảo toàn bản chụp của phiên đã tạo. \\
+FR-16 & Kiểm soát & Xác minh ADMIN, ghi audit và ngăn thay đổi quyền từ dữ liệu do client tự khai. \\
+\bottomrule
+\caption{Yêu cầu chức năng của hệ thống}\label{tab:yeu-cau-chuc-nang}\\
+\end{longtable}
+
+\subsection{Sơ đồ use case tổng quan}
+
+\hinhchobosung{Sơ đồ use case tổng quan của Speakora}{fig:use-case-tong-quan}{Vẽ một Use Case Diagram với ba actor Khách, Người học và Quản trị viên. Khách nối UC-01, UC-15--18 và luồng xác thực phù hợp; Người học nối UC-02--14, UC-25; Admin nối UC-02--04, UC-19--24. Không vẽ Guest kế thừa Learner; không include đăng nhập ở mọi UC; không thêm UC import P1/P2 vào phạm vi chính.}
+
+% Thay UC/UCTQ.png cũ bằng sơ đồ ba actor sau khi vẽ lại; không dùng hình một actor cho phạm vi mới.
+
+\begin{longtable}{@{}p{1.3cm}p{8cm}p{\dimexpr\linewidth-9.3cm-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Mã} & \textbf{Use case} & \textbf{Tác nhân} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Use case} & \textbf{Tác nhân} \\
+\midrule\endhead
+UC-01 & Đăng ký tài khoản & Khách \\
+UC-02 & Đăng nhập & Người học, Quản trị viên \\
+UC-03 & Khôi phục mật khẩu & Người học, Quản trị viên \\
+UC-04 & Đăng xuất & Người học, Quản trị viên \\
+UC-05 & Quản lý hồ sơ và mục tiêu học tập & Người học \\
+UC-06 & Luyện nói theo chủ đề & Người học \\
+UC-07 & Luyện IELTS Speaking & Người học \\
+UC-08 & Ôn tập từ vựng bằng thẻ học & Người học \\
+UC-09 & Luyện phát âm từ & Người học \\
+UC-10 & Hội thoại tình huống với AI & Người học \\
+UC-11 & Xem kết quả luyện tập & Người học \\
+UC-12 & Xem lịch sử luyện nói & Người học \\
+UC-13 & Theo dõi hoạt động học tập & Người học \\
+UC-14 & Quản lý và thực hiện lộ trình học & Người học \\
+UC-15 & Trải nghiệm hệ thống với tư cách khách & Khách \\
+UC-16 & Đánh giá đầu vào dùng thử & Khách \\
+UC-17 & Thi thử IELTS Speaking với tư cách khách & Khách \\
+UC-18 & Xem kết quả dùng thử & Khách \\
+UC-19 & Quản lý tài khoản người học & Quản trị viên \\
+UC-20 & Quản lý chủ đề và câu hỏi luyện nói & Quản trị viên \\
+UC-21 & Quản lý từ vựng & Quản trị viên \\
+UC-22 & Quản lý ngữ pháp và mẫu câu & Quản trị viên \\
+UC-23 & Quản lý bộ đề mẫu & Quản trị viên \\
+UC-24 & Xuất bản, ẩn và xóa nội dung & Quản trị viên \\
+UC-25 & Đánh giá đầu vào của người học & Người học \\
+\bottomrule
+\caption{Danh sách use case}\label{tab:uc-index}\\
+\end{longtable}
+
+\subsection{Đặc tả các use case}
+
+\subsubsection{UC-01: Đăng ký tài khoản}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-01.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-01: Đăng ký tài khoản \\
+\hline
+Mô tả & Tạo tài khoản người học. \\
+\hline
+Tác nhân & Khách. \\
+\hline
+Tiền điều kiện & Chưa đăng nhập; email hợp lệ. \\
+\hline
+Hậu điều kiện & Tài khoản LEARNER được tạo; chuyển tới thiết lập hồ sơ theo cấu hình Auth. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Mở đăng ký và nhập email, mật khẩu.
+    \item Hệ thống kiểm tra dữ liệu, yêu cầu Auth tạo tài khoản với vai trò mặc định LEARNER.
+    \item Thiết lập phiên nếu Auth cấp hợp lệ và chuyển tới trang thiết lập.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Không nhận role ADMIN từ form; lỗi Auth hiển thị tại biểu mẫu. Kết quả khách không tự nhập vào lịch sử tài khoản. \\
+\hline
+\caption{Đặc tả UC-01: Đăng ký tài khoản}\label{tab:uc-01}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-02: Đăng nhập}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-01, FR-16.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-02: Đăng nhập \\
+\hline
+Mô tả & Xác thực và chuyển tới vùng chức năng được phép. \\
+\hline
+Tác nhân & Người học, Quản trị viên. \\
+\hline
+Tiền điều kiện & Có tài khoản. \\
+\hline
+Hậu điều kiện & Có phiên truy cập hợp lệ theo vai trò. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Nhập thông tin đăng nhập.
+    \item Auth xác thực; máy chủ đọc vai trò và trạng thái tài khoản.
+    \item Tài khoản hợp lệ được chuyển tới khu học hoặc quản trị.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Sai thông tin hoặc tài khoản DISABLED bị từ chối; không tin role trong dữ liệu client. \\
+\hline
+\caption{Đặc tả UC-02: Đăng nhập}\label{tab:uc-02}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-03: Khôi phục mật khẩu}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-01.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-03: Khôi phục mật khẩu \\
+\hline
+Mô tả & Đặt lại mật khẩu qua email. \\
+\hline
+Tác nhân & Người học, Quản trị viên. \\
+\hline
+Tiền điều kiện & Truy cập được hộp thư đăng ký. \\
+\hline
+Hậu điều kiện & Mật khẩu được cập nhật qua Auth. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Gửi yêu cầu khôi phục.
+    \item Mở liên kết hợp lệ và nhập mật khẩu mới.
+    \item Auth cập nhật mật khẩu và ứng dụng điều hướng.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Liên kết hết hạn hoặc dữ liệu không hợp lệ được thông báo; đổi mật khẩu không tự mở khóa tài khoản DISABLED. \\
+\hline
+\caption{Đặc tả UC-03: Khôi phục mật khẩu}\label{tab:uc-03}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-04: Đăng xuất}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-01.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-04: Đăng xuất \\
+\hline
+Mô tả & Kết thúc phiên tài khoản. \\
+\hline
+Tác nhân & Người học, Quản trị viên. \\
+\hline
+Tiền điều kiện & Đã đăng nhập. \\
+\hline
+Hậu điều kiện & Cookie phiên được cập nhật và thoát khu vực có bảo vệ. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Chọn Đăng xuất.
+    \item Hệ thống yêu cầu Auth kết thúc phiên và chuyển về trang công khai.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Không xác nhận hoàn tất khi yêu cầu thất bại; đăng xuất không chuyển kết quả tài khoản sang khách. \\
+\hline
+\caption{Đặc tả UC-04: Đăng xuất}\label{tab:uc-04}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-05: Quản lý hồ sơ và mục tiêu học tập}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-02.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-05: Quản lý hồ sơ và mục tiêu học tập \\
+\hline
+Mô tả & Thiết lập/cập nhật thông tin phục vụ học tập. \\
+\hline
+Tác nhân & Người học. \\
+\hline
+Tiền điều kiện & Tài khoản ACTIVE. \\
+\hline
+Hậu điều kiện & Thông tin hợp lệ lưu cho đúng tài khoản. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Mở biểu mẫu hồ sơ.
+    \item Nhập mục tiêu, mức tự khai báo, thời gian và múi giờ.
+    \item Máy chủ kiểm tra và lưu hồ sơ cùng mục tiêu.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Không cho thay user ID, role hoặc trạng thái tài khoản; thiếu dữ liệu báo tại trường tương ứng. \\
+\hline
+\caption{Đặc tả UC-05: Quản lý hồ sơ và mục tiêu học tập}\label{tab:uc-05}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-06: Luyện nói theo chủ đề}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-03--FR-05.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-06: Luyện nói theo chủ đề \\
+\hline
+Mô tả & Tạo và thực hiện phiên General English. \\
+\hline
+Tác nhân & Người học. \\
+\hline
+Tiền điều kiện & ACTIVE; nội dung PUBLISHED; có quyền micro khi ghi. \\
+\hline
+Hậu điều kiện & Bài nộp và tác vụ được lưu đúng phiên. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Chọn chủ đề và số câu.
+    \item Hệ thống tạo phiên và bản chụp các câu.
+    \item Người học nghe/xem câu hỏi, ghi âm và nộp từng bài.
+    \item Hệ thống xác nhận tiếp nhận, cho tiếp tục và hiển thị đang xử lý khi đủ bài.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Thiếu nội dung thì không tạo phiên; lỗi upload giữ bản ghi cục bộ khi trang còn mở; retry không tạo bài trùng. \\
+\hline
+\caption{Đặc tả UC-06: Luyện nói theo chủ đề}\label{tab:uc-06}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-07: Luyện IELTS Speaking}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-04--FR-06.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-07: Luyện IELTS Speaking \\
+\hline
+Mô tả & Thực hiện bộ đề IELTS mô phỏng rút gọn. \\
+\hline
+Tác nhân & Người học. \\
+\hline
+Tiền điều kiện & ACTIVE; bộ đề PUBLISHED và hợp lệ. \\
+\hline
+Hậu điều kiện & Phiên IELTS thuộc tài khoản, có kết quả sau xử lý. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Chọn bộ đề và xem hướng dẫn.
+    \item Hệ thống chụp năm câu theo thứ tự Part 1/1/2/3/3.
+    \item Người học ghi âm, nộp và xem phản hồi sau xử lý.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Không gọi là bài thi chính thức; điểm AI có nhãn ước lượng; không cấp bộ đề nháp hoặc thiếu cấu trúc. \\
+\hline
+\caption{Đặc tả UC-07: Luyện IELTS Speaking}\label{tab:uc-07}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-08: Ôn tập từ vựng bằng thẻ học}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-07.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-08: Ôn tập từ vựng bằng thẻ học \\
+\hline
+Mô tả & Học từ và ghi nhận tự đánh giá. \\
+\hline
+Tác nhân & Người học. \\
+\hline
+Tiền điều kiện & ACTIVE; từ đã xuất bản. \\
+\hline
+Hậu điều kiện & Lựa chọn nhớ/chưa nhớ được lưu. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Chọn bộ từ theo chủ đề/mức.
+    \item Xem từ, nghĩa, ví dụ, nghe mẫu.
+    \item Chọn nhớ/chưa nhớ và xem tổng hợp.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Tự đánh giá không phải chấm phát âm; thiếu nội dung hiển thị trạng thái phù hợp. \\
+\hline
+\caption{Đặc tả UC-08: Ôn tập từ vựng bằng thẻ học}\label{tab:uc-08}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-09: Luyện phát âm từ}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-08.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-09: Luyện phát âm từ \\
+\hline
+Mô tả & Thu âm và nhận phân tích phát âm. \\
+\hline
+Tác nhân & Người học. \\
+\hline
+Tiền điều kiện & ACTIVE; từ có dữ liệu tham chiếu và quyền micro. \\
+\hline
+Hậu điều kiện & Kết quả lần luyện được lưu; phiên hoàn thành khi từng mục có kết quả thành công. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Chọn nội dung, nghe mẫu và ghi âm.
+    \item Hệ thống kiểm tra quyền, lưu bài và phân tích.
+    \item Xem chi tiết; chọn luyện lại từ cần cải thiện nếu có.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Lần lỗi có thể thử lại cùng bản ghi; không để lỗi sau ghi đè kết quả thành công trước đó khi tổng hợp. \\
+\hline
+\caption{Đặc tả UC-09: Luyện phát âm từ}\label{tab:uc-09}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-10: Hội thoại tình huống với AI}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-09.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-10: Hội thoại tình huống với AI \\
+\hline
+Mô tả & Thực hành theo vai trò và mục tiêu tình huống. \\
+\hline
+Tác nhân & Người học. \\
+\hline
+Tiền điều kiện & ACTIVE; tình huống khả dụng. \\
+\hline
+Hậu điều kiện & Lịch sử hội thoại và phản hồi phù hợp được lưu. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Chọn tình huống và bắt đầu.
+    \item Gửi giọng nói/văn bản, nhận lời đáp và tiếp tục trao đổi.
+    \item Chủ động kết thúc; xem phản hồi khi đủ điều kiện.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Lỗi sinh lời đáp thử lại từ nội dung đã lưu; đạt mục tiêu không tự kết thúc phiên. \\
+\hline
+\caption{Đặc tả UC-10: Hội thoại tình huống với AI}\label{tab:uc-10}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-11: Xem kết quả luyện tập}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-06.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-11: Xem kết quả luyện tập \\
+\hline
+Mô tả & Xem phản hồi và bài làm thuộc tài khoản. \\
+\hline
+Tác nhân & Người học. \\
+\hline
+Tiền điều kiện & ACTIVE; sở hữu phiên. \\
+\hline
+Hậu điều kiện & Hiển thị đúng trạng thái và dữ liệu được phép. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Mở phiên và đọc tiến độ.
+    \item Khi hoàn thành, xem phản hồi và bản chép lời.
+    \item Chọn nghe lại hoặc xử lý lại tác vụ lỗi nếu được phép.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Chưa có kết quả thì giữ trạng thái chờ; không trả kết quả giả hoặc dữ liệu của người khác. Khách dùng UC-18. \\
+\hline
+\caption{Đặc tả UC-11: Xem kết quả luyện tập}\label{tab:uc-11}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-12: Xem lịch sử luyện nói}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-10.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-12: Xem lịch sử luyện nói \\
+\hline
+Mô tả & Xem và mở lại các phiên thuộc tài khoản. \\
+\hline
+Tác nhân & Người học. \\
+\hline
+Tiền điều kiện & ACTIVE. \\
+\hline
+Hậu điều kiện & Danh sách được phân trang theo quyền sở hữu. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Mở lịch sử.
+    \item Hệ thống đọc các phiên thuộc tài khoản.
+    \item Chọn phiên để xem lại theo UC-11.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Chưa có dữ liệu hiển thị trạng thái trống; phân biệt lỗi truy vấn với chưa từng học. \\
+\hline
+\caption{Đặc tả UC-12: Xem lịch sử luyện nói}\label{tab:uc-12}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-13: Theo dõi hoạt động học tập}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-10.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-13: Theo dõi hoạt động học tập \\
+\hline
+Mô tả & Xem tiến độ ngày, XP và chuỗi ngày học. \\
+\hline
+Tác nhân & Người học. \\
+\hline
+Tiền điều kiện & ACTIVE. \\
+\hline
+Hậu điều kiện & Hiển thị tổng hợp hoạt động cá nhân. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Mở bảng điều khiển.
+    \item Hệ thống tổng hợp hoạt động theo tài khoản và múi giờ.
+    \item Xem tiến độ và mục tiêu ngày.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Không tính hoạt động khách vào tài khoản; XP và streak không xác nhận năng lực. \\
+\hline
+\caption{Đặc tả UC-13: Theo dõi hoạt động học tập}\label{tab:uc-13}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-14: Quản lý và thực hiện lộ trình học}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-11.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-14: Quản lý và thực hiện lộ trình học \\
+\hline
+Mô tả & Tạo, học và điều chỉnh roadmap. \\
+\hline
+Tác nhân & Người học. \\
+\hline
+Tiền điều kiện & ACTIVE; có lựa chọn mục tiêu/mức nội dung. \\
+\hline
+Hậu điều kiện & Có roadmap được xác nhận và tiến độ gắn đúng hoạt động. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Chọn mục tiêu, mức và thời gian; xem preview.
+    \item Xác nhận roadmap, mở bước và thực hiện hoạt động.
+    \item Hệ thống đối soát phiên nguồn; chỉ hoàn thành khi đủ hoạt động bắt buộc.
+    \item Điều chỉnh cài đặt có preview, giữ lịch sử và completion đúng phiên bản.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Thiếu nội dung báo NO\_CONTENT; review không khóa bước; phiên tự do không tự hoàn thành hoạt động; cập nhật đồng thời kiểm tra revision. \\
+\hline
+\caption{Đặc tả UC-14: Quản lý và thực hiện lộ trình học}\label{tab:uc-14}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-15: Trải nghiệm hệ thống với tư cách khách}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-12.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-15: Trải nghiệm hệ thống với tư cách khách \\
+\hline
+Mô tả & Vào khu dùng thử không cần tài khoản. \\
+\hline
+Tác nhân & Khách. \\
+\hline
+Tiền điều kiện & Chưa đăng nhập; trong hạn mức truy cập. \\
+\hline
+Hậu điều kiện & Có phiên khách và cookie tạm. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Chọn trải nghiệm không cần tài khoản.
+    \item Máy chủ cấp hoặc dùng lại cookie guest hợp lệ, trả hạn dùng và hạn mức.
+    \item Khách chọn Quick Check mẫu hoặc IELTS mô phỏng.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Không tạo Auth user/hồ sơ. Phiên hết hạn phải tạo phiên mới trong giới hạn tần suất. \\
+\hline
+\caption{Đặc tả UC-15: Trải nghiệm hệ thống với tư cách khách}\label{tab:uc-15}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-16: Đánh giá đầu vào dùng thử}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-04--FR-06, FR-12.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-16: Đánh giá đầu vào dùng thử \\
+\hline
+Mô tả & Ghi âm ba câu mẫu và nhận nhận xét ban đầu. \\
+\hline
+Tác nhân & Khách. \\
+\hline
+Tiền điều kiện & Phiên khách còn hạn; chưa có bài Quick Check hoặc tiếp tục bài đã có. \\
+\hline
+Hậu điều kiện & Có kết quả tạm thuộc phiên khách. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Chọn bộ Quick Check được phép dùng thử.
+    \item Hệ thống giữ hạn mức và tạo phiên với ba câu chụp sẵn.
+    \item Khách nộp các câu; worker xử lý; kết quả xem theo UC-18.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Thiếu dữ liệu thì không giả mức năng lực; không tạo baseline/roadmap/XP. Retry dùng bài đã tạo. \\
+\hline
+\caption{Đặc tả UC-16: Đánh giá đầu vào dùng thử}\label{tab:uc-16}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-17: Thi thử IELTS Speaking với tư cách khách}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-04--FR-06, FR-12.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-17: Thi thử IELTS Speaking với tư cách khách \\
+\hline
+Mô tả & Làm bài IELTS mô phỏng rút gọn từ bộ đề công khai. \\
+\hline
+Tác nhân & Khách. \\
+\hline
+Tiền điều kiện & Phiên khách còn hạn; bộ đề PUBLISHED, guest\_enabled; còn hạn mức. \\
+\hline
+Hậu điều kiện & Bài và phản hồi tạm thuộc phiên khách. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Chọn bộ đề mẫu, xem hướng dẫn và giới hạn đánh giá.
+    \item Hệ thống giữ hạn mức, chụp năm câu đúng Part 1/1/2/3/3.
+    \item Khách ghi âm/nộp; worker xử lý; xem kết quả theo UC-18.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Không mở kho đề nháp; hết hạn/vượt hạn mức từ chối trước gọi AI. Không hiển thị band chính thức. \\
+\hline
+\caption{Đặc tả UC-17: Thi thử IELTS Speaking với tư cách khách}\label{tab:uc-17}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-18: Xem kết quả dùng thử}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-06, FR-12.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-18: Xem kết quả dùng thử \\
+\hline
+Mô tả & Đọc trạng thái, phản hồi và nghe lại bài của phiên khách. \\
+\hline
+Tác nhân & Khách. \\
+\hline
+Tiền điều kiện & Có cookie guest đúng chủ sở hữu, còn hạn. \\
+\hline
+Hậu điều kiện & Chỉ trả kết quả tạm được phép truy cập. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Mở trang kết quả bài dùng thử.
+    \item Máy chủ kiểm tra cookie, thời hạn và quan hệ sở hữu trước đọc dữ liệu.
+    \item Hiển thị chờ/lỗi/kết quả cùng thời hạn và lời mời đăng ký.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Mất cookie/hết hạn không khôi phục bằng mã bài; không chuyển kết quả tự động vào tài khoản khi đăng ký. \\
+\hline
+\caption{Đặc tả UC-18: Xem kết quả dùng thử}\label{tab:uc-18}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-19: Quản lý tài khoản người học}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-13, FR-16.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-19: Quản lý tài khoản người học \\
+\hline
+Mô tả & Tìm, xem thông tin quản trị và khóa/mở khóa người học. \\
+\hline
+Tác nhân & Quản trị viên. \\
+\hline
+Tiền điều kiện & Tài khoản ACTIVE có quyền ADMIN. \\
+\hline
+Hậu điều kiện & Trạng thái tài khoản và audit lưu nhất quán. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Tìm theo tên/email và lọc trạng thái.
+    \item Chọn LEARNER để xem thông tin tối thiểu.
+    \item Xác nhận khóa/mở khóa với lý do; hệ thống kiểm tra quyền, cập nhật và ghi audit.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Không xóa cứng lịch sử; không xem audio/transcript riêng tư; không tự khóa hoặc sửa quyền ADMIN trong chức năng này. \\
+\hline
+\caption{Đặc tả UC-19: Quản lý tài khoản người học}\label{tab:uc-19}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-20: Quản lý chủ đề và câu hỏi luyện nói}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-14--FR-16.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-20: Quản lý chủ đề và câu hỏi luyện nói \\
+\hline
+Mô tả & Biên soạn chủ đề và câu hỏi nguồn. \\
+\hline
+Tác nhân & Quản trị viên. \\
+\hline
+Tiền điều kiện & ACTIVE, ADMIN. \\
+\hline
+Hậu điều kiện & Nội dung hợp lệ và audit được lưu. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Xem danh sách, tạo hoặc sửa bản nháp.
+    \item Nhập tên, slug, câu hỏi, mức và cấu hình.
+    \item Xem trước, lưu và yêu cầu xuất bản theo UC-24.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Slug trùng/câu hỏi rỗng/tham chiếu không hợp lệ bị từ chối. Nội dung đã dùng phải giữ bản chụp; không xóa bản có tham chiếu. \\
+\hline
+\caption{Đặc tả UC-20: Quản lý chủ đề và câu hỏi luyện nói}\label{tab:uc-20}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-21: Quản lý từ vựng}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-14--FR-16.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-21: Quản lý từ vựng \\
+\hline
+Mô tả & Quản lý từ, nghĩa, ví dụ, IPA và nguồn. \\
+\hline
+Tác nhân & Quản trị viên. \\
+\hline
+Tiền điều kiện & ACTIVE, ADMIN. \\
+\hline
+Hậu điều kiện & Bản từ và nhật ký thay đổi được lưu. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Tìm hoặc tạo từ trong chủ đề.
+    \item Nhập nghĩa, ví dụ, mức, IPA và nguồn sử dụng.
+    \item Kiểm tra trùng theo từ chuẩn hóa/nghĩa, lưu và xuất bản khi hợp lệ.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Không tự gộp hai nghĩa khác nhau; không publish từ thiếu nghĩa/ví dụ; không xóa lịch sử học khi archive. \\
+\hline
+\caption{Đặc tả UC-21: Quản lý từ vựng}\label{tab:uc-21}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-22: Quản lý ngữ pháp và mẫu câu}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-14--FR-16.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-22: Quản lý ngữ pháp và mẫu câu \\
+\hline
+Mô tả & Biên soạn học liệu ngắn phục vụ giao tiếp. \\
+\hline
+Tác nhân & Quản trị viên. \\
+\hline
+Tiền điều kiện & ACTIVE, ADMIN. \\
+\hline
+Hậu điều kiện & Học liệu có phiên bản và trạng thái xuất bản. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Tạo/sửa tiêu đề, giải thích, mẫu câu, ví dụ, mức và nhãn.
+    \item Xem trước nội dung.
+    \item Lưu nháp hoặc xuất bản theo UC-24.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Không có bộ chấm ngữ pháp mới; thay nội dung đã giao không được sửa snapshot roadmap cũ. \\
+\hline
+\caption{Đặc tả UC-22: Quản lý ngữ pháp và mẫu câu}\label{tab:uc-22}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-23: Quản lý bộ đề mẫu}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-14--FR-16.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-23: Quản lý bộ đề mẫu \\
+\hline
+Mô tả & Cấu hình bộ IELTS rút gọn hoặc Quick Check mẫu từ câu hỏi nguồn. \\
+\hline
+Tác nhân & Quản trị viên. \\
+\hline
+Tiền điều kiện & ACTIVE, ADMIN; có câu hỏi phù hợp. \\
+\hline
+Hậu điều kiện & Bộ đề và các mục có thứ tự được lưu. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Chọn loại bộ đề, nhập tiêu đề và thông tin nguồn.
+    \item Chọn câu hỏi, thứ tự và thời gian; cấu hình cho khách nếu cần.
+    \item Xem trước, kiểm tra cấu trúc và xuất bản theo UC-24.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & IELTS cần năm câu 2/1/2; Quick Check cần ba câu. Không publish nếu thiếu quyền sử dụng hoặc câu nguồn chưa công khai. \\
+\hline
+\caption{Đặc tả UC-23: Quản lý bộ đề mẫu}\label{tab:uc-23}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-24: Xuất bản, ẩn và xóa nội dung}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-15, FR-16.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-24: Xuất bản, ẩn và xóa nội dung \\
+\hline
+Mô tả & Điều khiển vòng đời nội dung dùng chung. \\
+\hline
+Tác nhân & Quản trị viên. \\
+\hline
+Tiền điều kiện & ACTIVE, ADMIN; đối tượng tồn tại. \\
+\hline
+Hậu điều kiện & Trạng thái/phiên bản và audit cập nhật nguyên tử. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Chọn đối tượng và thao tác.
+    \item Máy chủ kiểm tra dữ liệu bắt buộc, tham chiếu, phiên bản và quyền sử dụng.
+    \item Publish bản hợp lệ; archive để ngừng cấp mới; chỉ xóa nháp chưa tham chiếu.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Dữ liệu lỗi hoặc revision cũ bị từ chối; audit thất bại thì không xác nhận mutation thành công; kết quả phiên cũ giữ snapshot. \\
+\hline
+\caption{Đặc tả UC-24: Xuất bản, ẩn và xóa nội dung}\label{tab:uc-24}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{UC-25: Đánh giá đầu vào của người học}
+
+\noindent\textbf{Yêu cầu liên quan:} FR-02, FR-04--FR-06.
+
+\begingroup
+\small
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|>{\raggedright\arraybackslash\bfseries}p{\dimexpr0.23\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.77\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+\hline
+Tên use case & UC-25: Đánh giá đầu vào của người học \\
+\hline
+Mô tả & Thực hiện Quick Check và lưu mức tham khảo theo tài khoản. \\
+\hline
+Tác nhân & Người học. \\
+\hline
+Tiền điều kiện & ACTIVE; bộ câu hợp lệ. \\
+\hline
+Hậu điều kiện & Kết quả gắn tài khoản, nguồn QUICK\_CHECK được ghi nhận sau xử lý hợp lệ. \\
+\hline
+Luồng chính & \begin{luongusecase}
+    \item Bắt đầu Quick Check trong thiết lập hồ sơ hoặc chức năng được cung cấp.
+    \item Trả lời ba câu, nộp và chờ xử lý.
+    \item Xem mức ước lượng, nhận xét và gợi ý; máy chủ kiểm tra quyền trước dùng kết quả cho hồ sơ.
+\end{luongusecase} \\
+\hline
+Thay thế/ngoại lệ & Không có điểm riêng mọi kỹ năng; không dùng bài guest làm baseline tài khoản; dữ liệu thiếu không tự quy thành mức thấp. \\
+\hline
+\caption{Đặc tả UC-25: Đánh giá đầu vào của người học}\label{tab:uc-25}\\
+\end{longtable}
+\endgroup
+
+\section{Phân tích yêu cầu phi chức năng}
+
+\begin{longtable}{@{}p{1.4cm}p{2.3cm}p{\dimexpr\linewidth-3.7cm-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu} \\
+\midrule\endhead
+NFR-01 & Phân quyền & Kiểm tra role, trạng thái tài khoản, chủ sở hữu và thời hạn guest trên từng yêu cầu; không tin user metadata do client sửa. \\
+NFR-02 & Riêng tư & Audio riêng tư; Admin không mặc định đọc bài cá nhân; nhật ký không chứa transcript, token hoặc khóa. \\
+NFR-03 & Nhất quán & Tạo phiên/hạn mức, nộp bài/tác vụ và publish/audit dùng giao dịch; khóa duy nhất ngăn xử lý trùng. \\
+NFR-04 & Phục hồi & STT/đánh giá xử lý nền; retry dùng bài nguồn, không cấp hạn mức guest mới hoặc cộng thưởng lặp. \\
+NFR-05 & Hạn mức & Chặn quá số lượt/kích thước/thời lượng/tần suất trước gọi AI; lỗi 429 có thông báo phù hợp. \\
+NFR-06 & Vòng đời & Guest hết hạn 24 giờ bị từ chối ngay; dọn DB và file có thể thử lại, không để worker ghi kết quả sau hạn. \\
+NFR-07 & Sử dụng & Hiển thị rõ mẫu rút gọn, mức ước lượng, trạng thái xử lý và lỗi; có điều khiển micro và tiếp tục phiên. \\
+NFR-08 & Bảo trì & Tái sử dụng các mô-đun nguồn; kiểm thử riêng quyền, trạng thái, bản chụp và tương thích dữ liệu. \\
+\bottomrule
+\caption{Yêu cầu phi chức năng và căn cứ kiểm tra}\label{tab:yeu-cau-phi-chuc-nang}\\
+\end{longtable}
+
+\section{Phân tích sơ đồ lớp}
+
+\subsection{Mô hình lớp nghiệp vụ}
+
+Các đối tượng gồm tài khoản, quyền, trạng thái tài khoản, hồ sơ người học, phiên khách, nội dung nguồn, bộ đề, phiên luyện, bài nộp, đánh giá, lộ trình và nhật ký quản trị. ADMIN/LEARNER là vai trò của tài khoản, không phải hai bảng mật khẩu. GuestSession độc lập với Auth user; phiên luyện tham chiếu một trong hai loại chủ sở hữu.
+
+\hinhchobosung{Sơ đồ lớp nghiệp vụ của Speakora}{fig:class-domain}{Vẽ một Class Diagram gồm Account, UserRole, AccountStatus, LearnerProfile, GuestSession, Topic, Question, VocabularyItem, GrammarItem, PracticeSet, PracticeSetQuestion, PracticeSession, SessionQuestion, Answer, Assessment, LearningPath, LearningStep, LearningActivity và AdminAuditLog. Nhóm theo miền, ghi bội số; biểu diễn hai loại chủ sở hữu loại trừ nhau của PracticeSession. Không tạo lớp User bao chứa Guest như một tài khoản.}
+
+\subsection{Thông tin người học và tiến độ lộ trình}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth,height=0.65\textheight,keepaspectratio]{images/learner-model-class.png}
+    \caption{Sơ đồ lớp khái niệm của mô hình người học}
+    \label{fig:learner-model-class}
+\end{figure}
+
+Hồ sơ liên kết mục tiêu và kết quả thực hành. Các lớp SkillProfile, LearningEvidence và MistakeObservation biểu diễn thông tin năng lực ở mức khái niệm, không phải điều kiện để trang lộ trình hoạt động. Trong thiết kế lưu trữ lộ trình, các bước và hoạt động được chụp theo phiên bản; completion có nguồn tự xác nhận kiến thức hoặc phiên thực hành đã kiểm tra quyền. Khách không có mô hình người học hay lộ trình lâu dài.
+
+\subsection{Phân chia trách nhiệm theo chức năng}
+
+Khu công khai tiếp nhận guest và chỉ cấp bài mẫu đủ điều kiện; khu người học quản lý dữ liệu cá nhân; khu Admin quản lý tài khoản và nội dung. Các yêu cầu đều qua kiểm tra quyền tại máy chủ trước khi gọi nghiệp vụ và repository. Worker và nhà cung cấp AI được tái sử dụng, không tạo một pipeline chấm độc lập cho khách.
+

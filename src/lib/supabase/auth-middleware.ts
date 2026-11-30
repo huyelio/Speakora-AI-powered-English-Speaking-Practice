@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseConfiguration } from "./config";
+import { fetchWithReadRetry } from "./read-fetch";
+import { getVerifiedUser } from "./auth-user";
 
 const protectedPaths = [
   "/dashboard",
@@ -30,6 +32,7 @@ export async function updateAuthSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   const { url, publishableKey } = getSupabaseConfiguration();
   const supabase = createServerClient(url, publishableKey, {
+    global: { fetch: fetchWithReadRetry },
     cookies: {
       getAll() {
         return request.cookies.getAll();

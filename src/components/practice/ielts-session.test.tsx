@@ -12,6 +12,22 @@ const session: ClientPracticeSession = {
   questions: [{ sessionQuestionId: "sq-1", sequenceNo: 1, id: "q-1", code: "Q1", promptText: "Describe a skill you learned.", instructionText: "You should say:", prepSeconds: 60, answerSeconds: 120, questionType: "IELTS_PART_2_CUE_CARD", topic: null, promptItems: [{ sequenceNo: 1, content: "How you learned it" }] }],
 };
 
+it.each([null, session])("offers a home exit before and during an authenticated IELTS session", (initialSession) => {
+  const html = renderToStaticMarkup(<PracticeSession initialSession={initialSession} principalKind="user" />);
+  expect(html).toMatch(/<a[^>]*aria-label="Thoát phiên luyện"[^>]*href="\/dashboard"/);
+});
+
+it("keeps the General session exit linked to its topic", () => {
+  const html = renderToStaticMarkup(<PracticeSession initialSession={{ ...session, mode: "GENERAL", topic: { slug: "family-friends", name: "Family & Friends" } }} principalKind="user" />);
+  expect(html).toMatch(/<a[^>]*aria-label="Thoát phiên luyện"[^>]*href="\/topics\/family-friends"/);
+});
+
+it("preserves the custom exit button for onboarding checks", () => {
+  const html = renderToStaticMarkup(<PracticeSession initialSession={session} principalKind="user" onExit={() => undefined} />);
+  expect(html).toMatch(/<button[^>]*aria-label="Thoát phiên luyện"/);
+  expect(html).not.toContain('href="/dashboard"');
+});
+
 it("keeps dynamic Part 2 content and explicit recording controls in the examiner layout", () => {
   const html = renderToStaticMarkup(<PracticeSession initialSession={session} principalKind="user" />);
   expect(html).toContain("Describe a skill you learned.");

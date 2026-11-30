@@ -22,6 +22,11 @@ General sessions accept `questionCount` from 1 to 20. IELTS sessions still requi
 
 The question list cannot change during the session even if question-bank records are edited later.
 
+The session close control returns signed-in IELTS learners to `/dashboard`,
+including before starting a session. General sessions return to their topic.
+Guest demos retain their local reset action, and onboarding checks retain their
+explicit exit callback.
+
 ## Per-Question Interaction
 
 Onboarding Quick Speaking Checks reuse authenticated General sessions with `session_kind = 'QUICK_CHECK'`. A deterministic selection uses three active original bank questions in one preferred topic: beginner warm-up, intermediate topic question, then a curated opinion question. The worker reuses STT/assessment jobs but skips Azure pronunciation assessment and rewards; a separate compact JSON schema stores `estimated_cefr`, `feedback` and `recommendation` in `raw_output`, with no numeric band. Onboarding resumes from an owner-authorized `?check=<session-id>` URL. Completion remains a separate profile operation so failed jobs or draft saves cannot complete unknown-level onboarding.

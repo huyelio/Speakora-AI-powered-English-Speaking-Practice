@@ -1,0 +1,70 @@
+\section{Thiết kế sơ đồ tuần tự cho từng chức năng}
+
+\subsection{UC-01: Đăng ký tài khoản}
+
+\hinhbaocao{SQ/UC01.png}{Sequence Diagram -- UC-01: Đăng ký tài khoản}{fig:sequence-dang-ky}{0.82\textheight}
+
+\subsection{UC-02: Đăng nhập}
+
+\hinhbaocao{SQ/UC02.png}{Sequence Diagram -- UC-02: Đăng nhập}{fig:sequence-dang-nhap}{0.82\textheight}
+
+\subsection{UC-03: Khôi phục mật khẩu}
+
+\hinhbaocao{SQ/UC-03_ Khôi phục mật khẩu.jpg}{Sequence Diagram -- UC-03: Khôi phục mật khẩu}{fig:sequence-khoi-phuc-mat-khau}{0.82\textheight}
+
+\subsection{UC-04: Đăng xuất}
+
+\hinhbaocao{SQ/UC-04_ Đăng xuất.jpg}{Biểu đồ tuần tự -- UC-04: Đăng xuất}{fig:sequence-dang-xuat}{0.88\textheight}
+
+% RÀ SOÁT HÌNH: [CẦN SỬA ẢNH] Chỉ giữ bước 1--11. Xóa bước 12--19 đang sót từ luồng khôi phục mật khẩu; đăng xuất không tạo lại session và không gọi updateUser().
+
+\subsection{UC-05: Quản lý hồ sơ và mục tiêu học tập}
+
+\hinhbaocao{SQ/UC-05_ Quản lý hồ sơ và mục tiêu học tập.jpg}{Biểu đồ tuần tự -- UC-05: Lưu hồ sơ và mục tiêu học tập}{fig:sequence-onboarding}{0.88\textheight}
+
+\subsection{UC-06: Luyện nói theo chủ đề}
+
+\hinhbaocao{SQ/UC-06_ Luyện nói theo chủ đề.jpg}{Biểu đồ tuần tự -- UC-06: Tạo phiên và nộp bài theo chủ đề}{fig:sequence-nop-bai}{0.88\textheight}
+
+\hinhchobosung{Xử lý nền STT và đánh giá sau khi nộp bài của UC-06}{fig:sequence-worker-chi-tiet}{Vẽ biểu đồ tuần tự luồng chính; giữ tên thành phần, thông điệp gọi và trả về phù hợp với chức năng.}
+
+% RÀ SOÁT HÌNH: [CẦN SỬA NHÃN ẢNH] Bước 5 ghi getGeneralQuestionCandidates() và selectGeneralQuestions(); bước 27 là tạo tác vụ STT, không phải lưu kết quả STT. Bước 32 trả HTTP 202; bước 33 hiển thị câu tiếp theo hoặc trạng thái đang xử lý, chưa phải kết quả đánh giá.
+
+\subsection{UC-07: Luyện IELTS Speaking}
+
+\hinhbaocao{SQ/UC-07_ Luyện IELTS.jpg}{Biểu đồ tuần tự -- UC-07: Khởi tạo phiên luyện IELTS}{fig:sequence-ielts}{0.88\textheight}
+
+\subsection{UC-08: Ôn tập từ vựng bằng thẻ học}
+
+\hinhbaocao{SQ/UC-08_ Học từ vựng.jpg}{Biểu đồ tuần tự -- UC-08: Tạo phiên và ôn tập từ vựng}{fig:sequence-tu-vung}{0.88\textheight}
+
+% RÀ SOÁT HÌNH: [CẦN BỔ SUNG NHÃN ẢNH] Bước 1 có cả lựa chọn trình độ. Bước 31 cần thể hiện cập nhật vocabulary sessions sang COMPLETED khi đủ thẻ; bước 34 hiển thị tổng hợp nếu đây là thẻ cuối.
+
+\subsection{UC-09: Luyện phát âm từ}
+
+\hinhbaocao{SQ/UC-09_ Luyện phát âm.jpg}{Biểu đồ tuần tự -- UC-09: Tạo phiên và phân tích phát âm từ}{fig:sequence-phat-am}{0.88\textheight}
+
+% RÀ SOÁT HÌNH: [CẦN BỔ SUNG NHÃN ẢNH] RPC complete pronunciation attempt còn kiểm tra và cập nhật trạng thái phiên trong pronunciation sessions khi mỗi mục đã có kết quả thành công. Việc tải lại phiên trước khi hiển thị được lược trên hình.
+
+\subsection{UC-10: Hội thoại tình huống với AI}
+
+\hinhbaocao{SQ/UC-10_ Hội thoại AI.jpg}{Biểu đồ tuần tự -- UC-10: Hội thoại bằng giọng nói và kết thúc phiên}{fig:sequence-hoi-thoai}{0.88\textheight}
+
+% RÀ SOÁT HÌNH: [CẦN BỔ SUNG NHÃN ẢNH] Bước 32 cần ghi claim() rồi load() để thể hiện giữ quyền xử lý trước sinh lời đáp; thêm khung loop quanh bước 12--47. speechProvider và conversationProvider là boundary tích hợp dịch vụ; conversationStore là control truy cập dữ liệu.
+
+\subsection{UC-11: Xem kết quả luyện tập}
+
+\hinhchobosung{Sequence Diagram -- UC-11: Xem kết quả luyện tập}{fig:sequence-ket-qua}{Vẽ biểu đồ tuần tự luồng chính; giữ tên thành phần, thông điệp gọi và trả về phù hợp với chức năng.}
+
+\subsection{UC-12: Xem lịch sử luyện nói}
+
+\hinhchobosung{Sequence Diagram -- UC-12: Xem lịch sử luyện nói}{fig:sequence-lich-su}{Vẽ biểu đồ tuần tự luồng chính; giữ tên thành phần, thông điệp gọi và trả về phù hợp với chức năng.}
+
+\subsection{UC-13: Theo dõi hoạt động học tập}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-13: Theo dõi hoạt động học tập}{fig:sequence-uc-13}{Giao diện yêu cầu bảng điều khiển; máy chủ xác thực, repository đọc dữ liệu hoạt động theo tài khoản và trả DTO hiển thị.}
+
+\subsection{UC-14: Xem đề xuất nội dung luyện tập}
+
+\hinhchobosung{Biểu đồ tuần tự -- UC-14: Xem đề xuất nội dung luyện tập}{fig:sequence-uc-14}{Giao diện mở lộ trình; máy chủ xác thực, đọc hồ sơ và tiến độ, kiểm tra nội dung đủ điều kiện rồi trả các bước đề xuất. Đây là luồng thiết kế lộ trình, không dùng lại thuật toán chỉ xếp hạng chủ đề.}
+

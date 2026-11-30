@@ -1,0 +1,5963 @@
+=== PDF PAGE 1 ===
+ 
+ 
+ 
+ 
+ 
+ 
+HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG 
+KHOA CÔNG NGHỆ THÔNG TIN I 
+ 
+ 
+ĐỒ ÁN TỐT NGHIỆP  
+ĐỀ TÀI:  
+XÂY DỰNG HỆ THỐNG HỌC VÀ LUYỆN THI IELTS 
+TRỰC TUYẾN TÍCH HỢP AI 
+ 
+Sinh viên thực hiện: 
+: 
+Bùi Nguyễn Tùng Lâm - B21DCVT027 
+Nguyễn Ngọc Long - B21DCCN078 
+Phạm Anh Tuấn - B21DCCN124 
+Giảng viên hướng dẫn 
+: 
+PGS. TS. Nguyễn Trọng Khánh 
+Chuyên ngành 
+: 
+Công nghệ thông tin CLC 
+Hệ 
+: 
+Đại học chính quy 
+Khóa 
+: 
+2021 - 2026 
+ 
+Hà Nội - 2025 
+
+=== PDF PAGE 2 ===
+ 
+2 
+LỜI CẢM ƠN 
+Trước hết, nhóm thực hiện xin gửi lời cảm ơn chân thành tới Khoa Công nghệ Thông 
+tin – Học viện Công nghệ Bưu chính Viễn thông, nơi đã mang đến môi trường học tập lý tưởng 
+và tạo mọi điều kiện thuận lợi để nhóm có thể hoàn thành đề tài tốt nghiệp này. 
+Nhóm xin bày tỏ lòng biết ơn sâu sắc tới PGS.TS. Nguyễn Trọng Khánh, người đã dành 
+nhiều thời gian và tâm huyết hướng dẫn, định hướng và hỗ trợ trong suốt quá trình nghiên cứu 
+và triển khai đề tài. Những chỉ dẫn tận tình và các góp ý chuyên môn quý báu của thầy đã giúp 
+nhóm vượt qua nhiều khó khăn để hoàn thiện đồ án một cách tốt nhất. Đồng thời, nhóm cũng 
+xin gửi lời tri ân tới quý thầy cô trong Khoa Công nghệ Thông tin; những kiến thức và kỹ năng 
+được truyền đạt sẽ là hành trang quan trọng cho con đường sự nghiệp sau này. 
+Nhóm xin chân thành cảm ơn gia đình, bạn bè và đồng nghiệp đã luôn động viên, khích 
+lệ và hỗ trợ trong suốt quá trình học tập và thực hiện đề tài. Sự ủng hộ quý báu đó là nguồn 
+động lực to lớn giúp nhóm hoàn thành tốt khóa luận này. 
+Mặc dù đã có nhiều cố gắng, đồ án khó tránh khỏi những thiếu sót. Nhóm rất mong nhận 
+được sự thông cảm cùng những ý kiến đóng góp từ quý thầy cô và các bạn để có thể rút kinh 
+nghiệm và hoàn thiện hơn trong tương lai. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+  Hà Nội, tháng 12 năm 2025 
+Nhóm sinh viên thực hiện 
+Bùi Nguyễn Tùng Lâm 
+Nguyễn Ngọc Long 
+Phạm Anh Tuấn 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+=== PDF PAGE 3 ===
+ 
+3 
+NHẬN XÉT, ĐÁNH GIÁ, CHO ĐIỂM 
+(Của giảng viên hướng dẫn) 
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+………………………………………… 
+Điểm:………………………(Bằng Chữ:………………………………………………) 
+ 
+Đồng ý/không đồng ý cho sinh viên bảo vệ trước hội đồng chấm tốt nghiệp ?
+ 
+ 
+         Hà Nội, ngày…. tháng…. năm 20..  
+    CÁN BỘ - GIẢNG VIÊN HƯỚNG DẪN 
+ 
+   
+ 
+
+=== PDF PAGE 4 ===
+ 
+4 
+NHẬN XÉT, ĐÁNH GIÁ, CHO ĐIỂM 
+(Của giảng viên phản biện) 
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+……………………………………………………………………
+………………………………………… 
+Điểm:………………………(Bằng Chữ:……………………………………………….) 
+ 
+Đồng ý/không đồng ý cho sinh viên bảo vệ trước hội đồng chấm tốt nghiệp?
+ 
+ 
+         Hà Nội, ngày…. tháng…. năm 20..  
+    CÁN BỘ - GIẢNG VIÊN PHẢN BIỆN 
+ 
+ 
+
+=== PDF PAGE 5 ===
+ 
+5 
+MỤC LỤC 
+LỜI CẢM ƠN .......................................................................................................................... 2 
+MỤC LỤC ................................................................................................................................ 5 
+PHÂN CHIA CÔNG VIỆC .................................................................................................... 7 
+KÝ HIỆU VÀ THUẬT NGỮ .................................................................................................. 8 
+DANH MỤC BẢNG BIỂU ..................................................................................................... 9 
+DANH MỤC HÌNH ẢNH ..................................................................................................... 12 
+CHƯƠNG 1. GIỚI THIỆU ĐỀ TÀI .................................................................................... 15 
+1.1. Lý do chọn đề tài ........................................................................................................... 15 
+1.2. Đối tượng nghiên cứu và phạm vi nghiên cứu: ............................................................. 15 
+1.3. Kết quả dự kiến .............................................................................................................. 16 
+1.4. Kết cấu của báo cáo ....................................................................................................... 16 
+CHƯƠNG 2. CƠ SỞ LÝ THUYẾT ..................................................................................... 18 
+2.1. Công nghệ AI ................................................................................................................ 18 
+2.2. Công nghệ sử dụng phía Backend ................................................................................. 20 
+2.3. Công nghệ sử dụng phía Frontend ................................................................................. 22 
+2.4. Hệ quản trị dữ liệu và lưu trữ ........................................................................................ 23 
+2.5. Kết chương .................................................................................................................... 25 
+CHƯƠNG 3. ĐÁNH GIÁ VÀ LỰA CHỌN MÔ HÌNH AI ............................................... 26 
+3.1 Đánh giá các mô hình cho chatbot ................................................................................. 26 
+3.2 Lựa chọn và triển khai mô hình ...................................................................................... 28 
+3.3 Kết chương ..................................................................................................................... 36 
+CHƯƠNG 4. PHÂN TÍCH YÊU CẦU VÀ THIẾT KẾ HỆ THỐNG .............................. 37 
+4.1 Tổng quan về nghiệp vụ ................................................................................................. 37 
+4.2 Phân tích yêu cầu chức năng .......................................................................................... 39 
+
+=== PDF PAGE 6 ===
+ 
+6 
+4.3 Phân tích yêu cầu phi chức năng .................................................................................... 58 
+4.4 Phân tích biểu đồ lớp ...................................................................................................... 59 
+4.5 Phân tích biểu đồ tuần tự ................................................................................................ 60 
+4.6 Thiết kế Database hệ thống ............................................................................................ 75 
+4.7 Kết chương ................................................................................................................... 103 
+CHƯƠNG 5. CÀI ĐẶT VÀ THỬ NGHIỆM HỆ THỐNG .............................................. 104 
+5.1 Kiến trúc hệ thống và môi trường triển khai ................................................................ 104 
+5.2 Thử nghiệm và đánh giá ............................................................................................... 106 
+5.3 Kết chương ................................................................................................................... 119 
+KẾT LUẬN .......................................................................................................................... 121 
+TÀI LIỆU THAM KHẢO ................................................................................................... 123 
+PHỤ LỤC ............................................................................................................................. 126 
+PHỤ LỤC A - BỔ SUNG ĐẶC TẢ USE CASE ............................................................... 126 
+PHỤ LỤC B - BỔ SUNG PHÂN TÍCH BIỂU ĐỒ TUẦN TỰ ......................................... 140 
+ 
+ 
+ 
+
+=== PDF PAGE 7 ===
+ 
+7 
+PHÂN CHIA CÔNG VIỆC 
+Thành viên 
+Nhiệm vụ 
+Nguyễn Ngọc Long 
+- Thiết kế cơ sở dữ liệu 
+- Setup và cấu hình hệ thống 
+- Fine-tuning và bổ sung thêm RAG cho chatbot 
+- Hỗ trợ triển khai logic phía backend các chức năng: Quản lý 
+tiến độ học của học sinh; chấm điểm bài viết, bài nói, bài kiểm 
+tra. 
+- Làm tài liệu báo cáo 
+Phạm Anh Tuấn 
+- Thiết kế cơ sở dữ liệu 
+- Hỗ trợ thiết kế giao diện 
+- Triển khai logic phía backend các chức năng: Quản lý người 
+dùng, học sinh, quản trị viên, giáo viên; quản lý khóa học, dạng 
+khóa học; quản lý bài thi thử; quản lý mã giảm giá, đặt hàng, 
+thanh toán; tạo lịch học, gửi mail.  
+- Làm tài liệu báo cáo 
+Bùi Nguyễn Tùng Lâm 
+- Thiết kế giao diện 
+- Kiểm thử và sửa lỗi hệ thống 
+- Hỗ trợ triển khai logic phía backend các chức năng: Quản lý 
+bài viết, dạng bài viết, bình luận bài viết. 
+- Làm tài liệu báo cáo 
+Link dự án phần Frontend: https://github.com/ZNLong2203/Ielts-FE 
+Link dự án phần Backend: https://github.com/ZNLong2203/Ielts-BE 
+Link model trên Huggingface: https://huggingface.co/Zkare/Chatbot_Ielts_Assistant 
+ 
+ 
+
+=== PDF PAGE 8 ===
+ 
+8 
+KÝ HIỆU VÀ THUẬT NGỮ 
+STT Thuật ngữ, 
+từ viết tắt 
+Ý nghĩa 
+Chú thích 
+1 
+AI 
+Artificial Intelligence 
+Trí tuệ nhân tạo 
+2 
+LLM 
+Large Language Model 
+Mô hình ngôn ngữ lớn 
+3 
+RAG 
+Retrieval-Augmented Generation 
+Truy xuất tri thức hỗ trợ 
+sinh phản hồi 
+4 
+NLP 
+Natural Language Processing 
+Xử lý ngôn ngữ tự nhiên 
+5 
+STT 
+Speech-to-Text 
+Chuyển giọng nói thành 
+văn bản 
+6 
+API 
+Application Programming Interface 
+Giao tiếp lập trình ứng 
+dụng 
+7 
+GPU 
+Graphics Processing Unit 
+Bộ xử lý đồ hoạ dùng cho 
+AI 
+8 
+JWT 
+JSON Web Token 
+Xác thực người dùng 
+9 
+LMS 
+Learning Management System 
+Hệ thống quản lý học tập 
+10 
+HLS 
+HTTP Live Streaming 
+Streaming video dạng 
+segment 
+11 
+DBMS 
+Database Management System 
+Hệ quản trị cơ sở dữ liệu 
+12 
+UI/UX 
+User Interface / User Experience 
+Giao diện / trải nghiệm 
+người dùng 
+ 
+ 
+
+=== PDF PAGE 9 ===
+ 
+9 
+DANH MỤC BẢNG BIỂU 
+Bảng 1: Bảng so sánh thử nghiệm các model .......................................................................... 26 
+Bảng 2: Đặc tả trường hợp đăng ký ......................................................................................... 39 
+Bảng 3: Đặc tả trường hợp đăng nhập ..................................................................................... 40 
+Bảng 4: Đặc tả trường hợp quản trị viên xem chi tiết tài khoản giáo viên .............................. 40 
+Bảng 5: Đặc tả trường hợp quản trị viên tạo tài khoản giáo viên ............................................ 41 
+Bảng 6: Đặc tả trường hợp quản trị viên xem chi tiết tài khoản học sinh ............................... 42 
+Bảng 7: Đặc tả trường hợp quản trị viên cập nhật tài khoản học sinh ..................................... 43 
+Bảng 8: Đặc tả trường hợp quản trị viên xem chi tiết khóa học .............................................. 44 
+Bảng 9: Đặc tả trường hợp quản trị viên tạo khóa học ............................................................ 47 
+Bảng 10: Đặc tả trường hợp quản trị viên xem chi tiết bài thi ................................................ 48 
+Bảng 11: Đặc tả trường hợp quản trị viên tạo bài thi .............................................................. 50 
+Bảng 12: Đặc tả trường hợp học sinh đăng ký gói khóa học ................................................... 52 
+Bảng 13: Đặc tả trường hợp học sinh học khóa học ................................................................ 53 
+Bảng 14: Đặc tả trường hợp học sinh làm bài kiểm tra kỹ năng đọc hoặc nghe ..................... 54 
+Bảng 15: Đặc tả trường hợp học sinh làm bài kiểm tra kỹ năng nói hoặc viết ....................... 55 
+Bảng 16: Đặc tả trường hợp học sinh sử dụng AI Assistant ................................................... 56 
+Bảng 17 : Đặc tả trường hợp giáo viên chấm điểm bài thi ...................................................... 56 
+Bảng 18: Đặc tả trường hợp giáo viên xem bài thi đã chấm ................................................... 57 
+Bảng 19: Bảng users trong cơ sở dữ liệu ................................................................................. 77 
+Bảng 20: Bảng students trong cơ sở dữ liệu ............................................................................ 77 
+Bảng 21: Bảng teachers trong cơ sở dữ liệu ............................................................................ 78 
+Bảng 22: Bảng admins trong cơ sở dữ liệu ............................................................................. 79 
+Bảng 23: Bảng course category trong cơ sở dữ liệu ................................................................ 79 
+Bảng 24: Bảng courses trong cơ sở dữ liệu ............................................................................. 81 
+Bảng 25: Bảng enrollments trong cơ sở dữ liệu ...................................................................... 81 
+Bảng 26: Bảng combo courses trong cơ sở dữ liệu ................................................................. 82 
+Bảng 27: Bảng combo enrollments trong cơ sở dữ liệu .......................................................... 83 
+Bảng 28: Bảng sections trong cơ sở dữ liệu ............................................................................ 84 
+Bảng 29: Bảng lessons trong cơ sở dữ liệu ............................................................................. 84 
+Bảng 30: Bảng lesson notes trong cơ sở dữ liệu ...................................................................... 85 
+Bảng 31: Bảng user progress trong cơ sở dữ liệu .................................................................... 86 
+Bảng 32: Bảng section progress trong cơ sở dữ liệu ............................................................... 86 
+Bảng 33: Bảng mock tests trong cơ sở dữ liệu ........................................................................ 87 
+Bảng 34: Bảng test sections trong cơ sở dữ liệu ...................................................................... 88 
+Bảng 35: Bảng test results trong cơ sở dữ liệu ........................................................................ 88 
+
+=== PDF PAGE 10 ===
+ 
+10 
+Bảng 36: Bảng section results trong cơ sở dữ liệu .................................................................. 89 
+Bảng 37: Bảng exercises trong cơ sở dữ liệu .......................................................................... 90 
+Bảng 38: Bảng question groups trong cơ sở dữ liệu................................................................ 90 
+Bảng 39: Bảng matching options trong cơ sở dữ liệu ............................................................. 91 
+Bảng 40: Bảng questions trong cơ sở dữ liệu .......................................................................... 92 
+Bảng 41: Bảng squestion options trong cơ sở dữ liệu ............................................................. 92 
+Bảng 42: Bảng user submissions trong cơ sở dữ liệu .............................................................. 93 
+Bảng 43: Bảng question answers trong cơ sở dữ liệu .............................................................. 94 
+Bảng 44: Bảng blog categories trong cơ sở dữ liệu ................................................................. 95 
+Bảng 45: Bảng blogs trong cơ sở dữ liệu ................................................................................ 96 
+Bảng 46: Bảng blog comments trong cơ sở dữ liệu ................................................................ 96 
+Bảng 47: Bảng blog comment likes trong cơ sở dữ liệu ......................................................... 97 
+Bảng 48: Bảng orders trong cơ sở dữ liệu ............................................................................... 98 
+Bảng 49: Bảng order items trong cơ sở dữ liệu ....................................................................... 98 
+Bảng 50: Bảng payments trong cơ sở dữ liệu .......................................................................... 99 
+Bảng 51: Bảng coupons trong cơ sở dữ liệu .......................................................................... 100 
+Bảng 52: Bảng coupon usage trong cơ sở dữ liệu ................................................................. 101 
+Bảng 53: Bảng study schedules trong cơ sở dữ liệu .............................................................. 102 
+Bảng 54: Bảng study reminder trong cơ sở dữ liệu ............................................................... 103 
+Bảng A.1: Đặc tả trường hợp quản trị viên xem chi tiết danh mục bài viết .......................... 126 
+Bảng A.2: Đặc tả trường hợp quản trị viên tạo danh mục bài viết ........................................ 127 
+Bảng A.3: Đặc tả trường hợp quản trị viên xem chi tiết bài viết ........................................... 128 
+Bảng A.4: Đặc tả trường hợp quản trị viên tạo bài viết ......................................................... 129 
+Bảng A.5: Đặc tả trường hợp quản trị viên xem chi tiết danh mục khóa học ....................... 129 
+Bảng A.6: Đặc tả trường hợp quản trị viên tạo danh mục khóa học ..................................... 130 
+Bảng A.7: Đặc tả trường hợp quản trị viên xem chi tiết mã giảm giá ................................... 131 
+Bảng A.8: Đặc tả trường hợp quản trị viên tạo mã giảm giá ................................................. 132 
+Bảng A.9: Đặc tả trường hợp quản trị viên xem chi tiết combo khóa học ............................ 132 
+Bảng A.10: Đặc tả trường hợp quản trị viên tạo combo khóa học ........................................ 133 
+Bảng A.11: Đặc tả trường hợp quản trị viên xem chi tiết đơn khóa học ............................... 134 
+Bảng A.12: Đặc tả trường hợp quản trị viên cập nhật trạng thái đơn khóa học .................... 135 
+Bảng A.13: Đặc tả trường hợp học sinh xem chứng chỉ ....................................................... 135 
+Bảng A.14: Đặc tả trường hợp học sinh xem thời khóa biểu ................................................ 136 
+Bảng A.15: Đặc tả trường hợp học sinh tạo thời khóa biểu .................................................. 137 
+Bảng A.16: Đặc tả trường hợp học sinh xem bài viết ........................................................... 137 
+Bảng A.17: Đặc tả trường hợp giáo viên xem bài viết .......................................................... 138 
+
+=== PDF PAGE 11 ===
+ 
+11 
+Bảng A.18: Đặc tả trường hợp giáo viên tạo bài viết ............................................................ 139 
+ 
+ 
+ 
+
+=== PDF PAGE 12 ===
+ 
+12 
+DANH MỤC HÌNH ẢNH 
+Hình 1. Cách HLS hoạt động. ................................................................................................. 21 
+Hình 2. Kiến trúc của cơ sở dữ liệu Postgres. ......................................................................... 23 
+Hình 3. Cách redis thường lưu bộ nhớ đệm. ........................................................................... 24 
+Hình 4. Bảng so sánh Qwen3 so với các model khác. ............................................................. 28 
+Hình 5. Kiến trúc hsệ thống Chatbot. ...................................................................................... 29 
+Hình 6. Cấu hình fine-tuning mô hình với LoRa..................................................................... 31 
+Hình 7. Thông số huấn luyện mô hình .................................................................................... 32 
+Hình 8. Ảnh kết quả huấn luyện mô hình ................................................................................ 33 
+Hình 9. Câu hỏi để thử nghiệm kết quả của mô hình .............................................................. 34 
+Hình 10. Câu trả lời của mô hình trước khi fine-tuning .......................................................... 34 
+Hình 11. Câu trả lời của mô hình sau khi fine-tuning ............................................................. 34 
+Hình 12. Mô hình trên Huggingface ........................................................................................ 35 
+Hình 13. Tổng số lượt tải xuống trên Huggingface ................................................................. 35 
+Hình 14. Sơ đồ usecase tổng quan. .......................................................................................... 39 
+Hình 15. Sơ đồ biểu đồ lớp. ..................................................................................................... 59 
+Hình 16. Biểu đồ tuần tự chức năng đăng ký tài khoản cho người học. ................................. 60 
+Hình 17. Biểu đồ tuần tự chức năng đăng ký tài khoản cho người dạy. ................................. 61 
+Hình 18. Biểu đồ tuần tự chức năng đăng nhập. ..................................................................... 62 
+Hình 19. Biểu đồ tuần tự chức năng xem chi tiết học viên (quản trị viên). ............................ 62 
+Hình 20. Biểu đồ tuần tự chức năng quản trị viên cập nhật thông tin học sinh....................... 63 
+Hình 21. Biểu đồ tuần tự chức năng quản trị viên xem chi tiết giáo viên. .............................. 64 
+Hình 22. Biểu đồ tuần tự chức năng xem chi tiết khóa học (quản trị viên). ............................ 65 
+Hình 23. Biểu đồ tuần tự chức năng tạo khóa học (quản trị viên). .......................................... 66 
+Hình 24. Biểu đồ tuần tự chức năng xem chi tiết bài thi (quản trị viên). ................................ 67 
+Hình 25. Biểu đồ tuần tự chức năng tạo bài thi (quản trị viên). .............................................. 68 
+Hình 26. Biểu đồ tuần tự chức năng học sinh đăng ký gói khóa học. ..................................... 69 
+Hình 27. Biểu đồ tuần tự chức năng học sinh học khóa học. .................................................. 70 
+Hình 28. Biểu đồ tuần tự chức năng Học sinh làm bài kiểm tra kỹ năng đọc hoặc nghe. ....... 71 
+Hình 29. Biểu đồ tuần tự chức năng học sinh làm bài kiểm tra kỹ năng nói hoặc viết. .......... 72 
+Hình 30. Biểu đồ tuần tự chức năng học sinh sử dụng AI Assistant. ...................................... 73 
+Hình 31. Biểu đồ tuần tự chức năng giáo viên chấm điểm bài thi. ......................................... 74 
+Hình 32: Sơ đồ thiết kế cơ sở dữ liệu. ..................................................................................... 75 
+Hình 33. Sơ đồ kiến trúc hệ thống. ........................................................................................ 104 
+Hình 34. Giao diện đăng nhập. .............................................................................................. 106 
+Hình 35. Giao diện đăng ký. .................................................................................................. 106 
+
+=== PDF PAGE 13 ===
+ 
+13 
+Hình 36. Giao diện màn hình chính. ...................................................................................... 107 
+Hình 37. Giao diện quản trị viên. .......................................................................................... 107 
+Hình 38. Giao diện quản lý bài thi. ....................................................................................... 108 
+Hình 39. Giao diện chi tiết bài thi. ........................................................................................ 108 
+Hình 40. Giao diện quản lý bài tập trong bài thi. .................................................................. 109 
+Hình 41. Giao diện chi tiết bài tập trong bài thi. ................................................................... 109 
+Hình 42. Giao diện tạo bài tập mới. ...................................................................................... 110 
+Hình 43. Giao diện quản lý câu hỏi trong mỗi bài tập........................................................... 110 
+Hình 44. Giao diện tạo câu hỏi cho mỗi bài tập. ................................................................... 111 
+Hình 45. Giao diện chi tiết câu hỏi. ....................................................................................... 111 
+Hình 46. Giao diện các gói khóa học. ................................................................................... 112 
+Hình 47. Giao diện thanh toán. .............................................................................................. 112 
+Hình 48. Giao diện thông tin học sinh. .................................................................................. 113 
+Hình 49. Giao diện các chức năng của học sinh. ................................................................... 113 
+Hình 50. Giao diện các khóa học. .......................................................................................... 114 
+Hình 51. Giao diện các bài thi. .............................................................................................. 114 
+Hình 52. Giao diện chứng chỉ. ............................................................................................... 115 
+Hình 53. Giao diện thời khóa biểu. ....................................................................................... 115 
+Hình 54. Giao diện AI Assistant. ........................................................................................... 116 
+Hình 55. Giao diện học khóa học. ......................................................................................... 116 
+Hình 56. Giao diện học phần học. ......................................................................................... 117 
+Hình 57. Giao diện học bài học. ............................................................................................ 117 
+Hình 58. Giao diện làm bài thi. ............................................................................................. 118 
+Hình 59. Giao diện kết quả bài thi. ........................................................................................ 118 
+Hình 60. Giao diện quản lý bài viết cho giáo viên. ............................................................... 119 
+Hình 61. Giao diện chấm điểm của giáo viên........................................................................ 119 
+Hình B.1. Biểu đồ tuần tự chức năng xem chi tiết danh mục bài viết (quản trị viên). .......... 140 
+Hình B.2. Biểu đồ tuần tự chức năng tạo danh mục bài viết (quản trị viên). ........................ 141 
+Hình B.3. Biểu đồ tuần tự chức năng xem chi tiết bài viết (quản trị viên). ........................... 142 
+Hình B.4. Biểu đồ tuần tự chức năng tạo bài viết (quản trị viên). ......................................... 143 
+Hình B.5. Biểu đồ tuần tự chức năng xem chi tiết danh mục khóa học (quản trị viên). ....... 144 
+Hình B.6. Biểu đồ tuần tự chức năng tạo danh mục khóa học (quản trị viên). ..................... 144 
+Hình B.7. Biểu đồ tuần tự chức năng xem chi tiết mã giảm giá (quản trị viên). ................... 145 
+Hình B.8. Biểu đồ tuần tự chức năng tạo mã giảm giá (quản trị viên). ................................. 146 
+Hình B.9. Biểu đồ tuần tự chức năng xem chi tiết combo khóa học(quản trị viên). ............. 147 
+Hình B.10. Biểu đồ tuần tự chức năng tạo combo khóa học (quản trị viên). ........................ 147 
+
+=== PDF PAGE 14 ===
+ 
+14 
+Hình B.11. Biểu đồ tuần tự chức năng xem chi tiết đơn khóa học (quản trị viên). ............... 148 
+Hình B.12. Biểu đồ tuần tự chức năng cập nhật trạng thái đơn khóa học (quản trị viên). .... 149 
+Hình B.13. Biểu đồ tuần tự chức năng học sinh xem chứng chỉ. .......................................... 149 
+Hình B.14. Biểu đồ tuần tự chức năng học sinh xem thời khóa biểu. ................................... 150 
+Hình B.15. Biểu đồ tuần tự chức năng học sinh tạo thời khóa biểu. ..................................... 150 
+Hình B.16. Biểu đồ tuần tự chức năng học sinh xem bài viết. .............................................. 151 
+Hình B.17. Biểu đồ tsuần tự chức năng giáo viên xem bài viết. ........................................... 152 
+Hình B.18. Biểu đồ tuần tự chức năng giáo viên tạo bài viết. ............................................... 152 
+Hình B.19. Biểu đồ tuần tự chức năng giáo viên xem bài thi đã chấm. ................................ 153 
+ 
+ 
+ 
+
+=== PDF PAGE 15 ===
+ 
+15 
+CHƯƠNG 1. GIỚI THIỆU ĐỀ TÀI 
+1.1. Lý do chọn đề tài 
+Trong bối cảnh toàn cầu hóa, chứng chỉ IELTS đã trở thành một yêu cầu thiết yếu cho 
+mục đích du học, định cư, và là tiêu chuẩn vàng để đánh giá năng lực tiếng Anh trong môi 
+trường học thuật và công việc. Nhu cầu luyện thi IELTS tại Việt Nam vì thế tăng vọt trong 
+những năm gần đây. 
+Tuy nhiên, các phương pháp học truyền thống tại các trung tâm ngoại ngữ thường đi 
+kèm với chi phí cao, thời gian học cố định và thiếu sự linh hoạt. Mặt khác, các nền tảng học 
+trực tuyến hiện có tuy đã giải quyết được vấn đề thời gian nhưng thường yếu ở khâu tương tác 
+và cá nhân hóa. Đặc biệt, hai kỹ năng khó nhất là Writing và Speaking đòi hỏi sự phản hồi liên 
+tục, chi tiết từ người có chuyên môn, điều mà các hệ thống tự học truyền thống không thể cung 
+cấp tức thời và 24/7. 
+Sự phát triển vượt bậc của công nghệ trí tuệ nhân tạo, đặc biệt là trong lĩnh vực xử lý 
+ngôn ngữ tự nhiên và nhận diện giọng nói, mở ra một giải pháp đột phá. AI có khả năng phân 
+tích, chấm điểm bài viết và phát âm một cách nhanh chóng, khách quan, đồng thời cung cấp 
+phản hồi chi tiết giúp người học nhận ra lỗi sai và cải thiện. 
+Chính vì vậy, đề tài "Xây dựng hệ thống học và luyện thi IELTS trực tuyến tích hợp AI" 
+được chọn lựa nhằm giải quyết những bất cập của các phương pháp hiện tại. Mục tiêu của đề 
+tài là xây dựng một nền tảng E-learning toàn diện, không chỉ cung cấp tài liệu và bài giảng, mà 
+còn ứng dụng AI để trở thành một trợ lý ảo thông minh, giúp người học ôn luyện hiệu quả, linh 
+hoạt và tiết kiệm chi phí. 
+1.2. Đối tượng nghiên cứu và phạm vi nghiên cứu: 
+Đối tượng nghiên cứu: 
+Đề tài tập trung nghiên cứu Quá trình học tập và các phương pháp luyện thi chứng chỉ 
+IELTS cho bốn kỹ năng Listening, Speaking, Reading, Writing. Song song đó, nghiên cứu các 
+công nghệ Trí tuệ Nhân tạo ứng dụng trong giáo dục, bao gồm công nghệ nhận diện và phân 
+tích giọng nói để chấm điểm phát âm, độ trôi chảy, và công nghệ xử lý ngôn ngữ tự nhiên để 
+phân tích, chấm điểm, gợi ý cải thiện bài luận. Cuối cùng, nghiên cứu quy trình thiết kế và xây 
+dựng một hệ thống E-learning hoàn chỉnh. 
+Phạm vi nghiên cứu: 
+Về chức năng, hệ thống tập trung vào việc xây dựng các mô-đun cốt lõi phục vụ 4 nhóm 
+đối tượng chính. Khách có thể đăng ký, đăng nhập, xem giới thiệu, và kiểm tra trình độ đầu vào 
+miễn phí. Học sinh được phép học tập theo lộ trình, làm bài kiểm tra, thực hành 4 kỹ năng, nhận 
+
+=== PDF PAGE 16 ===
+ 
+16 
+chấm điểm và phản hồi từ AI cho Writing/Speaking, tương tác trên diễn đàn, và quản lý tiến độ 
+cá nhân. Giáo viên có nhiệm vụ quản lý nội dung bài giảng, tạo đề thi, chấm điểm thủ công và 
+tương tác với học viên. Cuối cùng, quản trị viên sẽ quản lý người dùng, khóa học, tài chính và 
+xem báo cáo thống kê. 
+Về công nghệ, đề tài tập trung thiết kế, xây dựng ứng dụng web và tích hợp các mô hình 
+AI có sẵn thông qua API hoặc thư viện để xử lý các tác vụ chấm điểm, thay vì đi sâu vào nghiên 
+cứu và phát triển một mô hình AI mới từ đầu. 
+Đề tài giới hạn trong việc mô phỏng các dạng bài thi chuẩn IELTS và cung cấp môi 
+trường luyện tập, không bao gồm việc tổ chức thi và cấp chứng chỉ IELTS thật. 
+1.3. Kết quả dự kiến 
+Khi hoàn thành, đề tài sẽ cung cấp một hệ thống website học và luyện thi IELTS trực 
+tuyến hoàn chỉnh, cho phép người dùng đăng ký, học tập, làm bài thi thử và quản lý tiến độ. Hệ 
+thống sẽ tích hợp thành công các tính năng AI cốt lõi như chấm điểm và cung cấp phản hồi tự 
+động cho kỹ năng Writing chấm ngữ pháp, từ vựng, cấu trúc và chấm điểm, phân tích phát âm, 
+độ trôi chảy cho kỹ năng Speaking. Ngoài ra, AI sẽ gợi ý lộ trình học và nội dung ôn luyện phù 
+hợp dựa trên kết quả đầu vào và tiến độ của học viên. 
+Bên cạnh đó, đề tài cũng cung cấp hệ thống quản lý nội dung cho giáo viên và quản trị 
+viên, cho phép dễ dàng cập nhật bài giảng, tài liệu, đề thi và quản lý người dùng. Một kho tài 
+liệu và bài thi mẫu sẽ được xây dựng, cung cấp một bộ sưu tập các bài giảng, bài tập và đề thi 
+mô phỏng bám sát cấu trúc đề thi IELTS thực tế. Cuối cùng, sản phẩm sẽ có báo cáo phân tích 
+và thiết kế hệ thống, tài liệu chi tiết mô tả quy trình phân tích yêu cầu, thiết kế kiến trúc, thiết 
+kế cơ sở dữ liệu và các sơ đồ use case, class, sequence của hệ thống. 
+1.4. Kết cấu của báo cáo 
+Nội dung báo cáo dự kiến được chia thành 6 chương: 
+Chương 1: Giới thiệu đề tài 
+Chương này trình bày lý do lựa chọn đề tài, bối cảnh thực tiễn dẫn đến nhu cầu xây 
+dựng hệ thống luyện thi IELTS trực tuyến tích hợp AI, đồng thời xác định rõ mục tiêu nghiên 
+cứu, phạm vi triển khai và đối tượng hướng tới. Nội dung chương giúp định hướng tổng thể cho 
+đề tài và làm rõ những kết quả kỳ vọng khi hệ thống được xây dựng hoàn thiện. 
+Chương 2: Cơ sở lý thuyết 
+Chương này cung cấp nền tảng lý thuyết phục vụ quá trình phát triển hệ thống. Nội dung 
+bao gồm tổng quan về chứng chỉ IELTS và các phương pháp luyện thi hiện nay, giới thiệu mô 
+hình E-learning và các công nghệ hỗ trợ học trực tuyến, cũng như các công nghệ AI được lựa 
+
+=== PDF PAGE 17 ===
+ 
+17 
+chọn tích hợp vào hệ thống như nhận dạng giọng nói, xử lý ngôn ngữ tự nhiên, cơ chế streaming 
+video và hạ tầng lưu trữ dữ liệu. 
+Chương 3: Đánh giá và lựa chọn mô hình AI 
+Chương này tập trung phân tích các mô hình AI phù hợp với yêu cầu của hệ thống 
+chatbot luyện thi IELTS. Nhóm tiến hành đánh giá hiệu quả của từng mô hình về chất lượng 
+phản hồi, tốc độ xử lý và yêu cầu tài nguyên, từ đó lựa chọn mô hình tối ưu để triển khai. Kiến 
+trúc xử lý thoại và văn bản cũng được trình bày nhằm làm rõ quy trình chấm điểm Speaking và 
+Writing tự động dựa trên AI. 
+Chương 4: Phân tích yêu cầu và thiết kế hệ thống 
+Chương này mô tả chi tiết các yêu cầu chức năng và phi chức năng của hệ thống, các 
+tác nhân tham gia và luồng nghiệp vụ tương ứng. Nội dung trình bày các sơ đồ phân tích như 
+sơ đồ ca sử dụng, sơ đồ lớp và sơ đồ tuần tự để mô hình hóa hoạt động của hệ thống. Bên cạnh 
+đó là thiết kế kiến trúc tổng thể, thiết kế cơ sở dữ liệu và mô tả cấu trúc các mô-đun nhằm bảo 
+đảm hệ thống được xây dựng mạch lạc, dễ mở rộng và duy trì. 
+Chương 5: Cài đặt và kiểm thử hệ thống 
+Chương này trình bày môi trường và công nghệ được sử dụng để triển khai hệ thống, 
+mô tả quá trình hiện thực các chức năng chính, tích hợp AI và xử lý dữ liệu. Nội dung kiểm thử 
+bao gồm kiểm thử chức năng, quy trình xác thực kết quả chấm điểm Writing và Speaking, đánh 
+giá hiệu năng và trải nghiệm người dùng. Các kết quả thử nghiệm được tổng hợp để minh chứng 
+khả năng vận hành của hệ thống. 
+Chương 6: Kết luận và hướng phát triển 
+Chương cuối cùng tổng kết các kết quả đạt được của đề tài và đánh giá mức độ hoàn 
+thành so với mục tiêu đặt ra ban đầu. Ngoài ra, chương cũng nêu các hạn chế còn tồn tại và đề 
+xuất những hướng phát triển trong tương lai nhằm hoàn thiện hệ thống hơn về mặt công nghệ, 
+chức năng và trải nghiệm người dùng. 
+ 
+ 
+
+=== PDF PAGE 18 ===
+ 
+18 
+CHƯƠNG 2. CƠ SỞ LÝ THUYẾT 
+Chương này trình bày tổng quan về các công nghệ, nền tảng và dịch vụ được lựa chọn 
+để xây dựng và triển khai "Hệ thống học và luyện thi IELTS trực tuyến tích hợp AI". Việc lựa 
+chọn này dựa trên các tiêu chí về hiệu năng, tính bảo mật, khả năng mở rộng, và sự phù hợp với 
+các yêu cầu đặt ra. 
+2.1. Công nghệ AI 
+2.1.1. Mô hình ngôn ngữ lớn LLM 
+2.1.1.1. Giới thiệu 
+Mô hình ngôn ngữ lớn là lớp mô hình AI hiện đại được huấn luyện với dữ liệu văn bản 
+quy mô lớn nhằm hiểu và sinh ngôn ngữ tự nhiên giống con người. LLM [19] sử dụng kiến trúc 
+Transformer [18] với cơ chế tự chú ý để phân tích mối quan hệ ngữ nghĩa giữa các từ và câu, 
+từ đó tạo phản hồi có tính logic và phù hợp với ngữ cảnh hội thoại. 
+Trong hệ thống, LLM đóng vai trò nền tảng cho chatbot, xử lý yêu cầu từ người học, hỗ 
+trợ giải đáp thắc mắc và thực hiện phản hồi chấm điểm hoặc hướng dẫn luyện tập. 
+2.1.1.2. Kiến trúc và nguyên lý hoạt động 
+LLM hoạt động dựa trên cơ chế dự đoán xác suất của từ tiếp theo trong chuỗi văn bản. 
+Kiến trúc chính bao gồm các lớp embedding, self-attention, feed-forward và normalization. Dữ 
+liệu đầu vào được mã hóa thành vector ngữ nghĩa, xử lý qua mạng nơ-ron nhiều lớp, sau đó 
+sinh câu trả lời bằng cách so khớp xác suất theo ngữ cảnh. 
+2.1.1.3. Lý do sử dụng 
+LLM sở hữu khả năng hiểu ngôn ngữ linh hoạt, phù hợp cho các yêu cầu giao tiếp đa 
+dạng trong hệ thống, đặc biệt là xử lý câu hỏi mở, chấm bài viết và phản hồi tự nhiên theo phong 
+cách hội thoại. LLM có thể tích hợp trực tiếp thông qua API hoặc triển khai nội bộ bằng các 
+mô hình mã nguồn mở, giúp tối ưu chi phí vận hành. 
+2.1.2. Cơ chế truy xuất tri thức RAG 
+2.1.2.1. Giới thiệu 
+RAG [10], [13] là phương pháp kết hợp mô hình ngôn ngữ với cơ chế tìm kiếm tri thức 
+nhằm giảm hiện tượng trả lời suy đoán và cải thiện độ chính xác. Khi người dùng gửi yêu cầu, 
+hệ thống truy xuất các tài liệu phù hợp và bổ sung vào ngữ cảnh để LLM sinh phản hồi tin cậy 
+hơn. 
+2.1.2.2. Thành phần triển khai 
+
+=== PDF PAGE 19 ===
+ 
+19 
+Trong đề tài, việc triển khai RAG được thực hiện bởi: 
+● Milvus [16] làm cơ sở dữ liệu vector lưu trữ embedding tri thức. 
+● BGE-M3 [17] làm mô hình embedding giúp mã hóa tài liệu thành vector ngữ nghĩa. 
+Dữ liệu được chuẩn hóa, chia thành các đoạn nhỏ và mã hóa trước khi lưu trữ. Khi truy 
+vấn, embedding của câu hỏi được sử dụng để tra cứu những tài liệu liên quan nhất, từ đó cung 
+cấp ngữ cảnh cho LLM tạo phản hồi. 
+2.1.2.3. Lý do sử dụng 
+RAG giúp cập nhật tri thức thường xuyên mà không cần huấn luyện lại mô hình, tăng 
+độ tin cậy của phản hồi, đặc biệt trong các câu hỏi yêu cầu thông tin chính xác hoặc nội dung 
+thuộc miền chuyên biệt. 
+2.1.3. Fine-tuning mô hình AI 
+Để nâng cao chất lượng phản hồi và phù hợp với miền tri thức của hệ thống, mô hình 
+LLM được tinh chỉnh lại bằng phương pháp fine-tuning [9] hiệu quả về tham số. Phương pháp 
+này giúp mô hình thích nghi với dữ liệu chuyên biệt, cải thiện độ chính xác và giảm phản hồi 
+chung chung mà không yêu cầu tài nguyên tính toán lớn. 
+2.1.4. Tích hợp sử dụng Google Gemini, Whisper 
+2.1.4.1. OpenAI Whisper 
+Whisper [7] là một mô hình nhận dạng giọng nói tự động tiên tiến được phát triển bởi 
+OpenAI. Nó được huấn luyện trên một tập dữ liệu lớn và đa dạng, cho phép đạt độ chính xác 
+rất cao trong việc chuyển đổi giọng nói từ nhiều ngôn ngữ thành văn bản. 
+Ứng dụng trong dự án: Chấm kỹ năng Speaking: Khi học viên thực hiện bài thi nói và 
+nộp file ghi âm, hệ thống sẽ sử dụng Whisper để chuyển đổi file âm thanh đó thành một đoạn 
+văn bản chính xác. Đây là bước đầu vào quan trọng để AI có thể phân tích nội dung. 
+2.1.4.2. Google Gemini 
+Gemini [8] là một họ mô hình ngôn ngữ lớn đa phương thức tiên tiến nhất của Google. 
+Nó có khả năng hiểu và xử lý không chỉ văn bản mà còn cả âm thanh, hình ảnh và video. 
+Ứng dụng trong dự án: 
+● Chấm kỹ năng Writing: Học viên nộp bài luận. Hệ thống sẽ gửi bài luận này dưới dạng 
+text đến Gemini API với một bộ prompt được thiết kế đặc biệt. Prompt này sẽ yêu cầu 
+Gemini đóng vai một giám khảo IELTS, phân tích bài viết dựa trên 4 tiêu chí: Mức độ 
+hoàn thành yêu cầu đề bài; tính mạch lạc, liên kết trong bài viết; vốn từ vựng sử dụng; 
+
+=== PDF PAGE 20 ===
+ 
+20 
+sự đa dạng cấu trúc ngữ pháp. Sau đó đưa ra điểm số ước tính và cung cấp phản hồi chi 
+tiết bằng cách chỉ ra lỗi sai, gợi ý cách cải thiện. 
+● Chấm kỹ năng Speaking: Sau khi có transcript từ Whisper, hệ thống sẽ gửi transcript 
+này đến Gemini, yêu cầu phân tích các tiêu chí như độ trôi chảy, vốn từ vựng sử dụng, 
+sự đa dạng cấu trúc ngữ pháp. 
+Sự kết hợp Whisper + Gemini tạo nên một quy trình tự động hóa mạnh mẽ để chấm 
+điểm hai kỹ năng khó nhất là Nói và Viết. 
+2.2. Công nghệ sử dụng phía Backend 
+2.2.1. Xây dựng API phía máy chủ với NestJS 
+NestJS [2] là một framework Node.js mã nguồn mở, tiến bộ để xây dựng các ứng dụng 
+phía máy chủ hiệu quả, đáng tin cậy và có khả năng mở rộng. NestJS sử dụng TypeScript làm 
+ngôn ngữ chính và được xây dựng dựa trên kiến trúc của Express hoặc Fastify, đồng thời lấy 
+cảm hứng mạnh mẽ từ Angular. 
+Các đặc điểm nổi bật của NestJS bao gồm: 
+● Kiến trúc Module hóa: Toàn bộ ứng dụng được chia thành các module, mỗi module có 
+trách nhiệm rõ ràng (ví dụ: UserModule, CourseModule, PaymentModule). Điều này 
+giúp tăng khả năng bảo trì và tái sử dụng code. 
+● Dependency Injection: NestJS có một hệ thống DI mạnh mẽ, giúp quản lý các provider 
+và giảm sự phụ thuộc cứng giữa các thành phần. 
+● Hỗ trợ TypeScript: Tận dụng lợi ích của việc kiểm tra static type-checking, giúp giảm 
+thiểu lỗi và cải thiện trải nghiệm lập trình. 
+● Tích hợp mạnh mẽ: Dễ dàng tích hợp với các công nghệ khác như TypeORM cho cơ sở 
+dữ liệu, GraphQL, WebSockets, và các hệ thống message queue. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+=== PDF PAGE 21 ===
+ 
+21 
+2.2.2. Tối ưu load video với HLS 
+Hình 1. Cách HLS hoạt động. 
+HLS [14] là một giao thức streaming video dựa trên HTTP có khả năng thích ứng hay 
+còn gọi là adaptive bitrate. Nó hoạt động bằng cách chia file video lớn thành nhiều đoạn segment 
+nhỏ và tạo ra một file manifest .m3u8 để chỉ dẫn trình phát player tải các đoạn này. 
+Lý do lựa chọn: 
+● Streaming thích ứng: Vấn đề lớn nhất của việc phát video trực tuyến là chất lượng mạng 
+của người dùng không ổn định. HLS cho phép trình phát tự động chuyển đổi giữa các 
+chất lượng video, ví dụ: 480p, 720p, 1080p dựa trên tốc độ mạng hiện tại. Điều này đảm 
+bảo học viên có thể xem bài giảng một cách liên tục, không bị giật, lag buffering. 
+● Tải video nhanh: Thay vì phải chờ tải toàn bộ file video có thể nặng vài GB, trình phát 
+chỉ cần tải đoạn video đầu tiên là có thể bắt đầu phát ngay lập tức. 
+● Bảo mật: HLS hỗ trợ mã hóa cho các đoạn video, giúp bảo vệ nội dung bài giảng, chống 
+tải lén một yêu cầu quan trọng cho các khóa học trả phí. 
+● Triển khai: Backend NestJS sẽ có một tác vụ job để tự động chuyển đổi transcode file 
+video gốc MP4 được giáo viên upload lên MinIO sang định dạng HLS với nhiều file .ts 
+và 1 file .m3u8. 
+2.2.3. Tích hợp sử dụng thanh toán bằng Stripe 
+Stripe [15] là một cổng thanh toán quốc tế phổ biến, hỗ trợ thẻ Visa, Mastercard và 
+nhiều phương thức thanh toán trực tuyến khác. Stripe cung cấp API mạnh mẽ để tích hợp trực 
+tiếp vào ứng dụng web, đồng thời bảo đảm các tiêu chuẩn an toàn như PCI-DSS, giúp hệ thống 
+xử lý giao dịch một cách đáng tin cậy mà không cần lưu trữ thông tin thẻ trên máy chủ. 
+Stripe được lựa chọn vì khả năng triển khai linh hoạt, hỗ trợ thanh toán quốc tế cho học 
+viên ở nhiều quốc gia, đồng thời đáp ứng yêu cầu bảo mật trong quá trình giao dịch. Khi thanh 
+
+=== PDF PAGE 22 ===
+ 
+22 
+toán diễn ra, hệ thống không cần tự xử lý thông tin thẻ mà chỉ sử dụng token do Stripe tạo ra, 
+đảm bảo an toàn và tuân thủ các quy chuẩn bảo mật quốc tế. 
+Bên cạnh đó, Stripe hỗ trợ Webhook giúp tự động cập nhật trạng thái giao dịch. Khi 
+thanh toán thành công, Stripe gửi thông báo đến API backend NestJS, và hệ thống sẽ tự động 
+kích hoạt khóa học cho học viên mà không cần thao tác thủ công từ phía quản trị. Điều này giúp 
+quy trình thanh toán diễn ra tự động, hạn chế sai sót và nâng cao trải nghiệm người dùng. 
+2.3. Công nghệ sử dụng phía Frontend 
+Next.js [1] là một framework React mã nguồn mở, được phát triển bởi Vercel, cung cấp 
+các công cụ và quy ước để xây dựng các ứng dụng web React hiệu năng cao. Nó cho phép phát 
+triển ứng dụng với nhiều cơ chế render khác nhau. 
+Các tính năng chính: 
+● Server-Side Rendering: Render trang trên máy chủ tại mỗi yêu cầu, giúp cải thiện hiệu 
+suất ban đầu và rất quan trọng cho SEO. 
+● Static Site Generation: Render trang thành file HTML tĩnh tại thời điểm build, mang lại 
+tốc độ tải trang nhanh nhất. 
+● Client-Side Rendering: Hoạt động như một ứng dụng React SPA truyền thống. 
+● File-based Routing: Tự động tạo route dựa trên cấu trúc thư mục, đơn giản hóa việc 
+quản lý các trang. 
+
+=== PDF PAGE 23 ===
+ 
+23 
+2.4. Hệ quản trị dữ liệu và lưu trữ 
+2.4.1. Hệ quản trị cơ sở dữ liệu Postgres 
+Hình 2. Kiến trúc của cơ sở dữ liệu Postgres. 
+PostgreSQL [3] là một hệ quản trị cơ sở dữ liệu quan hệ mã nguồn mở, mạnh mẽ và tiên 
+tiến. Nó nổi tiếng về độ tin cậy, tính toàn vẹn dữ liệu và khả năng xử lý các workload phức tạp. 
+Postgres hỗ trợ đầy đủ các tính năng ACID và có khả năng xử lý đồng thời cao thông 
+qua cơ chế Multi-Version Concurrency Control. 
+Lý do lựa chọn: 
+● Tính toàn vẹn dữ liệu: Hệ thống IELTS quản lý thông tin nhạy cảm như tài khoản người 
+dùng, tiến độ học tập, điểm số và lịch sử thanh toán. Tính năng ACID của Postgres đảm 
+bảo rằng các giao dịch này luôn nhất quán và dữ liệu không bị mất mát hay sai lệch. 
+● Khả năng truy vấn phức tạp: Cần thực hiện các truy vấn phức tạp để thống kê tiến độ 
+học viên, phân tích điểm mạnh/yếu, và tạo báo cáo cho Admin. Postgres vượt trội trong 
+việc xử lý các câu lệnh SQL JOIN và các hàm phân tích phức tạp. 
+● Hỗ trợ kiểu dữ liệu JSONB: Postgres cho phép lưu trữ và truy vấn dữ liệu JSON một 
+cách hiệu quả. Điều này rất hữu ích để lưu các kết quả chấm điểm chi tiết từ AI (ví dụ: 
+
+=== PDF PAGE 24 ===
+ 
+24 
+một object JSON chứa lỗi ngữ pháp, từ vựng) mà không cần định nghĩa một schema 
+cứng nhắc. 
+2.4.2. Hệ quản trị cơ sở phân tán trong bộ nhớ Redis 
+Hình 3. Cách redis thường lưu bộ nhớ đệm. 
+Redis [4] là một kho lưu trữ cấu trúc dữ liệu trong bộ nhớ in-memory tốc độ cao, được 
+sử dụng làm cơ sở dữ liệu, bộ đệm và message broker. 
+Lý do lựa chọn: 
+● Caching: Đây là vai trò chính của Redis trong dự án. Các dữ liệu ít thay đổi nhưng được 
+truy cập thường xuyên như thông tin khóa học, danh sách bài giảng, hồ sơ giáo viên sẽ 
+được cache lại trong Redis. Khi người dùng yêu cầu, hệ thống sẽ đọc từ Redis trong 
+RAM thay vì truy vấn PostgreSQL trên đĩa cứng, giúp giảm độ trễ API xuống mức tối 
+thiểu. 
+● Quản lý phiên: Lưu trữ thông tin phiên đăng nhập của người dùng, giúp việc xác thực 
+diễn ra nhanh chóng. 
+● Rate Limiting: Giới hạn số lượng yêu cầu API, đặc biệt là các API tốn kém như gọi đến 
+AI, để tránh lạm dụng và kiểm soát chi phí. 
+2.4.3. Lưu trữ object storage với MinIO 
+MinIO [5] là một hệ thống lưu trữ object storage hiệu suất cao, tương thích với API của 
+Amazon S3 và được thiết kế để triển khai trên môi trường private cloud, self-hosted. 
+Lý do lựa chọn: 
+
+=== PDF PAGE 25 ===
+ 
+25 
+● Lưu trữ file dung lượng lớn: Cơ sở dữ liệu quan hệ Postgres không được thiết kế để lưu 
+trữ các file nhị phân lớn. Hệ thống IELTS cần lưu trữ hàng nghìn video bài giảng, file 
+âm thanh Listening, tài liệu PDF, và các file ghi âm Speaking do học viên nộp lên. 
+● Tách biệt lưu trữ: MinIO giúp tách biệt việc lưu trữ các file media unstructured data ra 
+khỏi cơ sở dữ liệu chính structured data. 
+● Tương thích S3: Sử dụng API chuẩn S3 giúp việc lập trình một số tác vụ 
+upload/download file trở nên đơn giản. Nếu trong tương lai muốn chuyển đổi sang dịch 
+vụ cloud như AWS S3, Google Cloud Storage thì việc thay đổi sẽ rất dễ dàng. 
+● Self-hosted: Phù hợp với quy mô đồ án, cho phép toàn quyền kiểm soát dữ liệu và tiết 
+kiệm chi phí so với việc sử dụng dịch vụ cloud ngay từ đầu. 
+2.5. Kết chương 
+Chương 2 đã trình bày cơ sở lý thuyết và tổng quan các công nghệ cốt lõi được lựa chọn 
+để xây dựng hệ thống học và luyện thi IELTS trực tuyến tích hợp AI. Nội dung chương tập 
+trung làm rõ vai trò của các công nghệ trí tuệ nhân tạo, đặc biệt là mô hình ngôn ngữ lớn LLM, 
+cơ chế truy xuất tri thức RAG, kỹ thuật fine-tuning, cũng như sự kết hợp giữa Whisper và 
+Google Gemini trong việc tự động hóa chấm điểm các kỹ năng Speaking và Writing. 
+Bên cạnh đó, chương cũng giới thiệu các công nghệ triển khai hệ thống phía máy chủ 
+với framework NestJS, giải pháp tối ưu truyền phát video bằng giao thức HLS, cơ chế tích hợp 
+thanh toán trực tuyến thông qua Stripe, và các công nghệ phía giao diện người dùng với Next.js. 
+Các giải pháp này được lựa chọn nhằm đảm bảo hệ thống hoạt động ổn định, có khả năng mở 
+rộng và đáp ứng tốt yêu cầu về hiệu năng cũng như trải nghiệm người dùng. 
+Ngoài ra, chương đã trình bày các giải pháp quản trị dữ liệu và lưu trữ, bao gồm hệ quản 
+trị cơ sở dữ liệu PostgreSQL, hệ thống lưu trữ dữ liệu trong bộ nhớ Redis và giải pháp lưu trữ 
+file qua MinIO. Việc kết hợp các công nghệ này giúp hệ thống quản lý hiệu quả cả dữ liệu có 
+cấu trúc và dữ liệu đa phương tiện, đồng thời đảm bảo tính toàn vẹn, bảo mật và khả năng mở 
+rộng trong quá trình vận hành. 
+Những cơ sở lý thuyết và công nghệ được trình bày trong chương này là nền tảng quan 
+trọng cho việc phân tích, thiết kế kiến trúc hệ thống và triển khai các chức năng chính. Trên cơ 
+sở đó, chương tiếp theo sẽ tập trung vào việc phân tích yêu cầu và thiết kế hệ thống, làm rõ cách 
+các công nghệ đã lựa chọn được áp dụng cụ thể vào bài toán xây dựng hệ thống học và luyện 
+thi IELTS trực tuyến tích hợp AI. 
+ 
+ 
+
+=== PDF PAGE 26 ===
+ 
+26 
+CHƯƠNG 3. ĐÁNH GIÁ VÀ LỰA CHỌN MÔ 
+HÌNH AI 
+3.1 Đánh giá các mô hình cho chatbot 
+Trong phạm vi đề tài, nhóm tiến hành đánh giá thử nghiệm một số mô hình ngôn ngữ 
+lớn LLM mã nguồn mở có khả năng triển khai cục bộ, tập trung vào các tiêu chí: chất lượng 
+tiếng Việt, khả năng suy luận, yêu cầu tài nguyên phần cứng, tốc độ phản hồi và mức độ phù 
+hợp cho chatbot thực tế. 
+Bốn mô hình đại diện mà nhóm thử nghiệm thực tế được lựa chọn gồm: DeepSeek-R1-
+Distill-Qwen-7B [22], Llama-2-7B [23], Qwen2.5-7B-Instruct [24] và Qwen3-4B-Instruct-
+2507 [25]. Các mô hình đều thuộc phân khúc 4–7 tỷ tham số, phù hợp triển khai trên máy trạm 
+hoặc máy cá nhân có GPU dung lượng trung bình. 
+3.1.1 So sánh tổng quan các mô hình mà nhóm thử nghiệm 
+Mô hình 
+Số tham 
+số 
+Chất 
+lượng 
+ngôn ngữ 
+Khả 
+năng suy 
+luận 
+Yêu cầu 
+phần cứng 
+Tốc độ 
+phản hồi 
+Mức độ 
+phù hợp 
+chatbot 
+DeepSeek-R1-
+Distill-Qwen-
+7B 
+7B 
+Trung 
+bình 
+Tốt 
+GPU ≥ 
+12GB (hoặc 
+quant) 
+Trung 
+bình–chậm 
+Trung 
+bình 
+Llama-2-7B 
+7B 
+Trung 
+bình–thấp 
+Khá 
+GPU ≥ 
+12GB 
+Trung bình 
+Trung 
+bình 
+Qwen2.5-7B-
+Instruct 
+7B 
+Tốt 
+Khá–tốt 
+GPU ≥ 
+12GB 
+(GGUF) 
+Trung bình 
+Tốt 
+Qwen3-4B-
+Instruct-2507 
+4B 
+Tốt 
+Khá–tốt 
+GPU ≥ 
+8GB 
+Nhanh 
+Rất tốt 
+Bảng 1: Bảng so sánh thử nghiệm các model 
+3.1.2 Phân tích chi tiết từng mô hình 
+● DeepSeek-R1-Distill-Qwen-7B 
+DeepSeek-R1-Distill-Qwen-7B được tinh chỉnh từ mô hình DeepSeek-R1 với mục tiêu 
+giữ lại khả năng suy luận trong khi giảm kích thước. Mô hình thể hiện năng lực reasoning tương 
+đối tốt so với quy mô 7B tham số và hỗ trợ đa ngôn ngữ. 
+
+=== PDF PAGE 27 ===
+ 
+27 
+Tuy nhiên, do tập huấn luyện chủ yếu tập trung vào tiếng Anh và tiếng Trung, chất 
+lượng tiếng Việt chưa ổn định, đặc biệt với các câu hỏi phức tạp hoặc yêu cầu kiến thức chuyên 
+ngành. Ngoài ra, khi kích hoạt chế độ suy luận dài, thời gian phản hồi tăng đáng kể. Vì vậy, mô 
+hình phù hợp hơn cho nghiên cứu và thử nghiệm thay vì triển khai chatbot phục vụ người dùng 
+cuối. 
+● Llama-2-7b 
+Llama-2-7B là mô hình mã nguồn mở phổ biến, được cộng đồng sử dụng rộng rãi nhờ 
+tính ổn định và hệ sinh thái phong phú. Ưu điểm của mô hình là khả năng suy luận tương đối 
+chuẩn và mức độ an toàn trong phản hồi. 
+Tuy nhiên, chất lượng tiếng Việt của Llama-2-7B không theo kịp các mô hình thế hệ 
+mới, do hạn chế về dữ liệu huấn luyện đa ngôn ngữ. Các câu trả lời tiếng Việt đôi khi thiếu tự 
+nhiên và chưa sát ngữ cảnh. Vì vậy, mô hình phù hợp cho mục đích học tập, minh họa, nhưng 
+không phải lựa chọn tối ưu cho chatbot tiếng Việt. 
+● Qwen2.5-7B-Instruct 
+Qwen2.5-7B-Instruct là phiên bản nâng cấp với cải thiện rõ rệt về khả năng hội thoại và 
+xử lý ngôn ngữ tự nhiên. Trong quá trình thử nghiệm, mô hình cho phản hồi tiếng Việt mượt 
+mà, hiểu ngữ cảnh tốt và ít lỗi logic. 
+Mặc dù yêu cầu tài nguyên tương đương các mô hình 7B khác, Qwen2.5-7B đạt cân 
+bằng tốt giữa chất lượng và chi phí triển khai, đặc biệt khi sử dụng các định dạng tối ưu như 
+GGUF. Đây là lựa chọn phù hợp cho các hệ thống chatbot cần độ ổn định và chất lượng đầu ra 
+cao. 
+● Qwen3-4B-Instruct-2507 
+Qwen3-4B-Instruct-2507 thuộc thế hệ mới, được thiết kế theo hướng tối ưu đa ngôn 
+ngữ và hiệu suất. Dù chỉ có 4B tham số, mô hình vẫn cho chất lượng tiếng Việt tốt, trong nhiều 
+trường hợp tương đương hoặc vượt Qwen2.5-7B. 
+Ưu điểm nổi bật của mô hình là tốc độ phản hồi nhanh, yêu cầu phần cứng thấp và chi 
+phí triển khai tối ưu, phù hợp với mục tiêu xây dựng chatbot cục bộ. Điều này giúp mô hình 
+đặc biệt phù hợp với bối cảnh đồ án và các hệ thống quy mô vừa và nhỏ. 
+
+=== PDF PAGE 28 ===
+ 
+28 
+3.1.3 Một số benchmark khác từ các bài báo 
+Hình 4. Bảng so sánh Qwen3 so với các model khác. 
+Ngoài các thử nghiệm nội bộ, nhóm tham khảo thêm kết quả đánh giá độc lập từ 
+Datacamp [11] và Qwen blogs [12]. Các benchmark này đánh giá khả năng suy luận, hiểu ngôn 
+ngữ tự nhiên và trả lời hội thoại của các mô hình ngôn ngữ lớn trên nhiều bộ dữ liệu chuẩn. 
+Trong Hình 4 có thể thấy Qwen3-4B-Instruct đạt kết quả tương đương hoặc cao hơn so 
+với một số mô hình 7B ở các tác vụ hội thoại tổng quát và hỗ trợ đa ngôn ngữ. Điều này cho 
+thấy mô hình có khả năng cân bằng tốt giữa hiệu năng và tài nguyên tính toán. 
+Đây là cơ sở quan trọng để nhóm lựa chọn Qwen3-4B làm nền tảng triển khai chatbot, 
+do mô hình vừa đáp ứng chất lượng phản hồi, vừa phù hợp với hạ tầng phần cứng hạn chế của 
+đề tài. 
+3.1.4 Kết luận lựa chọn mô hình 
+Từ bảng so sánh và phân tích chi tiết, nhóm nhận thấy Qwen3-4B-Instruct-2507 đáp 
+ứng tốt nhất các tiêu chí của đề tài, bao gồm chất lượng tiếng Việt, hiệu năng xử lý, tốc độ phản 
+hồi và khả năng triển khai trên hạ tầng hạn chế. Do đó, mô hình này được lựa chọn làm mô hình 
+chính cho hệ thống chatbot trong các chương tiếp theo. 
+3.2 Lựa chọn và triển khai mô hình 
+3.2.1 Lựa chọn mô hình cho hệ thống chatbot 
+Dựa trên kết quả đánh giá và so sánh ở Mục 3.1, nhóm lựa chọn Qwen3-4B-Instruct-
+2507 làm mô hình ngôn ngữ chính cho hệ thống chatbot. Mặc dù có số lượng tham số nhỏ hơn 
+
+=== PDF PAGE 29 ===
+ 
+29 
+so với các mô hình 7B, Qwen3-4B vẫn cho chất lượng phản hồi tiếng Việt tốt, khả năng suy 
+luận ổn định và tốc độ xử lý nhanh. 
+So với các mô hình được khảo sát, Qwen3-4B-Instruct-2507 có ưu thế rõ rệt về hiệu 
+năng trên phần cứng hạn chế, cho phép triển khai cục bộ mà không yêu cầu hạ tầng GPU dung 
+lượng lớn. Điều này phù hợp với mục tiêu của đề tài là xây dựng chatbot có thể hoạt động độc 
+lập, tiết kiệm chi phí và dễ mở rộng. 
+Bên cạnh đó, mô hình được fine-tune lại trên tập dữ liệu chuyên biệt của đề tài nhằm 
+cải thiện độ chính xác, tính nhất quán và mức độ phù hợp của phản hồi trong bối cảnh ứng dụng 
+thực tế. Việc fine-tune giúp mô hình thích nghi tốt hơn với miền tri thức cụ thể, đồng thời giảm 
+hiện tượng trả lời chung chung so với mô hình gốc. 
+3.2.2 Kiến trúc triển khai hệ thống chatbot 
+Hệ thống chatbot được thiết kế theo kiến trúc mô-đun, kết hợp giữa mô hình ngôn ngữ 
+đã fine-tune và cơ chế truy xuất tri thức nhằm nâng cao độ chính xác và khả năng trả lời theo 
+ngữ cảnh. 
+Hình 5. Kiến trúc hệ thống Chatbot. 
+3.2.3 Fine-tuning mô hình ngôn ngữ 
+Trong đề tài, nhóm tiến hành fine-tuning mô hình Qwen3-4B-Instruct-2507 nhằm tối 
+ưu mô hình cho bài toán trợ lý luyện thi IELTS. Phương pháp áp dụng là Parameter-Efficient 
+Fine-Tuning với LoRA [19] dựa trên thư viện Unsloth [20], giúp chỉ cập nhật một phần nhỏ 
+
+=== PDF PAGE 30 ===
+ 
+30 
+tham số thay vì toàn bộ mô hình. Cách tiếp cận này giúp giảm đáng kể chi phí huấn luyện nhưng 
+vẫn đảm bảo mô hình học được tri thức miền mới. Mô hình được fine-tuning ở trên nền tảng 
+kaggle notebook với GPU là T4x2. 
+3.2.3.1 Kiến trúc và thiết lập môi trường 
+● Framework huấn luyện: PyTorch + TRL + HuggingFace Transformers + Unsloth [20] 
+● Kỹ thuật tối ưu: 4-bit quantization khi nạp mô hình, Gradient checkpointing, LoRA 
+adapters [19] 
+● Precision: BF16 nếu GPU hỗ trợ và FP16 trong trường hợp còn lại 
+3.2.3.2 Dữ liệu huấn luyện 
+Dữ liệu được tổng hợp từ nhiều nguồn mở trên HuggingFace và tự tổng hợp lại các 
+nguồn trên mạng: 
+● Bộ dữ liệu IELTS Writing Task 2 Evaluation [26] 
+● Bộ dữ liệu hội thoại chatbot học thuật [27] 
+● Bộ dữ liệu IELTS Speaking Answer [28] 
+● Bộ dữ liệu IELTS Outline [29] 
+Trong đó mô hình được yêu cầu: Phân biệt giữa outline ngắn, full essay, giới hạn 100–
+500 từ tùy ngữ cảnh và sử dụng văn phong học thuật IELTS 
+3.2.3.3 Áp dụng LoRA 
+Các lớp được chèn LoRA [19] gồm: q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, 
+down_proj với tham số: r = 16, lora_alpha = 16, dropout = 0.5 
+
+=== PDF PAGE 31 ===
+ 
+31 
+ 
+Hình 6. Cấu hình fine-tuning mô hình với LoRa 
+3.2.3.4 Thông số huấn luyện 
+
+=== PDF PAGE 32 ===
+ 
+32 
+ 
+Hình 7. Thông số huấn luyện mô hình 
+3.2.3.5 Chuẩn bị cho triển khai 
+
+=== PDF PAGE 33 ===
+ 
+33 
+Sau khi fine-tune, mô hình LoRA [19] được: 
+● Merge vào backbone 
+● Chuyển sang định dạng GGUF 
+● Nén bằng Q4_K_M 
+● Triển khai bằng llama.cpp 
+giúp giảm dung lượng và tăng tốc suy luận trên GPU/CPU phổ thông. 
+3.2.4 Tích hợp cơ chế RAG với Milvus và BGE-M3 
+Để khắc phục hạn chế về kiến thức tĩnh của mô hình ngôn ngữ, hệ thống chatbot được 
+tích hợp cơ chế RAG. Trong kiến trúc này, Milvus [16] được sử dụng làm cơ sở dữ liệu vector 
+để lưu trữ các tài liệu tri thức, trong khi BGE-M3 [17] đóng vai trò mô hình tạo embedding. 
+BGE-M3 [17] là mô hình embedding đa ngôn ngữ, cho chất lượng biểu diễn ngữ nghĩa 
+tốt đối với tiếng Việt. Các tài liệu được tiền xử lý, chia nhỏ chunking và mã hóa thành vector 
+trước khi lưu trữ trong Milvus. Khi người dùng đặt câu hỏi, hệ thống sẽ thực hiện truy vấn 
+vector để tìm các đoạn văn bản liên quan nhất, từ đó bổ sung ngữ cảnh cho mô hình sinh câu 
+trả lời. 
+Cách tiếp cận này giúp chatbot: 
+● Giảm hiện tượng trả lời sai hoặc suy đoán không có cơ sở, 
+● Dễ dàng cập nhật tri thức mà không cần huấn luyện lại mô hình, 
+● Nâng cao độ tin cậy của câu trả lời trong các tình huống yêu cầu thông tin chính xác. 
+3.2.5 Kết quả fine-tuning mô hình 
+3.2.5.1 Kết quả huấn luyện 
+Hình 8. Ảnh kết quả huấn luyện mô hình 
+ 
+
+=== PDF PAGE 34 ===
+ 
+34 
+Ngoài ra nhóm còn thử nghiệm với đoạn prompts như sau để xem kết quả trước khi fine-
+tuning và sau khi fine-tuning của mô hình cho ra chất lượng như nào: 
+  
+Hình 9. Câu hỏi để thử nghiệm kết quả của mô hình 
+ 
+Hình 10. Câu trả lời của mô hình trước khi fine-tuning 
+ 
+Hình 11. Câu trả lời của mô hình sau khi fine-tuning 
+Kết quả cho thấy phản hồi: cụ thể hơn, ít chung chung, phù hợp ngữ cảnh học thuật 
+ 
+ 
+ 
+ 
+ 
+ 
+
+=== PDF PAGE 35 ===
+ 
+35 
+3.2.5.2 Kết quả sau khi công khai mô hình 
+ 
+Hình 12. Mô hình trên Huggingface 
+Trong tháng vừa rồi mô hình đã được 815 lượt tải và tổng lượt tải mô hình lên tới gần 
+6200 trong hơn 5 tháng triển khai từ những phiên bản đầu tiên 
+ 
+Hình 13. Tổng số lượt tải xuống trên Huggingface 
+Điều này cho thấy mô hình có tính ứng dụng thực tế và nhận được sự quan tâm lớn từ 
+cộng đồng. 
+
+=== PDF PAGE 36 ===
+ 
+36 
+3.3 Kết chương 
+Trong chương này, nhóm đã tiến hành khảo sát, phân tích và so sánh một số mô hình 
+ngôn ngữ lớn nhằm lựa chọn giải pháp phù hợp nhất cho hệ thống chatbot luyện thi IELTS. 
+Dựa trên các tiêu chí về chất lượng tiếng Việt, khả năng suy luận, hiệu năng xử lý và yêu cầu 
+tài nguyên, mô hình Qwen3-4B-Instruct-2507 được lựa chọn làm mô hình cốt lõi nhờ đạt được 
+sự cân bằng tối ưu giữa chất lượng phản hồi và chi phí triển khai. Sau đó, mô hình được fine-
+tuning trên bộ dữ liệu chuyên biệt của đề tài nhằm nâng cao mức độ phù hợp với bối cảnh ứng 
+dụng thực tế. 
+Song song với quá trình fine-tuning, hệ thống được tích hợp cơ chế RAG sử dụng Milvus 
+và BGE-M3 để bổ sung tri thức ngoài, qua đó giảm thiểu hiện tượng suy đoán thiếu căn cứ và 
+nâng cao độ chính xác của câu trả lời. Sự kết hợp giữa fine-tuning và RAG giúp chatbot vừa 
+duy trì tính tự nhiên trong hội thoại, vừa cung cấp các phản hồi giàu thông tin và đáng tin cậy. 
+Những kết quả đạt được trong chương 3 là nền tảng quan trọng cho các chương tiếp 
+theo, nơi hệ thống sẽ được phân tích yêu cầu, thiết kế kiến trúc và triển khai thực tế, đảm bảo 
+mô hình AI được tích hợp hài hòa và vận hành ổn định trong nền tảng học và luyện thi IELTS 
+trực tuyến. 
+ 
+ 
+
+=== PDF PAGE 37 ===
+ 
+37 
+CHƯƠNG 4. PHÂN TÍCH YÊU CẦU VÀ THIẾT 
+KẾ HỆ THỐNG 
+4.1 Tổng quan về nghiệp vụ 
+Hệ thống hướng tới bốn nhóm người dùng chính: khách truy cập, học viên, giáo viên và 
+quản trị viên. Mỗi nhóm đảm nhận một vai trò khác nhau trong quá trình vận hành và sử dụng 
+nền tảng, từ trải nghiệm ban đầu, tham gia học tập cho tới quản lý và phát triển nội dung. 
+4.1.1 Khách truy cập 
+Khách truy cập là những người lần đầu tiếp cận hệ thống. Họ có thể đăng ký hoặc đăng 
+nhập để chuyển sang vai trò học viên, nhưng ngay cả khi chưa tạo tài khoản, họ vẫn được phép 
+khám phá những phần nội dung công khai. Các trang giới thiệu, bài giảng mẫu hay demo đề thi 
+mô phỏng giúp họ có hình dung rõ hơn về khóa học. Ngoài ra, khách truy cập có thể tham gia 
+bài kiểm tra trình độ miễn phí, tìm đọc blog, tin tức hoặc xem thông tin chi tiết về khóa học và 
+học phí. Khi có thắc mắc, họ có thể liên hệ qua form hỗ trợ hoặc chatbot tích hợp. 
+4.1.2 Học viên  
+Sau khi đăng ký, người dùng trở thành học viên và có quyền truy cập đầy đủ vào các tài 
+nguyên của khóa học. Học viên có thể cập nhật hồ sơ cá nhân, bao gồm thông tin cơ bản và ảnh 
+đại diện. Trong quá trình học, họ được sử dụng toàn bộ nội dung bài giảng: video kèm phụ đề, 
+tốc độ xem linh hoạt, tài liệu PDF, slide và các hướng dẫn học tập. 
+Hệ thống cung cấp một bảng điều khiển giúp học viên theo dõi tiến độ của mình, bao 
+gồm điểm số, lịch sử làm bài. Học viên có thể ghi chú, đánh dấu nội dung quan trọng, làm bài 
+quiz hoặc các bài kiểm tra theo từng kỹ năng. Bài viết và bài nói có thể được chấm tự động 
+bằng AI, hoặc chấm thủ công bởi giáo viên khi cần. 
+Ngoài hoạt động học, học viên còn được tham gia diễn đàn để trao đổi với giáo viên và 
+các học viên khác, đánh giá bài giảng, gửi phản hồi về khóa học. Đối với các khóa học trả phí, 
+học viên có thể thanh toán trực tuyến và mở thêm các nội dung nâng cao. 
+4.1.3 Giáo viên  
+Giáo viên là người xây dựng nội dung học tập và đánh giá chất lượng của học viên. Hồ 
+sơ của giáo viên được công khai để học viên dễ dàng nhận diện. Họ có thể soạn bài giảng, tạo 
+bài tập hoặc đề kiểm tra, bao gồm cả dạng trắc nghiệm và tự luận. Hệ thống hỗ trợ AI giúp giáo 
+viên đề xuất câu hỏi hoặc tạo đề tự động, giúp tiết kiệm thời gian biên soạn. 
+Trong khâu chấm điểm, giáo viên có thể kết hợp việc chấm thủ công với các gợi ý đánh 
+giá từ AI để đưa ra phản hồi chi tiết hơn cho người học. Đồng thời, giáo viên thường xuyên cập 
+
+=== PDF PAGE 38 ===
+ 
+38 
+nhật tài liệu phù hợp với các thay đổi của kỳ thi IELTS và điều chỉnh nội dung dựa trên dữ liệu 
+phân tích về mức độ hiệu quả của bài học. Giáo viên cũng đóng vai trò tương tác cộng đồng, 
+trả lời câu hỏi, phản hồi bình luận và hỗ trợ quản lý các hoạt động trong diễn đàn. 
+4.1.4 Quản trị viên  
+Quản trị viên chịu trách nhiệm vận hành toàn bộ hệ thống. Họ quản lý tài khoản người 
+dùng bao gồm học viên và giáo viên, phân quyền và đảm bảo các vai trò được thực thi đúng. 
+Trong khía cạnh nội dung, admin là người phê duyệt khóa học mà giáo viên tạo, chỉnh sửa lộ 
+trình học và thiết lập các gói học miễn phí hoặc trả phí. 
+Quản trị viên cũng quản lý các tài liệu và đề thi mô phỏng, đảm bảo nội dung cập nhật 
+và phù hợp với chuẩn IELTS. Hệ thống cung cấp dashboard thống kê giúp admin theo dõi sự 
+phát triển của người dùng, hiệu quả của từng khóa học và xuất báo cáo định kỳ cho giáo viên 
+hoặc nhà quản lý. Ngoài ra, admin cũng phụ trách phối hợp xử lý các yêu cầu hỗ trợ, duy trì 
+các kênh hỗ trợ như email hoặc chatbot AI. 
+ 
+
+=== PDF PAGE 39 ===
+ 
+39 
+4.2 Phân tích yêu cầu chức năng 
+4.2.1 Tổng quan hệ thống 
+Hình 14. Sơ đồ usecase tổng quan. 
+4.2.2 Đặc tả Usecase 
+Bảng 2: Đặc tả trường hợp đăng ký  
+Tên trường hợp 
+Đăng ký 
+Mô tả 
+Trường hợp cho phép người dùng, học sinh đăng ký tài khoản 
+Tác nhân 
+Người dùng, học sinh 
+Điều kiện tiên 
+quyết 
+Người dùng, học sinh cần đăng ký tài khoản vào hệ thống 
+Kết quả sau 
+Người dùng, học sinh được cấp tài khoản thành công 
+Luồng sự kiện 
+chính 
+1. Người dùng, học sinh chọn chức năng đăng ký tài khoản 
+2. Hệ thống hiển thị form đăng ký 
+3. Người dùng, học sinh nhập họ tên, email, mật khẩu và ấn nút 
+đăng ký 
+4. Hệ thống kiểm tra tính hợp lệ và đầy đủ của các trường đã 
+được nhập 
+5. Đăng ký thành công, hệ thống chuyển sang màn hình đăng 
+nhập 
+Ngoại lệ 
+4a. Hệ thống thông báo lỗi “Vui lòng nhập đầy đủ các trường thông 
+
+=== PDF PAGE 40 ===
+ 
+40 
+tin đăng ký” nếu người dùng nhập thiếu thông tin 
+4b. Hệ thống thông báo lỗi “Sai định dạng email” nếu nhập không 
+đúng định dạng email 
+4c. Hệ thống thông báo lỗi cần nhập đúng mật khẩu với 8 ký tự, ký tự 
+đặc biệt và 1 ký tự số 
+4d. Hệ thống thông báo lỗi “Mật khẩu không trùng khớp” nếu nhập 
+xác nhận lại mật khẩu không khớp với mật khẩu 
+4e. Hệ thống thông báo lỗi “Email đã tồn tại” nếu email đã có trong 
+cơ sở dữ liệu 
+ 
+Bảng 3: Đặc tả trường hợp đăng nhập  
+Tên trường hợp 
+Đăng nhập 
+Mô tả 
+Trường hợp cho phép người dùng đăng nhập vào hệ thống 
+Tác nhân 
+Người dùng, quản trị viên, giáo viên, học sinh  
+Điều kiện tiên 
+quyết 
+Người dùng cần đăng nhập vào hệ thống 
+Kết quả sau 
+Người dùng đăng nhập thành công 
+Luồng sự kiện 
+chính 
+1. Người dùng chọn chức năng đăng ký tài khoản 
+2. Hệ thống hiển thị form đăng ký 
+3. Người dùng nhập họ tên, email, mật khẩu và ấn nút đăng ký 
+4. Hệ thống kiểm tra tính hợp lệ và đầy đủ của các trường đã 
+được nhập 
+5. Đăng ký thành công, hệ thống chuyển sang màn hình đăng 
+nhập 
+Ngoại lệ 
+4a. Hệ thống thông báo lỗi “Vui lòng nhập đầy đủ các trường thông 
+tin đăng ký” nếu người dùng nhập thiếu thông tin 
+4b. Hệ thống thông báo lỗi “Sai định dạng email” nếu nhập không 
+đúng định dạng email 
+4c. Hệ thống thông báo sai tài khoản, mật khẩu vui lòng đăng nhập 
+lại 
+ 
+Bảng 4: Đặc tả trường hợp quản trị viên xem chi tiết tài khoản giáo viên 
+Tên trường hợp 
+Quản trị viên xem chi tiết tài khoản giáo viên 
+Mô tả 
+Trường hợp cho phép quản trị viên xem chi tiết tài khoản giáo viên 
+Tác nhân 
+Quản trị viên 
+
+=== PDF PAGE 41 ===
+ 
+41 
+Điều kiện tiên 
+quyết 
+Hệ thống có tài khoản giáo viên 
+Kết quả sau 
+Quản trị viên xem tài khoản giáo viên 
+Luồng sự kiện 
+chính 
+1. Quản trị viên đăng nhập vào hệ thống 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab giáo viên 
+4. Hệ thống hiện giao diện quản lý giáo viên 
+5. Quản trị viên bấm nút xem chi tiết tài khoản giáo viên 
+6. Hệ thống hiện giao diện chi tiết tài khoản giáo viên với các 
+thông tin 
+a. Thông tin cá nhân 
+i. 
+Họ và tên 
+ii. 
+Email 
+iii. 
+Số điện thoại 
+iv. 
+Ngày tháng năm sinh 
+v. 
+Giới tính 
+vi. 
+Thành phố 
+vii. 
+Đất nước 
+viii. 
+Ảnh đại diện 
+b. Thông tin chi tiết 
+i. 
+Bằng cấp 
+ii. 
+Năm kinh nghiệm 
+iii. 
+Kỹ năng nổi bật 
+iv. 
+Điểm IELTS 
+v. 
+File bằng cấp (nếu có) 
+7. Quản trị viên xem thành công các thông tin của giáo viên 
+Ngoại lệ 
+6a. Hệ thống thông báo lỗi “Không tìm thấy thông tin giáo viên"  
+ 
+Bảng 5: Đặc tả trường hợp quản trị viên tạo tài khoản giáo viên 
+Tên trường hợp 
+Quản trị viên tạo tài khoản giáo viên 
+Mô tả 
+Trường hợp cho phép quản trị viên tạo tài khoản giáo viên vào hệ 
+thống 
+Tác nhân 
+Quản trị viên, giáo viên 
+Điều kiện tiên 
+quyết 
+Quản trị viên cần tạo tài khoản giáo viên 
+Kết quả sau 
+Tài khoản giáo viên tạo thành công 
+Luồng sự kiện 
+chính 
+1. Quản trị viên đăng nhập vào hệ thống 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab giáo viên 
+
+=== PDF PAGE 42 ===
+ 
+42 
+4. Hệ thống hiện giao diện quản lý giáo viên 
+5. Quản trị viên bấm nút tạo tài khoản giáo viên 
+6. Hệ thống hiện giao diện nhập thông tin tài khoản 
+7. Quản trị viên nhập các thông tin 
+a. Thông tin cá nhân 
+i. 
+Họ và tên 
+ii. 
+Email 
+iii. 
+Số điện thoại 
+iv. 
+Ngày tháng năm sinh 
+v. 
+Giới tính 
+vi. 
+Thành phố 
+vii. 
+Đất nước 
+viii. 
+Ảnh đại diện (nếu có) 
+b. Thông tin chi tiết 
+i. 
+Bằng cấp 
+ii. 
+Năm kinh nghiệm 
+iii. 
+Kỹ năng nổi bật 
+iv. 
+Điểm IELTS 
+v. 
+File bằng cấp (nếu có) 
+8. Hệ thống kiểm tra tính hợp lệ và đầy đủ của các trường đã 
+được nhập 
+9. Quản trị viên ấn nút tạo tài khoản 
+10. Đăng ký thành công, hệ thống gửi mail để xác nhận thông tin 
+11. Giáo viên mở email ấn vào đường link để tạo mật khẩu 
+12. Hệ thống tạo mật khẩu thành công và hiện màn đăng nhập 
+Ngoại lệ 
+8a. Hệ thống thông báo lỗi “Vui lòng nhập đầy đủ các trường thông 
+tin đăng ký” nếu người dùng nhập thiếu thông tin 
+8b. Hệ thống thông báo lỗi “Sai định dạng email” nếu nhập không 
+đúng định dạng email 
+8c. Hệ thống thông báo “Email đã có” nếu email đã có trong cơ sở dữ 
+liệu 
+8d. Hệ thống thông báo “Ngày sinh chưa đủ yêu cầu” nếu nhập ngày 
+sinh chưa đủ 18 tuổi 
+10a. Hệ thống thông báo lỗi cần nhập đúng mật khẩu với 8 ký tự, ký 
+tự đặc biệt và 1 ký tự số 
+ 
+Bảng 6: Đặc tả trường hợp quản trị viên xem chi tiết tài khoản học sinh 
+Tên trường hợp 
+Quản trị viên xem chi tiết tài khoản học sinh 
+Mô tả 
+Trường hợp cho phép quản trị viên xem chi tiết tài khoản học sinh 
+Tác nhân 
+Quản trị viên 
+Điều kiện tiên 
+quyết 
+Hệ thống có tài khoản học sinh 
+
+=== PDF PAGE 43 ===
+ 
+43 
+Kết quả sau 
+Quản trị viên xem tài khoản học sinh 
+Luồng sự kiện 
+chính 
+1. Quản trị viên đăng nhập vào hệ thống 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab học sinh 
+4. Hệ thống hiện giao diện quản lý học sinh 
+5. Quản trị viên bấm nút xem chi tiết tài khoản học sinh 
+6. Hệ thống hiện giao diện chi tiết tài khoản học sinh với các 
+thông tin 
+a. Thông tin cá nhân 
+i. 
+Họ và tên 
+ii. 
+Email 
+iii. 
+Số điện thoại 
+iv. 
+Ngày tháng năm sinh 
+v. 
+Giới tính 
+vi. 
+Thành phố 
+vii. 
+Đất nước 
+viii. 
+Ảnh đại diện (nếu có) 
+b. Thông tin chi tiết 
+i. 
+Điểm IELTS hiện tại 
+ii. 
+Điểm IELTS mục tiêu 
+iii. 
+Múi giờ 
+iv. 
+Mục tiêu học tập 
+v. 
+Mô tả 
+7. Quản trị viên xem thành công các thông tin của học sinh 
+Ngoại lệ 
+6a. Hệ thống thông báo lỗi “Không tìm thấy thông tin học sinh" 
+ 
+Bảng 7: Đặc tả trường hợp quản trị viên cập nhật tài khoản học sinh 
+Tên trường hợp 
+Quản trị viên cập nhật tài khoản học sinh 
+Mô tả 
+Trường hợp cho phép quản trị viên cập nhật tài khoản học sinh 
+Tác nhân 
+Quản trị viên 
+Điều kiện tiên 
+quyết 
+Hệ thống có tài khoản học sinh 
+Kết quả sau 
+Quản trị viên xem tài khoản học sinh 
+Luồng sự kiện 
+chính 
+1. Quản trị viên đăng nhập vào hệ thống 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab học sinh 
+4. Hệ thống hiện giao diện quản lý học sinh 
+5. Quản trị viên bấm nút cập nhật tài khoản học sinh 
+6. Hệ thống hiện giao diện cập nhật tài khoản học sinh với các 
+thông tin 
+
+=== PDF PAGE 44 ===
+ 
+44 
+a. Thông tin cá nhân 
+i. 
+Họ và tên 
+ii. 
+Email 
+iii. 
+Số điện thoại 
+iv. 
+Ngày tháng năm sinh 
+v. 
+Giới tính 
+vi. 
+Thành phố 
+vii. 
+Đất nước 
+viii. 
+Ảnh đại diện (nếu có) 
+b. Thông tin chi tiết 
+i. 
+Điểm IELTS hiện tại 
+ii. 
+Điểm IELTS mục tiêu 
+iii. 
+Múi giờ 
+iv. 
+Mục tiêu học tập 
+v. 
+Mô tả 
+7. Quản trị viên cập nhật các thông tin của học sinh và bấm nút 
+cập nhật 
+Ngoại lệ 
+8a. Hệ thống thông báo lỗi “Vui lòng nhập đầy đủ các trường thông 
+tin” nếu người dùng cập nhật thiếu thông tin 
+8b. Hệ thống thông báo lỗi “Sai định dạng email” nếu nhập không 
+đúng định dạng email 
+8c. Hệ thống thông báo “Email đã có” nếu email đã có trong cơ sở dữ 
+liệu 
+8d. Hệ thống thông báo “Ngày sinh chưa đủ yêu cầu” nếu nhập ngày 
+sinh chưa đủ 18 tuổi 
+Đặc tả trường hợp xem chi tiết danh mục bài viết (quản trị viên) (xem Bảng A.1 – Phụ lục A) 
+Đặc tả trường hợp tạo danh mục bài viết (quản trị viên)  (xem Bảng A.2 – Phụ lục A) 
+Đặc tả trường hợp xem chi tiết bài viết (quản trị viên)  (xem Bảng A.3 – Phụ lục A) 
+ Đặc tả trường hợp tạo bài viết (quản trị viên)  (xem Bảng A.4 – Phụ lục A) 
+Đặc tả trường hợp xem chi tiết danh mục khóa học (quản trị viên) (xem Bảng A.5 – Phụ lục 
+A) 
+Đặc tả trường hợp tạo danh mục khóa học (quản trị viên) (xem Bảng A.6 – Phụ lục A) 
+Bảng 8: Đặc tả trường hợp quản trị viên xem chi tiết khóa học 
+Tên trường hợp 
+Quản trị viên xem chi tiết khóa học 
+Mô tả 
+Trường hợp cho phép quản trị viên xem chi tiết khóa học 
+Tác nhân 
+Quản trị viên 
+
+=== PDF PAGE 45 ===
+ 
+45 
+Điều kiện tiên 
+quyết 
+Hệ thống có khóa học 
+Kết quả sau 
+Quản trị viên xem khóa học 
+Luồng sự kiện 
+chính 
+1. Quản trị viên đăng nhập vào hệ thống 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab khóa học 
+4. Hệ thống hiện giao diện quản lý khóa học 
+5. Quản trị viên bấm nút xem chi tiết khóa học 
+6. Hệ thống hiện giao diện chi tiết khóa học với các thông tin 
+a. Thông tin khóa học 
+i. 
+Tên khóa học 
+ii. 
+Độ khó 
+iii. 
+Danh mục 
+iv. 
+Cờ đánh dấu khóa học tiêu biểu 
+v. 
+Kỹ năng chuyên môn 
+vi. 
+Thời gian học 
+vii. 
+Giá tiền 
+viii. 
+Giá khuyến mại  
+ix. 
+Thời gian tạo 
+x. 
+Thời gian cập nhật 
+xi. 
+Mô tả 
+xii. 
+Tag 
+xiii. 
+Yêu cầu 
+xiv. 
+Mục tiêu 
+b. Thông tin giáo viên 
+i. 
+Tên giáo viên 
+ii. 
+Năm kinh nghiệm 
+iii. 
+Bằng cấp 
+c. Tóm tắt khóa học 
+i. 
+Thông tin các phần của khóa học 
+ii. 
+Thông tin bài học 
+iii. 
+Thông tin bài tập 
+iv. 
+Thông tin câu hỏi 
+1. Quản trị viên chọn quản lý thông tin phần học để xem thông 
+tin chi tiết các phần của khóa học 
+2. Hệ thống hiện giao diện quản lý thông tin các phần của khóa 
+học 
+3. Quản trị viên chọn xem chi tiết phần học của khóa học 
+4. Hệ thống hiện giao diện thông tin chi tiết phần học của khóa 
+học với các thông tin 
+a. Tiêu đề 
+b. Mô tả 
+c. Thứ tự 
+5.  Quản trị viên chọn nút quản lý thông tin bài học để xem 
+thông tin các bài học của phần học 
+6.  Hệ thống hiện giao diện quản lý thông tin bài học  
+7.  Quản trị viên chọn xem chi tiết bài học 
+
+=== PDF PAGE 46 ===
+ 
+46 
+8.  Hệ thống hiện giao diện thông tin chi tiết bài học được chọn 
+với các thông tin 
+a. Tiêu đề 
+b. Mô tả 
+c. Thứ tự 
+d. Loại bài học 
+e. Video 
+f. Cờ hiển thị trước bài học 
+9.  Quản trị viên chọn quản lý bài tập của bài học 
+10.  Hệ thống hiện giao diện quản lý thông tin bài tập 
+11.  Quản trị viên chọn xem chi tiết bài tập 
+12. Hệ thống hiện giao diện thông tin chi tiết bài tập được chọn 
+với các thông tin 
+a. Tiêu đề 
+b. Mô tả 
+c. Hướng dẫn  
+d. Nội dung 
+e. Thời gian 
+f. Số lần thực hiện 
+g. Điểm cần đạt 
+h. Cờ đánh dấu bài tập được sử dụng 
+13.  Quản trị viên chọn quản lý câu hỏi của bài tập 
+14.  Hệ thống hiện giao diện quản lý câu hỏi của bài tập 
+15.  Quản trị viên chọn xem chi tiết câu hỏi 
+16.  Hệ thống hiện giao diện thông tin chi tiết câu hỏi với các 
+thông tin 
+a. Câu hỏi 
+b. Loại câu hỏi 
+c. Điểm 
+d. Thứ tự 
+e. Ảnh / Audio 
+f. Các đáp án và đánh dấu đáp án đúng 
+Ngoại lệ 
+6a. Hệ thống thông báo lỗi “Không tìm thấy khóa học” nếu thông tin 
+không có trong cơ sở dữ liệu 
+11a. Hệ thống thông báo lỗi “Không tìm thấy phần học” nếu thông 
+tin không có trong cơ sở dữ liệu 
+15a. Hệ thống thông báo lỗi “Không tìm thấy bài học” nếu thông tin 
+không có trong cơ sở dữ liệu 
+19a. Hệ thống thông báo lỗi “Không tìm thấy bài tập” nếu thông tin 
+không có trong cơ sở dữ liệu 
+23a. Hệ thống thông báo lỗi “Không tìm thấy câu hỏi” nếu thông tin 
+không có trong cơ sở dữ liệu 
+ 
+
+=== PDF PAGE 47 ===
+ 
+47 
+Bảng 9: Đặc tả trường hợp quản trị viên tạo khóa học 
+Tên trường hợp 
+Quản trị viên tạo khóa học 
+Mô tả 
+Trường hợp cho phép quản trị viên tạo khóa học 
+Tác nhân 
+Quản trị viên 
+Điều kiện tiên 
+quyết 
+Quản trị viên cần tạo khóa học 
+Kết quả sau 
+Quản trị viên tạo khóa học thành công 
+Luồng sự kiện 
+chính 
+1. Quản trị viên đăng nhập vào hệ thống 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab khóa học 
+4. Hệ thống hiện giao diện quản lý khóa học 
+5. Quản trị viên bấm tạo khóa học 
+6. Hệ thống hiện giao diện tạo khóa học với các trường 
+a. Tên khóa học 
+b. Độ khó 
+c. Danh mục 
+d. Cờ đánh dấu khóa học tiêu biểu 
+e. Kỹ năng chuyên môn 
+f. Thời gian học 
+g. Giá tiền 
+h. Giá khuyến mại  
+i. Thời gian tạo 
+j. Thời gian cập nhật 
+k. Mô tả 
+l. Tag 
+m. Yêu cầu 
+n. Mục tiêu 
+7. Quản trị viên nhập các trường thông tin  
+8. Hệ thống kiểm tra tính hợp lệ và đầy đủ của các trường đã 
+được nhập 
+9. Quản trị viên ấn nút tạo khóa học 
+10.  Hệ thống tạo khóa học thành công và quay lại trang quản lý 
+khóa học 
+Ngoại lệ 
+8a. Hệ thống thông báo lỗi “Vui lòng nhập đầy đủ các trường thông 
+tin” nếu quản trị viên nhập thiếu thông tin 
+Đặc tả trường hợp xem chi tiết mã giảm giá (quản trị viên)  (xem Bảng A.7 – Phụ lục A) 
+Đặc tả trường hợp tạo mã giảm giá (quản trị viên) (xem Bảng A.8 – Phụ lục A) 
+Đặc tả trường hợp xem chi tiết combo khóa học(quản trị viên) (xem Bảng A.9 – Phụ lục A) 
+
+=== PDF PAGE 48 ===
+ 
+48 
+Đặc tả trường hợp tạo combo khóa học (quản trị viên)  (xem Bảng A.10 – Phụ lục A) 
+Đặc tả trường hợp xem chi tiết đơn khóa học (quản trị viên) (xem Bảng A.11 – Phụ lục A) 
+Đặc tả trường hợp cập nhật trạng thái đơn khóa học (quản trị viên) (xem Bảng A.12 – Phụ lục 
+A) 
+Bảng 10: Đặc tả trường hợp quản trị viên xem chi tiết bài thi 
+Tên trường hợp 
+Quản trị viên xem chi tiết bài thi 
+Mô tả 
+Trường hợp cho phép quản trị viên xem chi tiết bài thi 
+Tác nhân 
+Quản trị viên 
+Điều kiện tiên 
+quyết 
+Hệ thống có bài thi 
+Kết quả sau 
+Quản trị viên xem bài thi 
+Luồng sự kiện 
+chính 
+1. Quản trị viên đăng nhập vào hệ thống 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab bài thi 
+4. Hệ thống hiện giao diện quản lý bài thi 
+5. Quản trị viên bấm nút xem chi tiết bài thi 
+6. Hệ thống hiện giao diện chi tiết bài thi với các thông tin 
+a. Trạng thái 
+b. Tên bài thi 
+c. Loại bài thi 
+d. Ngày tạo 
+e. Mô tả 
+f. Số lượng phần học 
+g. Thông tin phần học  
+i. 
+Loại phần học 
+ii. 
+Thời gian hoàn thành 
+iii. 
+Tên phần học 
+iv. 
+Mô tả 
+7. Quản trị viên chọn quản lý bài tập trong phần học của bài thi 
+8. Hệ thống hiện giao diện quản lý bài tập trong phần học của 
+bài thi 
+9. Quản trị viên chọn xem chi tiết bài tập 
+10. Hệ thống hiện giao diện chi tiết bài tập được chọn với các 
+thông tin 
+a. Tên bài tập 
+b. Kĩ năng 
+c. Loại bài tập 
+d. Thứ tự 
+e. Thời gian 
+
+=== PDF PAGE 49 ===
+ 
+49 
+f. Số điểm 
+g. Số từ tối thiểu (Kĩ năng viết) 
+h. Thời gian giới hạn  
+i. Hướng dẫn 
+j. Thông tin các đoạn văn (Kĩ năng đọc) 
+i. 
+Tiêu đề 
+ii. 
+Độ khó 
+iii. 
+Số từ 
+iv. 
+Đoạn văn 
+k. Thông tin audio (Kĩ năng nghe) 
+i. 
+Tiêu đề 
+ii. 
+Nội dung 
+iii. 
+Độ khó 
+11. Quản trị viên chọn tab nhóm câu hỏi 
+12. Hệ thống hiển thị màn hình quản lý nhóm câu hỏi 
+13. Quản trị viên chọn xem chi tiết một nhóm câu hỏi 
+14. Hệ thống hiển thị thông tin chi tiết nhóm câu hỏi với các 
+thông tin 
+a. Loại câu hỏi 
+b. Phạm vi  
+c. Thứ tự 
+d. Hướng dẫn 
+e. Số câu hỏi đúng 
+f. Ảnh minh họa 
+g. Đoạn văn tham chiếu 
+h. Thời gian tạo 
+i. Thời gian cập nhật 
+15. Quản trị viên chọn tab câu hỏi 
+16. Hệ thống hiển thị màn hình quản lý câu hỏi 
+17. Quản trị viên chọn xem chi tiết một câu hỏi 
+18. Hệ thống hiển thị thông tin chi tiết câu hỏi với các thông tin 
+a. Nhóm câu hỏi 
+b. Loại câu hỏi 
+c. Câu hỏi 
+d. Thứ tự 
+e. Đáp án 
+f. Giải thích 
+g. Thời gian tạo 
+h. Thời gian cập nhật 
+Ngoại lệ 
+6a. Hệ thống thông báo lỗi “Không tìm thấy thông tin bài thi" 
+10a. Hệ thống thông báo lỗi “Không tìm thấy thông tin bài tập" 
+14a. Hệ thống thông báo lỗi “Không tìm thấy thông tin nhóm câu 
+hỏi" 
+18a. Hệ thống thông báo lỗi “Không tìm thấy thông tin câu hỏi" 
+ 
+
+=== PDF PAGE 50 ===
+ 
+50 
+Bảng 11: Đặc tả trường hợp quản trị viên tạo bài thi 
+Tên trường hợp 
+Quản trị viên tạo bài thi 
+Mô tả 
+Trường hợp cho phép quản trị viên tạo bài thi 
+Tác nhân 
+Quản trị viên 
+Điều kiện tiên 
+quyết 
+Quản trị viên cần tạo bài thi 
+Kết quả sau 
+Quản trị viên tạo bài thi 
+Luồng sự kiện 
+chính 
+1. Quản trị viên đăng nhập vào hệ thống 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab bài thi 
+4. Hệ thống hiện giao diện quản lý bài thi 
+5. Quản trị viên bấm nút tạo bài thi 
+6. Hệ thống hiện giao diện tạo bài thi với các thông tin 
+a. Tên bài thi 
+b. Loại bài thi 
+c. Trạng thái 
+d. Độ khó 
+e. Hướng dẫn chung 
+i. Tạo phần học  
+i. 
+Loại phần học 
+ii. 
+Thời gian hoàn thành 
+iii. 
+Tên phần học 
+iv. 
+Mô tả 
+7. Quản trị viên nhập các thông tin cần tạo của bài thi 
+8. Hệ thống hiện giao diện quản lý bài tập trong phần học của 
+bài thi 
+9. Hệ thống kiểm tra tính hợp lệ và đầy đủ của các trường đã 
+được nhập 
+10. Quản trị viên ấn tạo bài thi 
+11. Hệ thống tạo bài thi thành công và quay về giao diện quản lý 
+bài thi 
+12. Quản trị viên chọn xem chi tiết bài thi 
+13. Hệ thống hiện giao diện chi tiết thi được chọn  
+14. Quản trị viên chọn quản lý bài tập 
+15. Hệ thống hiện giao diện quản lý bài tập của bài thi được chọn 
+16. Quản trị viên ấn tạo bài tập mới 
+17. Hệ thống hiển thị giao diện tạo bài tập mới với các trường 
+a. Tên bài tập 
+b. Loại bài tập 
+c. Thứ tự 
+d. Thời gian 
+e. Số từ tối thiểu (Kĩ năng viết) 
+f. Thời gian giới hạn  
+
+=== PDF PAGE 51 ===
+ 
+51 
+g. Hướng dẫn 
+h. Thông tin các đoạn văn (Kĩ năng đọc) 
+i. 
+Tiêu đề 
+ii. 
+Độ khó 
+iii. 
+Đoạn văn 
+i. Thông tin audio (Kĩ năng nghe) 
+i. 
+Tiêu đề 
+ii. 
+Nội dung 
+iii. 
+Độ khó 
+18. Quản trị viên nhập các thông tin tạo bài tập mới 
+19. Hệ thống kiểm tra tính hợp lệ và đầy đủ của các trường đã 
+được nhập 
+20. Quản trị viên ấn nút tạo bài tập 
+21. Hệ thống tạo bài tập thành công và quay lại giao diện quản lý 
+bài tập 
+22. Quản trị viên chọn xem chi tiết bài tập 
+23.  Hệ thống hiển thị thông tin chi tiết bài tập 
+24.  Quản trị viên chọn tab nhóm câu hỏi  
+25.  Hệ thống hiển thị trang quản lý nhóm câu hỏi 
+26. Quản trị viên chọn tạo nhóm câu hỏi   
+27. Hệ thống hiển thị giao diện tạo nhóm câu hỏi với các trường 
+a. Phạm vi  
+b. Thứ tự 
+c. Hướng dẫn 
+d. Số câu hỏi đúng 
+e. Ảnh minh họa 
+f. Đoạn văn tham chiếu 
+28. Quản trị viên nhập các thông tin tạo nhóm câu hỏi 
+29. Hệ thống kiểm tra tính hợp lệ và đầy đủ của các trường đã 
+được nhập 
+30. Quản trị viên ấn tạo nhóm câu hỏi 
+31. Hệ thống thông báo tạo nhóm câu hỏi thành công và hiện giao 
+diện quản lý nhóm câu hỏi 
+32. Quản trị viên chọn tab câu hỏi 
+33. Hệ thống hiển thị màn hình quản lý câu hỏi 
+34. Quản trị viên chọn tạo câu hỏi 
+35. Hệ thống hiển thị giao diện tạo câu hỏi với các trường 
+a. Nhóm câu hỏi 
+b. Loại câu hỏi 
+c. Câu hỏi 
+d. Thứ tự 
+e. Đáp án 
+f. Giải thích 
+36. Quản trị viên nhập các trường thông tin để tạo câu hỏi 
+37. Hệ thống kiểm tra tính hợp lệ và đầy đủ của các trường đã 
+được nhập 
+38. Quản trị viên ấn tạo câu hỏi 
+39. Hệ thống thông báo tạo câu hỏi thành công và hiện giao diện 
+quản lý câu hỏi 
+
+=== PDF PAGE 52 ===
+ 
+52 
+Ngoại lệ 
+9a.  Hệ thống thông báo lỗi “Vui lòng nhập đầy đủ các trường thông 
+tin” nếu quản trị viên nhập thiếu thông tin 
+19a.  Hệ thống thông báo lỗi “Vui lòng nhập đầy đủ các trường thông 
+tin” nếu quản trị viên nhập thiếu thông tin 
+37a.  Hệ thống thông báo lỗi “Vui lòng nhập đầy đủ các trường thông 
+tin” nếu quản trị viên nhập thiếu thông tin 
+ 
+Bảng 12: Đặc tả trường hợp học sinh đăng ký gói khóa học  
+Tên trường hợp 
+Học sinh  
+Mô tả 
+Trường hợp cho phép học sinh đăng ký gói khóa học 
+Tác nhân 
+Học sinh 
+Điều kiện tiên 
+quyết 
+Học sinh cần đăng ký gói khóa học 
+Kết quả sau 
+Học sinh đăng ký gói khóa học thành công 
+Luồng sự kiện 
+chính 
+1. Học sinh đăng nhập vào hệ thống 
+2. Hệ thống hiện giao diện landing page  
+3. Học sinh chọn gói khóa học cần học và ấn vào thanh toán 
+4. Hệ thống hiện giao diện thanh toán với các thông tin 
+a. Thông tin học sinh 
+i. 
+Tên 
+ii. 
+Email 
+iii. 
+Số điện thoại 
+b. Thông tin gói khóa học 
+i. 
+Danh sách các khóa học trong gói 
+ii. 
+Số tiền ban đầu 
+iii. 
+Số tiền được giảm 
+iv. 
+Số tiền cuối cùng 
+c. Thông tin các mã giảm giá (nếu có) 
+i. 
+Mã giảm giá 
+ii. 
+Số tiền được giảm (giá cố định hoặc %) 
+d. Thông tin phương thức thanh toán với số tiền 
+5. Học sinh chọn mã giảm giá (nếu có) 
+6. Hệ thống cập nhật lại giá tiền theo mã giảm giá học sinh đã 
+chọn 
+7. Học sinh kiểm tra và chọn phương thức thanh toán 
+8. Hệ thống hiện giao diện nhập các thông tin thanh toán 
+9. Học sinh nhập các thông tin cá nhân, thẻ thanh toán và ấn trả 
+tiền 
+10. Hệ thống hiện giao diện thanh toán thành công  
+11. Học sinh chọn quay về trang chủ 
+12. Hệ thống hiện giao diện trang chủ cho học sinh 
+
+=== PDF PAGE 53 ===
+ 
+53 
+Ngoại lệ 
+6a. Hệ thống thông báo “Mã giảm giá không hợp lệ” nếu mã giảm giá 
+đã hết số lần sử dụng hoặc hết hạn 
+10a. Hệ thống thông báo “Thanh toán không thành công, vui lòng thử 
+lại” nếu có lỗi khi thực hiện thanh toán với bên thứ ba 
+ 
+Bảng 13: Đặc tả trường hợp học sinh học khóa học  
+Tên trường hợp 
+Học sinh  
+Mô tả 
+Usecase học sinh học khóa học 
+Tác nhân 
+Học sinh 
+Điều kiện tiên 
+quyết 
+Học sinh học khóa học 
+Kết quả sau 
+Học sinh học khóa học 
+Luồng sự kiện 
+chính 
+1. Học sinh đăng nhập vào hệ thống 
+2. Hệ thống hiện giao diện landing page  
+3. Học sinh chọn bảng thông tin của học sinh 
+4. Hệ thống hiện giao diện bảng thông tin của học sinh 
+5. Học sinh chọn danh sách khóa học  
+6. Hệ thống hiện giao diện thông tin các khóa học bao gồm các 
+thông tin 
+a. Tên khóa học 
+b. Thời gian hoàn thành 
+c. Số lượng bài học 
+d. Trạng thái 
+7. Học sinh chọn khóa học muốn học 
+8. Hệ thống hiện thông tin khóa học bao gồm các phần học 
+9. Học sinh chọn phần học muốn học 
+10. Hệ thống hiện giao diện thông tin phần học bao gồm các bài 
+học 
+11. Học sinh chọn bài học và bắt đầu học 
+12. Hệ thống hiện giao diện giao diện học với video, ghi chú nếu 
+cần thiết, các thông tin bài tập 
+13. Học sinh đã học xong bài học và chọn đã hoàn thành bài học 
+14. Hệ thống đánh dấu học sinh đã học xong bài học 
+15. Học sinh có nhu cầu làm bài tập, học sinh chọn các bài tập 
+16. Hệ thống hiện giao diện các bài tập cho học sinh 
+17. Học sinh chọn bài tập muốn làm 
+18. Hệ thống hiện các câu hỏi trong bài tập 
+19. Học sinh làm các câu hỏi và nộp bài tập trong thời gian giới 
+hạn 
+20. Hệ thống thông báo bạn đã nộp bài tập thành công và thông 
+báo điểm cho học sinh 
+
+=== PDF PAGE 54 ===
+ 
+54 
+Ngoại lệ 
+20a. Hệ thống thông báo “Nộp bài thất bại” nếu nộp quá nhiều lần 
+cho một bài tập 
+20a. Hệ thống thông báo “Bạn chưa vượt qua bài tập. Hãy thử lại” 
+nếu điểm của bạn không qua số điểm cần thiết 
+ 
+Bảng 14: Đặc tả trường hợp học sinh làm bài kiểm tra kỹ năng đọc hoặc nghe 
+Tên trường hợp 
+Học sinh 
+Mô tả 
+Trường hợp học sinh làm bài kiểm tra đọc hoặc nghe 
+Tác nhân 
+Học sinh 
+Điều kiện tiên 
+quyết 
+Học sinh làm bài kiểm tra đọc hoặc nghe 
+Kết quả sau 
+Học sinh làm bài kiểm tra đọc hoặc nghe 
+Luồng sự kiện 
+chính 
+1. Học sinh đăng nhập vào hệ thống 
+2. Hệ thống hiện giao diện landing page  
+3. Học sinh chọn bảng thông tin của học sinh  
+4. Hệ thống hiện giao diện bảng thông tin của học sinh 
+5. Học sinh chọn tab bài kiểm tra 
+6. Hệ thống hiện giao diện các bài kiểm tra với các thông tin 
+a. Tên bài thi 
+b. Kỹ năng 
+c. Độ khó 
+d. Thời gian giới hạn 
+e. Các phần thi  
+7. Học sinh chọn một bài kiểm tra kỹ năng nghe hoặc đọc và bắt 
+đầu thi  
+8. Hệ thống hiện giao diện bài kiểm tra với đề bài và các câu hỏi 
+9. Học sinh hoàn thành lần lượt các câu hỏi và ấn nộp bài thi 
+10. Hệ thống nhận bài thi và hiện kết quả bài thi cho học sinh 
+11. Học sinh chọn xem lại bài thi 
+12. Hệ thống hiện giao diện xem lại bài thi với các câu hỏi học 
+sinh đã trả lời với thông tin như đáp án chính xác, giải thích 
+13. Học sinh sau khi xem lại bài thi chọn quay lại để về giao diện 
+các bài thi  
+Ngoại lệ 
+10a. Hệ thống thông báo “Nộp bài thất bại” nếu nộp quá nhiều lần 
+cho một bài tập 
+10b. Hệ thống thông báo “Bạn cần đăng nhập để nộp bài" nếu ấn nộp 
+bài khi chưa đăng nhập 
+ 
+
+=== PDF PAGE 55 ===
+ 
+55 
+Bảng 15: Đặc tả trường hợp học sinh làm bài kiểm tra kỹ năng nói hoặc viết 
+Tên trường hợp 
+Học sinh 
+Mô tả 
+Trường hợp học sinh làm bài kiểm tra nói hoặc viết 
+Tác nhân 
+Học sinh 
+Điều kiện tiên 
+quyết 
+Học sinh làm bài kiểm tra nói hoặc viết 
+Kết quả sau 
+Học sinh làm bài kiểm tra nói hoặc viết 
+Luồng sự kiện 
+chính 
+1. Học sinh đăng nhập vào hệ thống 
+2. Hệ thống hiện giao diện landing page  
+3. Học sinh chọn bảng thông tin của học sinh 
+4. Hệ thống hiện giao diện bảng thông tin của học sinh 
+5. Học sinh chọn các bài kiểm tra 
+6. Hệ thống hiện giao diện các bài kiểm tra với các thông tin 
+a. Tên bài thi 
+b. Kỹ năng 
+c. Độ khó 
+d. Thời gian giới hạn 
+e. Các phần thi  
+7. Học sinh chọn một bài kiểm tra kỹ năng nói hoặc viết và bắt 
+đầu thi 
+8. Hệ thống hiện giao diện bài kiểm tra với đề bài và các câu hỏi 
+9. Học sinh hoàn thành lần lượt các câu hỏi và ấn nộp bài thi 
+10. Hệ thống hiển thị hai cách chấm điểm bằng AI hoặc nộp cho 
+giáo viên chấm điểm 
+11. Học sinh chọn một trong hai cách chấm điểm 
+12. Nếu học sinh chọn chấm điểm bằng AI, hệ thống hiện màn 
+hình kết quả tham khảo từ AI chấm 
+13. Hệ thống hiện giao diện bài chấm từ AI, số điểm, các gợi ý, 
+tham khảo 
+14. Nếu học sinh chọn giáo viên chấm điểm, hệ thống sẽ gửi bài 
+làm cho giáo viên chấm 
+15.  Hệ thống hiện thông báo gửi thành công và quay lại giao diện 
+các bài thi 
+Ngoại lệ 
+10a. Hệ thống thông báo “Nộp bài thất bại” nếu nộp quá nhiều lần 
+cho một bài tập 
+10b. Hệ thống thông báo “Bạn cần đăng nhập để nộp bài" nếu ấn nộp 
+bài khi chưa đăng nhập 
+ Đặc tả trường hợp học sinh xem chứng chỉ  (xem Bảng A.13 – Phụ lục A) 
+Đặc tả trường hợp học sinh xem thời khóa biểu (xem Bảng A.14 – Phụ lục A) 
+Đặc tả trường hợp học sinh tạo thời khóa biểu  (xem Bảng A.15 – Phụ lục A) 
+
+=== PDF PAGE 56 ===
+ 
+56 
+Đặc tả trường hợp học sinh xem bài viết  (xem Bảng A.16 – Phụ lục A) 
+Bảng 16: Đặc tả trường hợp học sinh sử dụng AI Assistant 
+Tên trường hợp 
+Học sinh 
+Mô tả 
+Trường hợp học sinh sử dụng AI Assistant 
+Tác nhân 
+Học sinh 
+Điều kiện tiên 
+quyết 
+Học sinh sử dụng AI Assistant 
+Kết quả sau 
+Học sinh có kết quả từ AI Assistant 
+Luồng sự kiện 
+chính 
+1. Học sinh đăng nhập vào hệ thống 
+2. Hệ thống hiện giao diện landing page  
+3. Học sinh chọn bảng thông tin của học sinh 
+4. Hệ thống hiện giao diện bảng thông tin của học sinh 
+5. Học sinh chọn sử dụng AI Assistant 
+6. Hệ thống hiện giao diện AI Assistant giải đáp thắc mắc của 
+học sinh 
+7. Học sinh nhập câu hỏi các câu hỏi và thắc mắc của mình 
+8. AI Assistant sẽ đưa ra câu trả lời và các tham khảo 
+9. Học sinh nhận câu trả lời từ AI Assistant 
+Ngoại lệ 
+9. Hệ thống thông báo “Lỗi kết nối” nếu có lỗi kết nối với model AI  
+Đặc tả trường hợp giáo viên xem bài viết (xem Bảng A.17 – Phụ lục A) 
+Đặc tả trường hợp giáo viên tạo bài viết (xem Bảng A.18 – Phụ lục A) 
+Bảng 17 : Đặc tả trường hợp giáo viên chấm điểm bài thi 
+Tên trường hợp 
+Giáo viên chấm điểm bài thi 
+Mô tả 
+Trường hợp giáo viên chấm điểm bài thi 
+Tác nhân 
+Giáo viên 
+Điều kiện tiên 
+quyết 
+Giáo viên chấm điểm bài thi 
+Kết quả sau 
+Giáo viên chấm điểm bài thi 
+Luồng sự kiện 
+chính 
+1. Giáo viên đăng nhập vào hệ thống 
+2. Hệ thống hiện quản lý dành cho giáo viên  
+3. Giáo viên chọn tab chấm điểm bài thi 
+4. Hệ thống hiện giao diện các bài viết đang cần được giáo viên 
+đó chấm 
+5. Giáo viên chọn bài thi để chấm điểm 
+
+=== PDF PAGE 57 ===
+ 
+57 
+6. Hệ thống hiện giao diện chấm điểm bài thi gồm có các tiêu 
+chí chấm điểm 
+a. Số điểm cuối cùng 
+a. Những điều đã làm được 
+b. Tính mạch lạc và sự gắn kết 
+c. Đa dạng từ vựng 
+d. Ngữ pháp 
+e. Nhận xét của giáo viên 
+7. Giáo viên chấm các tiêu chí cho bài thi 
+8. Hệ thống kiểm tra tính hợp lệ và đầy đủ của các trường đã 
+được nhập 
+9. Giáo viên chọn chấm điểm bài thi 
+10. Hệ thống thông báo chấm điểm bài thi thành công và quay lại 
+giao diện các bài thi 
+Ngoại lệ 
+8a. Hệ thống thông báo lỗi “Vui lòng nhập đầy đủ các trường thông 
+tin” nếu giáo viên nhập thiếu thông tin 
+ 
+Bảng 18: Đặc tả trường hợp giáo viên xem bài thi đã chấm 
+Tên trường hợp 
+Giáo viên xem bài thi đã chấm 
+Mô tả 
+Trường hợp giáo viên xem bài thi đã chấm 
+Tác nhân 
+Giáo viên 
+Điều kiện tiên 
+quyết 
+Giáo viên xem bài thi đã chấm 
+Kết quả sau 
+Giáo viên xem bài thi đã chấm 
+Luồng sự kiện 
+chính 
+1. Giáo viên đăng nhập vào hệ thống 
+2. Hệ thống hiện quản lý dành cho giáo viên  
+3. Giáo viên chọn tab chấm điểm bài thi 
+4. Hệ thống hiện giao diện các bài viết đang cần được giáo viên 
+đó chấm 
+5. Giáo viên chọn bài thi để xem lại 
+6. Hệ thống hiện thông tin chấm điểm bài thi gồm có các tiêu chí 
+chấm điểm 
+a. Số điểm cuối cùng 
+f. Những điều đã làm được 
+g. Tính mạch lạc và sự gắn kết 
+h. Đa dạng từ vựng 
+i. Ngữ pháp 
+j. Nhận xét của giáo viên 
+11. Giáo viên xem lại chi tiết chấm các tiêu chí cho bài thi 
+Ngoại lệ 
+6a. Hệ thống báo lỗi “Không tìm thấy bài thi" nếu không có thông tin 
+
+=== PDF PAGE 58 ===
+ 
+58 
+bài thi trong cơ sở dữ liệu 
+ 
+4.3 Phân tích yêu cầu phi chức năng 
+4.3.1 Yêu cầu bảo mật 
+Đối với những yêu cầu về bảo mật, đồ án sẽ tập trung vào hai hình thức chính đó là bảo 
+mật theo sự phân quyền và bảo mật qua việc mã hóa mật khẩu khi người dùng đăng nhập.  
+Vấn đề an toàn bảo mật thông tin cũng là một yêu cầu ở trên trang web này. Mỗi khi 
+người dùng muốn truy cập vào hệ thống thì phải thông qua bước đăng nhập để có thể bảo toàn 
+nguyên vẹn thông tin, tránh những trường hợp tấn công mạng đánh cắp dữ liệu người dùng hoặc 
+tấn công trang web.  
+Mục tiêu của trang web hướng đến là người dùng muốn sử dụng phần mềm để học ngoại 
+ngữ, vậy nên những chức năng cơ bản của khách hàng sẽ bao gồm: Xem video bài giảng, làm 
+bài tập, luyện đề, ….  
+Trên đây là những chức năng cơ bản của hệ thống. Ở những phần sau đồ án sẽ bắt đầu 
+đi vào thiết kế hệ thống dựa trên những yêu cầu về mặt vận hành, bảo mật và chức năng đã nêu 
+ở phía trên  
+4.3.2 Yêu cầu hiệu năng 
+Một website học tiếng Anh IELTS cơ bản không nhất thiết phải tuân theo một chuẩn 
+kiến trúc nhất định, tuy nhiên để xây dựng một hệ thống chuyên nghiệp, ổn định và có khả năng 
+mở rộng trong tương lai, việc áp dụng các nguyên tắc thiết kế kiến trúc chuẩn là điều cần thiết. 
+Hệ thống website học và luyện thi tiếng Anh IELTS được xây dựng theo mô hình kiến 
+trúc Client–Server, trong đó Front-End đảm nhiệm vai trò cung cấp môi trường tương tác trực 
+quan, dễ sử dụng và tối ưu trải nghiệm học tập của người dùng. Back-End được triển khai bằng 
+NestJS, chịu trách nhiệm xử lý logic nghiệp vụ, đánh giá kết quả bài tập, và cung cấp các API 
+cho giao diện người dùng truy xuất dữ liệu. 
+Toàn bộ dữ liệu học tập, bao gồm thông tin người dùng, kết quả bài kiểm tra, từ vựng, 
+cấu trúc đề thi và lộ trình học, được quản lý trong cơ sở dữ liệu quan hệ với thiết kế chuẩn hóa, 
+nhằm đảm bảo hiệu quả truy vấn và độ ổn định khi hệ thống vận hành. 
+Kiến trúc phân tách rõ ràng giữa Front-End và Back-End không chỉ giúp website hoạt 
+động ổn định, mà còn hỗ trợ dễ dàng mở rộng hoặc nâng cấp khi số lượng người dùng tăng lên. 
+Front-End đảm bảo trải nghiệm học tập mượt mà, trong khi Back-End xử lý nhanh chóng các 
+yêu cầu từ phía client, quản lý dữ liệu và giảm thiểu độ trễ trong quá trình truy xuất. 
+
+=== PDF PAGE 59 ===
+ 
+59 
+Việc áp dụng mô hình này giúp hệ thống linh hoạt hơn, dễ bảo trì, thuận tiện trong việc 
+tối ưu hiệu năng và nâng cấp quy mô nếu phát triển thành một nền tảng học tiếng Anh trực 
+tuyến chuyên nghiệp. 
+ 
+4.4 Phân tích biểu đồ lớp 
+Hình 15. Sơ đồ biểu đồ lớp. 
+Sơ đồ biểu đồ lớp của hệ thống chỉ thể hiện tên bảng, khóa chính và quan hệ giữa các 
+bảng. Chi tiết các trường dữ liệu trong bảng chính được thể hiện ở các phần sau. 
+
+=== PDF PAGE 60 ===
+ 
+60 
+4.5 Phân tích biểu đồ tuần tự 
+4.5.1. Người học đăng ký tài khoản 
+Hình 16. Biểu đồ tuần tự chức năng đăng ký tài khoản cho người học. 
+ 
+ 
+ 
+ 
+ 
+ 
+
+=== PDF PAGE 61 ===
+ 
+61 
+4.5.2. Người dạy đăng ký tài khoản 
+Hình 17. Biểu đồ tuần tự chức năng đăng ký tài khoản cho người dạy. 
+
+=== PDF PAGE 62 ===
+ 
+62 
+4.5.3. Đăng nhập 
+Hình 18. Biểu đồ tuần tự chức năng đăng nhập. 
+4.5.4. Quản trị viên xem chi tiết học sinh 
+Hình 19. Biểu đồ tuần tự chức năng xem chi tiết học viên (quản trị viên). 
+
+=== PDF PAGE 63 ===
+ 
+63 
+4.5.5. Quản trị viên cập nhật thông tin học sinh 
+Hình 20. Biểu đồ tuần tự chức năng quản trị viên cập nhật thông tin học sinh. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+=== PDF PAGE 64 ===
+ 
+64 
+4.5.6. Quản trị viên xem chi tiết giáo viên 
+Hình 21. Biểu đồ tuần tự chức năng quản trị viên xem chi tiết giáo viên. 
+4.5.7. Xem chi tiết danh mục bài viết (quản trị viên) (xem Hình B.1 – Phụ lục 
+B) 
+4.5.8. Tạo danh mục bài viết (quản trị viên) (xem Hình B.2 – Phụ lục B) 
+4.5.9. Xem chi tiết bài viết (quản trị viên) (xem Hình B.3 – Phụ lục B) 
+4.5.10. Tạo bài viết (quản trị viên) (xem Hình B.4 – Phụ lục B) 
+4.5.11. Xem chi tiết danh mục khóa học (quản trị viên) (xem Hình B.5 – Phụ 
+lục B) 
+4.5.12. Tạo danh mục khóa học (quản trị viên) (xem Hình B.6 – Phụ lục B) 
+ 
+
+=== PDF PAGE 65 ===
+ 
+65 
+4.5.13. Xem chi tiết khóa học (quản trị viên) 
+Hình 22. Biểu đồ tuần tự chức năng xem chi tiết khóa học (quản trị viên). 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+=== PDF PAGE 66 ===
+ 
+66 
+4.5.14. Tạo khóa học (quản trị viên) 
+Hình 23. Biểu đồ tuần tự chức năng tạo khóa học (quản trị viên). 
+
+=== PDF PAGE 67 ===
+ 
+67 
+4.5.15. Xem chi tiết mã giảm giá (quản trị viên) (xem Hình B.7 – Phụ lục B) 
+4.5.16. Tạo mã giảm giá (quản trị viên) (xem Hình B.8 – Phụ lục B) 
+4.5.17. Xem chi tiết combo khóa học(quản trị viên) (xem Hình B.9 – Phụ lục 
+B) 
+4.5.18. Tạo combo khóa học (quản trị viên) (xem Hình B.10 – Phụ lục B) 
+4.5.19. Xem chi tiết đơn khóa học (quản trị viên) (xem Hình B.11 – Phụ lục 
+B) 
+4.5.20. Cập nhật trạng thái đơn khóa học (quản trị viên) (xem Hình B.12 – 
+Phụ lục B) 
+ 
+4.5.21. Xem chi tiết bài thi (quản trị viên) 
+Hình 24. Biểu đồ tuần tự chức năng xem chi tiết bài thi (quản trị viên). 
+ 
+
+=== PDF PAGE 68 ===
+ 
+68 
+4.5.22. Tạo bài thi (quản trị viên) 
+Hình 25. Biểu đồ tuần tự chức năng tạo bài thi (quản trị viên). 
+
+=== PDF PAGE 69 ===
+ 
+69 
+4.5.23. Học sinh đăng ký gói khóa học 
+Hình 26. Biểu đồ tuần tự chức năng học sinh đăng ký gói khóa học. 
+
+=== PDF PAGE 70 ===
+ 
+70 
+4.5.24. Học sinh học khóa học 
+Hình 27. Biểu đồ tuần tự chức năng học sinh học khóa học. 
+
+=== PDF PAGE 71 ===
+ 
+71 
+ 
+4.5.25. Học sinh làm bài kiểm tra kỹ năng đọc hoặc nghe 
+Hình 28. Biểu đồ tuần tự chức năng Học sinh làm bài kiểm tra kỹ năng đọc hoặc nghe. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+=== PDF PAGE 72 ===
+ 
+72 
+4.5.26. Học sinh làm bài kiểm tra kỹ năng nói hoặc viết 
+Hình 29. Biểu đồ tuần tự chức năng học sinh làm bài kiểm tra kỹ năng nói hoặc viết. 
+4.5.27. Học sinh xem chứng chỉ (xem Hình B.13 – Phụ lục B) 
+4.5.28. Học sinh xem thời khóa biểu (xem Hình B.14 – Phụ lục B) 
+4.5.29. Học sinh tạo thời khóa biểu (xem Hình B.15 – Phụ lục B) 
+4.5.30. Học sinh xem bài viết (xem Hình B.16 – Phụ lục B) 
+ 
+
+=== PDF PAGE 73 ===
+ 
+73 
+4.5.31. Học sinh sử dụng AI Assistant 
+Hình 30. Biểu đồ tuần tự chức năng học sinh sử dụng AI Assistant. 
+ 
+4.5.32. Giáo viên xem bài viết (xem Hình B.17 – Phụ lục B) 
+4.5.33. Giáo viên tạo bài viết (xem Hình B.18 – Phụ lục B) 
+ 
+
+=== PDF PAGE 74 ===
+ 
+74 
+4.5.34. Giáo viên chấm điểm bài thi  
+Hình 31. Biểu đồ tuần tự chức năng giáo viên chấm điểm bài thi. 
+4.5.35. Giáo viên xem bài thi đã chấm (xem Hình B.19 – Phụ lục B) 
+ 
+
+=== PDF PAGE 75 ===
+ 
+75 
+4.6 Thiết kế Database hệ thống 
+Hình 32: Sơ đồ thiết kế cơ sở dữ liệu. 
+
+=== PDF PAGE 76 ===
+ 
+76 
+Sơ đồ lược đồ cơ sở dữ liệu tổng quát phía trên của hệ thống chỉ thể hiện tên bảng, các 
+khóa chính, khóa phụ và quan hệ giữa các bảng. Chi tiết các trường dữ liệu trong các bảng chính 
+được trình bày ở phần chú thích dưới đây: 
+1. Bảng Users: 
+TÊN TRƯỜNG 
+KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính, định danh duy 
+nhất một người dùng 
+email 
+VARCHAR(255) 
+Giá trị duy nhất, 
+không được để trống 
+Email dùng để đăng nhập, là 
+duy nhất trong hệ thống 
+password 
+VARCHAR(255) 
+Không được để trống Mật khẩu đã được mã hóa 
+role 
+VARCHAR(20) 
+Không được để trống 
+Vai trò tài khoản: admin, 
+teacher, student 
+full_name 
+VARCHAR(255) 
+Có thể để trống 
+Họ tên đầy đủ của người 
+dùng 
+avatar 
+VARCHAR(500) 
+Có thể để trống 
+Đường dẫn ảnh đại diện 
+phone 
+VARCHAR(20) 
+Có thể để trống 
+Số điện thoại liên hệ 
+date_of_birth 
+DATE 
+Có thể để trống 
+Ngày sinh của người dùng 
+gender 
+VARCHAR(10) 
+Có thể để trống 
+Giới tính 
+country 
+VARCHAR(100) 
+Có thể để trống 
+Quốc gia của người dùng 
+city 
+VARCHAR(100) 
+Có thể để trống 
+Thành phố của người dùng 
+status 
+VARCHAR(20) 
+Giá trị mặc định là 
+'active' 
+Trạng thái tài khoản: active, 
+inactive, banned 
+email_verified 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đã xác thực email hay chưa 
+email_verification
+_token 
+VARCHAR(255) 
+Có thể để trống 
+Token dùng cho việc xác 
+thực email 
+password_reset_to
+ken 
+VARCHAR(255) 
+Có thể để trống 
+Token dùng để reset mật 
+khẩu 
+password_reset_ex
+pires 
+TIMESTAMP 
+Có thể để trống 
+Thời điểm hết hạn token 
+reset mật khẩu 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu bản ghi đã bị xóa 
+mềm hay chưa 
+
+=== PDF PAGE 77 ===
+ 
+77 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Thời điểm cập nhật bản ghi 
+gần nhất 
+Bảng 19: Bảng users trong cơ sở dữ liệu 
+2. Bảng Students 
+TÊN TRƯỜNG 
+KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính, định danh duy 
+nhất một học viên 
+user_id 
+UUID 
+Giá trị duy nhất, khóa 
+ngoại tham chiếu 
+users(id) 
+Liên kết tới tài khoản user 
+tương ứng 
+bio 
+TEXT 
+Có thể để trống 
+Giới thiệu ngắn về học viên 
+target_ielts_score DECIMAL(2,1) 
+Có thể để trống 
+Mức band IELTS mục tiêu 
+current_level 
+DECIMAL(2,1) 
+Có thể để trống 
+Trình độ/band IELTS hiện 
+tại 
+learning_goals 
+TEXT[] 
+Có thể để trống 
+Danh sách mục tiêu học tập 
+language_preferen
+ce 
+VARCHAR(10) 
+Giá trị mặc định là 'vi' Ngôn ngữ ưu tiên  
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm cập nhật bản ghi 
+gần nhất 
+Bảng 20: Bảng students trong cơ sở dữ liệu 
+3. Bảng Teachers 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính, định danh duy 
+nhất một giáo viên 
+user_id 
+UUID 
+Giá trị duy nhất, khóa 
+Liên kết tới tài khoản user 
+
+=== PDF PAGE 78 ===
+ 
+78 
+ngoại tham chiếu 
+users(id) 
+tương ứng 
+qualification 
+TEXT 
+Có thể để trống 
+Bằng cấp, chứng chỉ chuyên 
+môn 
+experience_years INTEGER 
+Có thể để trống 
+Số năm kinh nghiệm giảng 
+dạy 
+specializations 
+TEXT[] 
+Có thể để trống 
+Các kỹ năng/chuyên môn: 
+reading, writing, listening,… 
+ielts_band_score DECIMAL(2,1) 
+Có thể để trống 
+Band IELTS của giáo viên 
+certificate_urls 
+TEXT[] 
+Có thể để trống 
+Danh sách link chứng chỉ, 
+bằng cấp 
+teaching_style 
+TEXT 
+Có thể để trống 
+Mô tả phong cách giảng dạy 
+availability 
+JSONB 
+Có thể để trống 
+Thời gian rảnh/ lịch dạy của 
+giáo viên 
+status 
+TEXT 
+Giá trị mặc định là 
+'pending' 
+Trạng thái duyệt: pending, 
+approved, rejected, inactive 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm cập nhật bản ghi 
+gần nhất 
+Bảng 21: Bảng teachers trong cơ sở dữ liệu 
+4. Bảng Admins 
+TÊN TRƯỜNG 
+KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính, định danh duy 
+nhất một danh mục 
+user_id 
+UUID 
+Không được để trống, 
+duy nhất, khóa ngoại 
+tham chiếu tới bảng 
+users(id) 
+Liên kết tài khoản người 
+dùng với quyền quản trị 
+permission_level VARCHAR 
+ Giá trị mặc định là 
+‘morderator’ 
+Mức phần quyền quản trị 
+viên 
+
+=== PDF PAGE 79 ===
+ 
+79 
+notes 
+TEXT 
+Có thể để trống 
+Ghi chú thêm về quản trị 
+viên 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Thời điểm cập nhật bản ghi 
+gần nhất 
+Bảng 22: Bảng admins trong cơ sở dữ liệu 
+5. Bảng Course Categories 
+TÊN TRƯỜNG 
+KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính, định danh duy 
+nhất một danh mục 
+name 
+VARCHAR(100) Không được để trống 
+Tên danh mục khóa học 
+description 
+TEXT 
+Có thể để trống 
+Mô tả chi tiết về danh mục 
+icon 
+VARCHAR(255) Có thể để trống 
+Đường dẫn icon đại diện 
+danh mục 
+ordering 
+INTEGER 
+Giá trị mặc định là 0 
+Thứ tự sắp xếp hiển thị 
+is_active 
+BOOLEAN 
+Giá trị mặc định là 
+TRUE 
+Trạng thái kích hoạt của 
+danh mục 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Thời điểm cập nhật bản ghi 
+gần nhất 
+Bảng 23: Bảng course category trong cơ sở dữ liệu 
+6. Bảng Courses 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính, định danh duy 
+nhất một khóa học 
+
+=== PDF PAGE 80 ===
+ 
+80 
+teacher_id 
+UUID 
+Khóa ngoại tham chiếu 
+teachers(id) 
+Giáo viên phụ trách khóa 
+học 
+category_id 
+UUID 
+Khóa ngoại tham chiếu 
+course_categories(id) 
+Danh mục mà khóa học 
+thuộc về 
+title 
+VARCHAR(255) Không được để trống 
+Tiêu đề/tên khóa học 
+description 
+TEXT 
+Có thể để trống 
+Mô tả chi tiết nội dung khóa 
+học 
+thumbnail 
+VARCHAR(500) Có thể để trống 
+Ảnh đại diện khóa học 
+skill_focus 
+VARCHAR(20) 
+Có thể để trống 
+Kỹ năng trọng tâm: reading, 
+writing, listening,… 
+difficulty_level 
+VARCHAR(20) 
+Có thể để trống 
+Mức độ: beginner, 
+intermediate, advanced 
+estimated_duratio
+n 
+INTEGER 
+Có thể để trống 
+Thời lượng ước tính theo 
+giờ 
+price 
+DECIMAL(10,2) Giá trị mặc định là 0 
+Giá gốc của khóa học 
+discount_price 
+DECIMAL(10,2) Có thể để trống 
+Giá sau khi giảm nếu có 
+is_featured 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu khóa học nổi bật 
+enrollment_count INTEGER 
+Giá trị mặc định là 0 
+Số lượng học viên đã đăng 
+ký 
+rating 
+DECIMAL(2,1) 
+Giá trị mặc định là 0 
+Điểm đánh giá trung bình 
+khóa học 
+rating_count 
+INTEGER 
+Giá trị mặc định là 0 
+Số lượt đánh giá 
+requirements 
+TEXT[] 
+Có thể để trống 
+Các yêu cầu đầu vào của 
+khóa học 
+what_you_learn 
+TEXT[] 
+Có thể để trống 
+Các nội dung/kỹ năng sẽ học 
+được 
+course_outline 
+JSONB 
+Có thể để trống 
+Cấu trúc/đề cương khóa học 
+tags 
+TEXT[] 
+Có thể để trống 
+Các thẻ tag mô tả khóa học 
+published_at 
+TIMESTAMP 
+Có thể để trống 
+Thời điểm khóa học được 
+xuất bản 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+
+=== PDF PAGE 81 ===
+ 
+81 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm cập nhật bản ghi 
+gần nhất 
+Bảng 24: Bảng courses trong cơ sở dữ liệu 
+7. Bảng Enrollments 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính, định danh duy 
+nhất một lượt đăng ký 
+user_id 
+UUID 
+Khóa ngoại tham 
+chiếu users(id) 
+Người dùng đăng ký khóa 
+học 
+course_id 
+UUID 
+Khóa ngoại tham 
+chiếu courses(id) 
+Khóa học được đăng ký 
+enrollment_date 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Thời điểm đăng ký 
+completion_date TIMESTAMP 
+Có thể để trống 
+Thời điểm hoàn thành khóa 
+học 
+progress_percenta
+ge 
+DECIMAL(5,2) 
+Giá trị mặc định là 0 
+Tiến độ học theo % 
+certificate_url 
+VARCHAR(500) Có thể để trống 
+Đường dẫn chứng chỉ/giấy 
+chứng nhận nếu có 
+is_active 
+BOOLEAN 
+Giá trị mặc định là 
+TRUE 
+Đăng ký còn hiệu lực hay 
+không 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Thời điểm cập nhật bản ghi 
+gần nhất 
+Bảng 25: Bảng enrollments trong cơ sở dữ liệu 
+8. Bảng Combo Courses 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+
+=== PDF PAGE 82 ===
+ 
+82 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính, định danh duy 
+nhất một combo 
+name 
+VARCHAR(255) Không được để trống 
+Tên combo thể hiện khoảng 
+band/level 
+description 
+TEXT 
+Có thể để trống 
+Mô tả chi tiết về combo 
+thumbnail 
+VARCHAR(500) Có thể để trống 
+Ảnh đại diện của combo 
+original_price 
+DECIMAL(10,2) Không được để trống 
+Tổng giá gốc của các khóa 
+trong combo 
+combo_price 
+DECIMAL(10,2) Không được để trống 
+Giá bán combo sau khi giảm 
+discount_percenta
+ge 
+DECIMAL(5,2) 
+Có thể để trống 
+Phần trăm giảm giá so với 
+giá gốc 
+course_ids 
+UUID[] 
+Không được để trống 
+Danh sách ID các khóa học 
+nằm trong combo 
+enrollment_count INTEGER 
+Giá trị mặc định là 0 
+Số lượng người dùng đã mua 
+combo 
+tags 
+TEXT[] 
+Có thể để trống 
+Các tag mô tả combo 
+created_by 
+UUID 
+Khóa ngoại tham 
+chiếu users(id) 
+Người tạo combo 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Thời điểm cập nhật bản ghi 
+gần nhất 
+Bảng 26: Bảng combo courses trong cơ sở dữ liệu 
+9. Bảng Combo Enrollments 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính, định danh duy 
+nhất một đăng ký combo 
+user_id 
+UUID 
+Khóa ngoại tham chiếu 
+users(id) 
+Người dùng mua combo 
+combo_id 
+UUID 
+Khóa ngoại tham chiếu Combo mà người dùng đã 
+
+=== PDF PAGE 83 ===
+ 
+83 
+combo_courses(id) 
+đăng ký 
+enrollment_date 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm đăng ký combo 
+overall_progress_
+percentage 
+DECIMAL(5,2) 
+Giá trị mặc định là 0 
+Tiến độ hoàn thành tổng thể 
+của combo 
+certificate_url 
+VARCHAR(500) Có thể để trống 
+Link chứng chỉ cho combo 
+(nếu có) 
+is_active 
+BOOLEAN 
+Giá trị mặc định là 
+TRUE 
+Đăng ký combo còn hiệu lực 
+hay không 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm cập nhật bản ghi 
+gần nhất 
+Bảng 27: Bảng combo enrollments trong cơ sở dữ liệu 
+10. Bảng Sections 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính, định danh duy 
+nhất một section 
+course_id 
+UUID 
+Khóa ngoại tham 
+chiếu courses(id) 
+Khóa học mà section thuộc 
+về 
+title 
+VARCHAR(255) Không được để trống 
+Tiêu đề/tên của section 
+description 
+TEXT 
+Có thể để trống 
+Mô tả nội dung của section 
+ordering 
+INTEGER 
+Giá trị mặc định là 0 
+Thứ tự sắp xếp section trong 
+khóa học 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Thời điểm cập nhật bản ghi 
+gần nhất 
+
+=== PDF PAGE 84 ===
+ 
+84 
+Bảng 28: Bảng sections trong cơ sở dữ liệu 
+11. Bảng Lessons 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính, định danh duy 
+nhất một bài học 
+section_id 
+UUID 
+Khóa ngoại tham 
+chiếu sections(id) 
+Section mà bài học thuộc về 
+title 
+VARCHAR(255) Không được để trống 
+Tiêu đề bài học 
+description 
+TEXT 
+Có thể để trống 
+Mô tả nội dung bài học 
+lesson_type 
+VARCHAR(20) 
+Giá trị mặc định là 
+'video' 
+Loại bài học: video, 
+document, quiz, assignment 
+video_url 
+VARCHAR(500) Có thể để trống 
+Link video bài giảng nếu là 
+bài học video 
+video_duration 
+INTEGER 
+Có thể để trống 
+Thời lượng video theo giây 
+document_url 
+VARCHAR(500) Có thể để trống 
+Link tài liệu PDF, slide 
+ordering 
+INTEGER 
+Giá trị mặc định là 0 
+Thứ tự của bài học trong 
+section 
+is_preview 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu bài học cho phép 
+xem trước hay không 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Thời điểm cập nhật bản ghi 
+gần nhất 
+Bảng 29: Bảng lessons trong cơ sở dữ liệu 
+12. Bảng Lesson Notes 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính 
+user_id 
+UUID 
+Khóa ngoại tham chiếu Người dùng ghi chú 
+
+=== PDF PAGE 85 ===
+ 
+85 
+users(id) 
+lesson_id 
+UUID 
+Khóa ngoại tham chiếu 
+lessons(id) 
+Bài học được ghi chú 
+content 
+TEXT 
+Không được để trống 
+Nội dung ghi chú 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm cập nhật 
+Bảng 30: Bảng lesson notes trong cơ sở dữ liệu 
+13. Bảng  User Progress 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính 
+user_id 
+UUID 
+Khóa ngoại tham chiếu 
+users(id) 
+Người học 
+course_id 
+UUID 
+Khóa ngoại tham chiếu 
+courses(id) 
+Khóa học 
+section_id 
+UUID 
+Khóa ngoại tham chiếu 
+sections(id) 
+Phần học 
+lesson_id 
+UUID 
+Khóa ngoại tham chiếu 
+lessons(id) 
+Bài học 
+status 
+VARCHAR(20) 
+Giá trị mặc định là 
+'not_started' 
+Trạng thái học 
+progress_percenta
+ge 
+DECIMAL(5,2) 
+Giá trị mặc định là 0 
+Tiến độ % 
+completion_date 
+TIMESTAMP 
+Có thể để trống 
+Ngày hoàn thành 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Tạo 
+
+=== PDF PAGE 86 ===
+ 
+86 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Cập nhật 
+Bảng 31: Bảng user progress trong cơ sở dữ liệu 
+14. Bảng Section Progress 
+TÊN TRƯỜNG 
+KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính 
+Khóa chính 
+user_id 
+UUID 
+Khóa ngoại tham 
+chiếu users(id) 
+Người học 
+section_id 
+UUID 
+Khóa ngoại tham 
+chiếu sections(id) 
+Section 
+course_id 
+UUID 
+Khóa ngoại tham 
+chiếu courses(id) 
+Khóa học 
+completed_lessons INTEGER 
+Giá trị mặc định là 0 
+Số bài hoàn thành 
+total_lessons 
+INTEGER 
+Giá trị mặc định là 0 
+Tổng số bài học 
+progress_percenta
+ge 
+DECIMAL(5,2) 
+Giá trị mặc định là 0 
+Tiến độ 
+started_at 
+TIMESTAMP 
+Có thể để trống 
+Ngày bắt đầu 
+completed_at 
+TIMESTAMP 
+Có thể để trống 
+Ngày hoàn thành 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Tạo 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Cập nhật 
+Bảng 32: Bảng section progress trong cơ sở dữ liệu 
+15. Bảng Mock Tests 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính 
+Khóa chính 
+title 
+VARCHAR(255) Không được để trống 
+Tên đề thi 
+
+=== PDF PAGE 87 ===
+ 
+87 
+description 
+TEXT 
+Có thể để trống 
+Mô tả 
+test_type 
+VARCHAR(20) 
+Có thể để trống 
+Loại test 
+duration 
+INTEGER 
+Có thể để trống 
+Thời lượng theo phút 
+total_questions 
+INTEGER 
+Có thể để trống 
+Tổng câu hỏi 
+difficulty_level 
+VARCHAR(20) 
+Có thể để trống 
+Mức độ 
+target_band_score DECIMAL(2,1) 
+Có thể để trống 
+Band mục tiêu 
+instructions 
+TEXT 
+Có thể để trống 
+Hướng dẫn 
+created_by 
+UUID 
+Khóa ngoại tham chiếu 
+users(id) 
+Người tạo 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Tạo 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Cập nhật 
+Bảng 33: Bảng mock tests trong cơ sở dữ liệu 
+16. Bảng Test Sections 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính 
+Khóa chính 
+mock_test_id 
+UUID 
+Khóa ngoại tham chiếu 
+mock_tests(id) 
+Đề thi 
+section_name 
+VARCHAR(100) Không được để trống 
+Tên phần thi 
+section_type 
+VARCHAR(20) 
+Không được để trống 
+Loại kỹ năng 
+description 
+TEXT 
+Có thể để trống 
+Mô tả 
+duration 
+INTEGER 
+Có thể để trống 
+Thời lượng 
+ordering 
+INTEGER 
+Giá trị mặc định là 0 
+Thứ tự 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Tạo 
+
+=== PDF PAGE 88 ===
+ 
+88 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Cập nhật 
+Bảng 34: Bảng test sections trong cơ sở dữ liệu 
+17. Bảng Test Results 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính 
+Khóa chính 
+user_id 
+UUID 
+Khóa ngoại tham 
+chiếu users(id) 
+Người làm test 
+mock_test_id 
+UUID 
+Khóa ngoại tham 
+chiếu mock_tests(id) 
+Đề thi 
+band_score 
+DECIMAL(2,1) 
+Có thể để trống 
+Tổng band 
+reading_score 
+DECIMAL(5,2) 
+Có thể để trống 
+Điểm reading 
+writing_score 
+DECIMAL(5,2) 
+Có thể để trống 
+Điểm writing 
+listening_score 
+DECIMAL(5,2) 
+Có thể để trống 
+Điểm listening 
+speaking_score 
+DECIMAL(5,2) 
+Có thể để trống 
+Điểm speaking 
+status 
+VARCHAR(20) 
+Giá trị mặc định là 
+'completed' 
+Trạng thái 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Tạo 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Cập nhật 
+Bảng 35: Bảng test results trong cơ sở dữ liệu 
+18. Bảng Section Results 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính 
+Khóa chính 
+test_result_id 
+UUID 
+Khóa ngoại tham 
+chiếu test_results(id) 
+Kết quả tổng 
+
+=== PDF PAGE 89 ===
+ 
+89 
+test_section_id 
+UUID 
+Khóa ngoại tham 
+chiếu test_sections(id) Phần thi 
+band_score 
+DECIMAL(2,1) 
+Có thể để trống 
+Band từng phần 
+correct_answers 
+INTEGER 
+Có thể để trống 
+Câu đúng 
+total_questions 
+INTEGER 
+Có thể để trống 
+Tổng câu hỏi 
+graded_by 
+UUID 
+Khóa ngoại tham 
+chiếu teachers(id) 
+Người chấm 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Tạo 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Cập nhật 
+Bảng 36: Bảng section results trong cơ sở dữ liệu 
+19. Bảng Exercises 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính 
+Khóa chính 
+lesson_id 
+UUID 
+Khóa ngoại tham 
+chiếu lessons(id) 
+Bài học 
+test_section_id 
+UUID 
+Khóa ngoại tham 
+chiếu test_sections(id) Phần thi 
+title 
+VARCHAR(255) 
+Không được để trống Tiêu đề 
+instruction 
+TEXT 
+Có thể để trống 
+Hướng dẫn 
+audio_url 
+VARCHAR(500) 
+Có thể để trống 
+File audio 
+content 
+JSONB 
+Có thể để trống 
+Nội dung 
+exercise_type 
+VARCHAR(20) 
+Giá trị mặc định là 
+'lesson' 
+Loại bài tập 
+skill_type 
+VARCHAR(20) 
+Có thể để trống 
+Kỹ năng luyện 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là 
+Tạo 
+
+=== PDF PAGE 90 ===
+ 
+90 
+thời điểm hiện tại 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Cập nhật 
+Bảng 37: Bảng exercises trong cơ sở dữ liệu 
+20. Bảng Question Groups 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính 
+Khóa chính 
+exercise_id 
+UUID 
+Khóa ngoại tham 
+chiếu exercises(id) 
+Bài tập 
+image_url 
+VARCHAR(500) 
+Có thể để trống 
+Hình minh họa 
+group_title 
+VARCHAR(255) 
+Có thể để trống 
+Tên nhóm câu hỏi 
+question_type 
+VARCHAR(20) 
+Không được để trống Loại câu hỏi 
+ordering 
+INTEGER 
+Giá trị mặc định là 0 
+Thứ tự 
+question_range 
+VARCHAR(20) 
+Có thể để trống 
+Khoảng hiển thị 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Tạo 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Cập nhật 
+Bảng 38: Bảng question groups trong cơ sở dữ liệu 
+21. Bảng Matching Options 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính 
+Khóa chính 
+set_id 
+UUID 
+Khóa ngoại tham 
+chiếu 
+question_groups(id) 
+Nhóm câu hỏi 
+option_text 
+TEXT 
+Không được để trống Nội dung lựa chọn 
+ordering 
+INTEGER 
+Giá trị mặc định là 0 
+Thứ tự 
+
+=== PDF PAGE 91 ===
+ 
+91 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Tạo 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Cập nhật 
+Bảng 39: Bảng matching options trong cơ sở dữ liệu 
+22. Bảng Questions 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính, định danh duy 
+nhất một câu hỏi 
+exercise_id 
+UUID 
+Khóa ngoại tham chiếu 
+exercises(id) 
+Bài tập mà câu hỏi thuộc về 
+question_group_id UUID 
+Khóa ngoại tham chiếu 
+question_groups(id) 
+Nhóm câu hỏi nếu có 
+question_text 
+TEXT 
+Không được để trống 
+Nội dung câu hỏi 
+question_type 
+VARCHAR(20) 
+Không được để trống 
+Loại câu hỏi MCQ, essay, 
+speaking, … 
+image_url 
+VARCHAR(500) Có thể để trống 
+Ảnh minh họa cho câu hỏi 
+audio_url 
+VARCHAR(500) Có thể để trống 
+File audio cho listening 
+audio_duration 
+INTEGER 
+Có thể để trống 
+Thời lượng audio theo giây 
+reading_passage 
+TEXT 
+Có thể để trống 
+Đoạn văn đọc kèm câu hỏi 
+explanation 
+TEXT 
+Có thể để trống 
+Giải thích/nhận xét cho câu 
+hỏi 
+points 
+DECIMAL(5,2) 
+Giá trị mặc định là 1 
+Số điểm tối đa cho câu hỏi 
+ordering 
+INTEGER 
+Giá trị mặc định là 0 
+Thứ tự hiển thị trong bài 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời Thời điểm cập nhật bản ghi 
+
+=== PDF PAGE 92 ===
+ 
+92 
+điểm hiện tại 
+gần nhất 
+Bảng 40: Bảng questions trong cơ sở dữ liệu 
+23. Bảng Question Options 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính, định danh duy 
+nhất một lựa chọn 
+question_id 
+UUID 
+Khóa ngoại tham chiếu 
+questions(id) 
+Câu hỏi mà lựa chọn thuộc 
+về 
+matching_option_
+id 
+UUID 
+Khóa ngoại tham chiếu 
+matching_options(id) 
+Lựa chọn dùng cho dạng 
+matching nếu có 
+option_text 
+TEXT 
+Không được để trống 
+Nội dung lựa chọn 
+is_correct 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu lựa chọn đúng 
+hay sai 
+ordering 
+INTEGER 
+Giá trị mặc định là 0 
+Thứ tự hiển thị 
+point 
+DECIMAL(5,2) 
+Giá trị mặc định là 1 
+Số điểm nếu chọn đúng 
+explanation 
+TEXT 
+Có thể để trống 
+Giải thích tại sao đúng/sai 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm cập nhật bản ghi 
+gần nhất 
+Bảng 41: Bảng question options trong cơ sở dữ liệu 
+24. Bảng User Submissions 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính, định danh duy 
+nhất một bài nộp 
+user_id 
+UUID 
+Khóa ngoại tham chiếu 
+users(id) 
+Người dùng làm bài 
+exercise_id 
+UUID 
+Khóa ngoại tham chiếu Bài tập tương ứng 
+
+=== PDF PAGE 93 ===
+ 
+93 
+exercises(id) 
+attempt_number INTEGER 
+Giá trị mặc định là 1 
+Lần làm thứ mấy của bài tập 
+answers 
+JSONB 
+Có thể để trống 
+Dữ liệu câu trả lời 
+score 
+DECIMAL(5,2) 
+Có thể để trống 
+Điểm đạt được 
+max_score 
+DECIMAL(5,2) 
+Có thể để trống 
+Điểm tối đa của bài 
+time_taken 
+INTEGER 
+Có thể để trống 
+Thời gian làm bài theo giây 
+feedback 
+TEXT 
+Có thể để trống 
+Nhận xét chung 
+teacher_feedback TEXT 
+Có thể để trống 
+Nhận xét chi tiết từ giáo 
+viên 
+teacher_score 
+DECIMAL(5,2) 
+Có thể để trống 
+Điểm do giáo viên chấm 
+ai_feedback 
+TEXT 
+Có thể để trống 
+Feedback từ AI 
+ai_score 
+DECIMAL(5,2) 
+Có thể để trống 
+Điểm do AI chấm 
+grading_method VARCHAR(20) 
+Giá trị mặc định là 'ai' 
+Cách chấm: ai, teacher, 
+hybrid 
+graded_by 
+UUID 
+Khóa ngoại tham chiếu 
+teachers(id) 
+Giáo viên chấm nếu có 
+graded_at 
+TIMESTAMP 
+Có thể để trống 
+Thời điểm chấm xong 
+ai_graded_at 
+TIMESTAMP 
+Có thể để trống 
+Thời điểm AI chấm xong 
+status 
+VARCHAR(20) 
+Giá trị mặc định là 
+'submitted' 
+Trạng thái bài nộp 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm cập nhật bản ghi 
+gần nhất 
+Bảng 42: Bảng user submissions trong cơ sở dữ liệu 
+25. Bảng Question Answers 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+Khóa chính 
+
+=== PDF PAGE 94 ===
+ 
+94 
+được để trống 
+submission_id 
+UUID 
+Khóa ngoại tham chiếu 
+user_submissions(id) 
+Bài nộp tương ứng 
+question_id 
+UUID 
+Khóa ngoại tham chiếu 
+questions(id) 
+Câu hỏi tương ứng 
+answer_text 
+TEXT 
+Có thể để trống 
+Nội dung trả lời  
+selected_options 
+UUID[] 
+Có thể để trống 
+Danh sách option đã chọn 
+MCQ, matching, … 
+media_url 
+VARCHAR(500) Có thể để trống 
+File audio hoặc media khác 
+is_correct 
+BOOLEAN 
+Có thể để trống 
+Đúng hay sai 
+points_earned 
+DECIMAL(5,2) 
+Có thể để trống 
+Điểm đạt được cho câu này 
+ai_feedback 
+TEXT 
+Có thể để trống 
+Nhận xét từ AI 
+ai_points 
+DECIMAL(5,2) 
+Có thể để trống 
+Điểm AI chấm 
+teacher_feedback TEXT 
+Có thể để trống 
+Nhận xét từ giáo viên 
+teacher_points 
+DECIMAL(5,2) 
+Có thể để trống 
+Điểm giáo viên chấm 
+grading_method 
+VARCHAR(20) 
+Giá trị mặc định là 'ai' 
+Cách chấm: ai, teacher, 
+hybrid 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm cập nhật bản ghi 
+gần nhất 
+Bảng 43: Bảng question answers trong cơ sở dữ liệu 
+26. Bảng Blog Categories 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính 
+name 
+VARCHAR(100) Không được để trống 
+Tên danh mục 
+slug 
+VARCHAR(100) 
+Giá trị duy nhất, không 
+được để trống 
+Đường dẫn slug 
+
+=== PDF PAGE 95 ===
+ 
+95 
+description 
+TEXT 
+Có thể để trống 
+Mô tả danh mục 
+ordering 
+INTEGER 
+Giá trị mặc định là 0 
+Thứ tự hiển thị 
+is_active 
+BOOLEAN 
+Giá trị mặc định là 
+TRUE 
+Trạng thái kích hoạt 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm cập nhật 
+Bảng 44: Bảng blog categories trong cơ sở dữ liệu 
+27. Bảng Blogs 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính 
+author_id 
+UUID 
+Khóa ngoại tham chiếu 
+users(id) 
+Tác giả bài viết 
+category_id 
+UUID 
+Khóa ngoại tham chiếu 
+blog_categories(id) 
+Danh mục bài viết 
+title 
+VARCHAR(255) 
+Không được để trống 
+Tiêu đề 
+content 
+TEXT 
+Không được để trống 
+Nội dung bài viết 
+image 
+VARCHAR(500) 
+Có thể để trống 
+Ảnh minh họa 
+tags 
+TEXT[] 
+Có thể để trống 
+Danh sách tag 
+status 
+VARCHAR(20) 
+Giá trị mặc định là 
+'draft' 
+Trạng thái: draft, published, 
+archived 
+is_featured 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu bài nổi bật 
+like_count 
+INTEGER 
+Giá trị mặc định là 0 
+Số lượt thích 
+published_at 
+TIMESTAMP 
+Có thể để trống 
+Thời điểm xuất bản 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+
+=== PDF PAGE 96 ===
+ 
+96 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm cập nhật 
+Bảng 45: Bảng blogs trong cơ sở dữ liệu 
+28. Bảng Blog Comments 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính 
+blog_id 
+UUID 
+Khóa ngoại tham chiếu 
+blogs(id) 
+Bài blog được bình luận 
+user_id 
+UUID 
+Khóa ngoại tham chiếu 
+users(id) 
+Người bình luận 
+parent_comment_
+id 
+UUID 
+Khóa ngoại tham chiếu 
+blog_comments(id) 
+Comment cha nếu trả lời 
+câu hỏi câu hỏi của người 
+khác 
+content 
+TEXT 
+Không được để trống 
+Nội dung bình luận 
+is_approved 
+BOOLEAN 
+Giá trị mặc định là 
+TRUE 
+Đã được duyệt hay chưa 
+like_count 
+INTEGER 
+Giá trị mặc định là 0 
+Số lượt thích bình luận 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm cập nhật 
+Bảng 46: Bảng blog comments trong cơ sở dữ liệu 
+29. Bảng Blog Comment Likes 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính 
+
+=== PDF PAGE 97 ===
+ 
+97 
+user_id 
+UUID 
+Khóa ngoại tham chiếu 
+users(id) 
+Người dùng like 
+comment_id 
+UUID 
+Khóa ngoại tham chiếu 
+blog_comments(id) 
+Comment được like 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm cập nhật 
+Bảng 47: Bảng blog comment likes trong cơ sở dữ liệu 
+30. Bảng Orders 
+TÊN TRƯỜNG KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính 
+user_id 
+UUID 
+Khóa ngoại tham chiếu 
+users(id) 
+Người đặt hàng 
+order_code 
+VARCHAR(50) 
+Giá trị duy nhất, không 
+được để trống 
+Mã đơn hàng duy nhất 
+total_amount 
+DECIMAL(10,2) 
+Không được để trống 
+Tổng tiền trước giảm 
+discount_amount DECIMAL(10,2) 
+Giá trị mặc định là 0 
+Số tiền được giảm 
+final_amount 
+DECIMAL(10,2) 
+Không được để trống 
+Số tiền thực phải thanh 
+toán 
+status 
+VARCHAR(20) 
+Giá trị mặc định là 
+'pending' 
+Trạng thái đơn: pending, 
+completed, failed, 
+cancelled 
+payment_method VARCHAR(50) 
+Có thể để trống 
+Phương thức thanh toán  
+payment_status 
+VARCHAR(20) 
+Giá trị mặc định là 
+'pending' 
+Trạng thái thanh toán 
+notes 
+TEXT 
+Có thể để trống 
+Ghi chú thêm 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo 
+
+=== PDF PAGE 98 ===
+ 
+98 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm cập nhật 
+Bảng 48: Bảng orders trong cơ sở dữ liệu 
+31. Bảng Order Items 
+TÊN TRƯỜNG 
+KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính, định danh duy 
+nhất một dòng chi tiết đơn 
+hàng 
+order_id 
+UUID 
+Khóa ngoại tham chiếu 
+orders(id) 
+Đơn hàng mà dòng chi tiết 
+này thuộc về 
+course_id 
+UUID 
+Khóa ngoại tham chiếu 
+courses(id) 
+Khóa học được mua  
+course_title 
+VARCHAR(255) Có thể để trống 
+Tên khóa học tại thời điểm 
+mua  
+combo_id 
+UUID 
+Khóa ngoại tham chiếu 
+combo_courses(id) 
+Combo được mua  
+combo_name 
+VARCHAR(255) Có thể để trống 
+Tên combo tại thời điểm 
+mua 
+item_type 
+VARCHAR(20) 
+Giá trị mặc định là 
+'course' 
+Loại sản phẩm: course 
+hoặc combo 
+price 
+DECIMAL(10,2) Không được để trống 
+Đơn giá của item trước 
+giảm 
+discount_amount DECIMAL(10,2) Giá trị mặc định là 0 
+Số tiền giảm giá áp dụng 
+cho item 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm cập nhật bản ghi 
+gần nhất 
+Bảng 49: Bảng order items trong cơ sở dữ liệu 
+32. Bảng Payments 
+
+=== PDF PAGE 99 ===
+ 
+99 
+TÊN TRƯỜNG 
+KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính, định danh duy 
+nhất một giao dịch thanh 
+toán 
+order_id 
+UUID 
+Khóa ngoại tham chiếu 
+orders(id) 
+Đơn hàng tương ứng với 
+giao dịch 
+payment_method 
+VARCHAR(50) 
+Không được để trống 
+Phương thức thanh toán: 
+ZaloPay, Stripe,… 
+transaction_id 
+VARCHAR(255) Có thể để trống 
+Mã giao dịch phía cổng 
+thanh toán 
+amount 
+DECIMAL(10,2) Không được để trống 
+Số tiền được thanh toán 
+currency 
+VARCHAR(3) 
+Giá trị mặc định là 
+'VND' 
+Đơn vị tiền tệ, mặc định 
+VND 
+status 
+VARCHAR(20) 
+Giá trị mặc định là 
+'pending' 
+Trạng thái giao dịch: 
+pending, completed, 
+failed,… 
+gateway_response JSONB 
+Có thể để trống 
+Dữ liệu phản hồi từ cổng 
+thanh toán 
+processed_at 
+TIMESTAMP 
+Có thể để trống 
+Thời điểm xử lý thanh toán 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm cập nhật bản ghi 
+gần nhất 
+Bảng 50: Bảng payments trong cơ sở dữ liệu 
+33. Bảng Coupons 
+TÊN TRƯỜNG 
+KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính 
+code 
+VARCHAR(50) 
+Giá trị duy nhất, không 
+được để trống 
+Mã coupon, duy nhất 
+name 
+VARCHAR(255) Không được để trống 
+Tên hiển thị của coupon 
+
+=== PDF PAGE 100 ===
+ 
+100 
+description 
+TEXT 
+Có thể để trống 
+Mô tả chi tiết về chương 
+trình giảm giá 
+coupon_type 
+VARCHAR(20) 
+Giá trị mặc định là 
+'course' 
+Loại áp dụng: course hoặc 
+combo 
+discount_type 
+VARCHAR(20) 
+Không được để trống 
+Kiểu giảm: percentage 
+hoặc fixed_amount 
+discount_value 
+DECIMAL(10,2) 
+Không được để trống 
+Giá trị giảm tỷ lệ % hoặc 
+số tiền cố định 
+minimum_amount DECIMAL(10,2) 
+Có thể để trống 
+Giá trị đơn hàng tối thiểu 
+để áp dụng 
+maximum_discount DECIMAL(10,2) 
+Có thể để trống 
+Số tiền giảm tối đa nếu 
+dạng % 
+usage_limit 
+INTEGER 
+Có thể để trống 
+Số lần được sử dụng tối đa 
+used_count 
+INTEGER 
+Giá trị mặc định là 0 
+Số lần đã được sử dụng 
+valid_from 
+TIMESTAMP 
+Không được để trống 
+Thời điểm bắt đầu hiệu lực 
+valid_until 
+TIMESTAMP 
+Không được để trống 
+Thời điểm hết hiệu lực 
+is_active 
+BOOLEAN 
+Giá trị mặc định là 
+TRUE 
+Trạng thái kích hoạt của 
+coupon 
+applicable_combos UUID[] 
+Có thể để trống 
+Danh sách combo được áp 
+dụng  
+created_by 
+UUID 
+Khóa ngoại tham chiếu 
+users(id) 
+Người tạo mã 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm cập nhật bản 
+ghi gần nhất 
+Bảng 51: Bảng coupons trong cơ sở dữ liệu 
+34. Bảng Coupon Usage 
+TÊN TRƯỜNG 
+KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+Khóa chính 
+
+=== PDF PAGE 101 ===
+ 
+101 
+được để trống 
+coupon_id 
+UUID 
+Khóa ngoại tham 
+chiếu coupons(id) 
+Mã coupon được sử dụng 
+user_id 
+UUID 
+Khóa ngoại tham 
+chiếu users(id) 
+Người dùng sử dụng 
+coupon 
+order_id 
+UUID 
+Khóa ngoại tham 
+chiếu orders(id) 
+Đơn hàng áp dụng coupon 
+combo_id 
+UUID 
+Khóa ngoại tham 
+chiếu 
+combo_courses(id) 
+Combo áp dụng  
+discount_amount 
+DECIMAL(10,2) 
+Có thể để trống 
+Số tiền giảm thực tế do 
+coupon mang lại 
+used_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Thời điểm sử dụng coupon 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là 
+thời điểm hiện tại 
+Thời điểm cập nhật bản ghi 
+gần nhất 
+Bảng 52: Bảng coupon usage trong cơ sở dữ liệu 
+35. Bảng Study Schedules 
+TÊN TRƯỜNG 
+KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính 
+user_id 
+UUID 
+Khóa ngoại tham chiếu 
+users(id) 
+Người dùng được lập lịch 
+học 
+combo_id 
+UUID 
+Khóa ngoại tham chiếu 
+combo_courses(id) 
+Combo liên quan 
+course_id 
+UUID 
+Khóa ngoại tham chiếu 
+courses(id) 
+Khóa học chính của buổi 
+học 
+lesson_id 
+UUID 
+Khóa ngoại tham chiếu 
+lessons(id) 
+Bài học cụ thể nếu có 
+
+=== PDF PAGE 102 ===
+ 
+102 
+scheduled_date 
+DATE 
+Không được để trống 
+Ngày dự kiến học 
+start_time 
+TIME 
+Không được để trống 
+Giờ bắt đầu dự kiến 
+end_time 
+TIME 
+Không được để trống 
+Giờ kết thúc dự kiến 
+duration 
+INTEGER 
+Có thể để trống 
+Thời lượng phút, có thể 
+auto tính 
+study_goal 
+TEXT 
+Có thể để trống 
+Mục tiêu học cho buổi đó 
+notes 
+TEXT 
+Có thể để trống 
+Ghi chú thêm 
+status 
+VARCHAR(20) 
+Giá trị mặc định là 
+'scheduled' 
+Trạng thái: scheduled, 
+completed, missed, 
+cancelled 
+completion_percen
+tage 
+DECIMAL(5,2) 
+Giá trị mặc định là 0 
+Mức độ hoàn thành kế 
+hoạch theo % 
+reminder_enabled BOOLEAN 
+Giá trị mặc định là 
+TRUE 
+Có bật nhắc nhở cho buổi 
+học này hay không 
+reminder_minutes_
+before 
+INTEGER 
+Giá trị mặc định là 30 
+Nhắc trước bao nhiêu 
+phút 
+reminder_sent 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đã gửi nhắc nhở hay chưa 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm cập nhật bản 
+ghi gần nhất 
+Bảng 53: Bảng study schedules trong cơ sở dữ liệu 
+36. Bảng Study Reminder 
+TÊN TRƯỜNG 
+KIỂU DỮ LIỆU RÀNG BUỘC 
+MÔ TẢ 
+id 
+UUID 
+Khóa chính, không 
+được để trống 
+Khóa chính 
+user_id 
+UUID 
+Khóa ngoại tham chiếu 
+users(id) 
+Người nhận nhắc nhở 
+schedule_id 
+UUID 
+Khóa ngoại tham chiếu Lịch học liên quan 
+
+=== PDF PAGE 103 ===
+ 
+103 
+study_schedules(id) 
+title 
+VARCHAR(255) 
+Không được để trống 
+Tiêu đề thông báo 
+message 
+TEXT 
+Không được để trống 
+Nội dung nhắc nhở 
+scheduled_time 
+TIMESTAMP 
+Không được để trống 
+Thời điểm dự kiến gửi 
+nhắc nhở 
+status 
+VARCHAR(20) 
+Giá trị mặc định là 
+'pending' 
+Trạng thái: pending, sent, 
+failed 
+is_read 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Người dùng đã đọc thông 
+báo hay chưa 
+deleted 
+BOOLEAN 
+Giá trị mặc định là 
+FALSE 
+Đánh dấu xóa mềm 
+created_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm tạo bản ghi 
+updated_at 
+TIMESTAMP 
+Giá trị mặc định là thời 
+điểm hiện tại 
+Thời điểm cập nhật bản 
+ghi gần nhất 
+Bảng 54: Bảng study reminder trong cơ sở dữ liệu 
+4.7 Kết chương 
+Như vậy chương 4 đã trình bày chi tiết các kịch bản usecase cho chức năng của ứng 
+dụng, qua đó thể hiện được các biểu đồ tuần tự, biểu đồ cơ sở dữ liệu, lớp phân tích của các 
+chức năng.  
+ 
+
+=== PDF PAGE 104 ===
+ 
+104 
+CHƯƠNG 5. CÀI ĐẶT VÀ THỬ NGHIỆM HỆ 
+THỐNG 
+5.1 Kiến trúc hệ thống và môi trường triển khai 
+5.1.1 Kiến trúc hệ thống 
+Hình 33. Sơ đồ kiến trúc hệ thống. 
+Hệ thống học và luyện thi IELTS trực tuyến được xây dựng theo kiến trúc nhiều lớp, 
+bao gồm lớp giao diện người dùng, lớp dịch vụ ứng dụng backend, lớp mô hình AI hội thoại 
+và lớp lưu trữ – truy vấn tri thức. Trong đó, chatbot chỉ là một thành phần chức năng được 
+tích hợp bên trong nền tảng, hoạt động song song với các phân hệ học liệu, bài tập, quản lý 
+người dùng và thống kê dữ liệu học tập. Các thành phần được kết nối với nhau thông qua API, 
+trong đó backend giữ vai trò trung tâm điều phối, đảm bảo quá trình trao đổi dữ liệu được 
+thống nhất, an toàn và ổn định. 
+Ở lớp giao diện người dùng, hệ thống cung cấp cổng truy cập cho học viên và quản trị 
+viên thông qua website học trực tuyến. Người dùng có thể đọc tài liệu, làm bài tập, theo dõi 
+
+=== PDF PAGE 105 ===
+ 
+105 
+tiến trình học và đồng thời tương tác với chatbot luyện thi IELTS. Mọi yêu cầu từ giao diện, 
+bao gồm truy vấn chatbot và thao tác học tập, đều được chuyển về backend để xử lý tập trung. 
+Backend chịu trách nhiệm xác thực người dùng, quản lý dữ liệu học tập, lưu trữ nội 
+dung học liệu, đồng thời điều phối yêu cầu tới các dịch vụ AI. Khi người dùng đặt câu hỏi cho 
+chatbot, backend sẽ tiền xử lý nội dung, thực hiện truy vấn tri thức và chuyển ngữ cảnh thích 
+hợp cho mô hình AI. Mô hình sử dụng trong hệ thống là Qwen3-4B-Instruct-2507 đã được 
+fine-tuning trên bộ dữ liệu chuyên biệt liên quan đến IELTS, đảm nhiệm việc phân tích câu 
+hỏi và sinh câu trả lời theo văn phong học thuật phù hợp. 
+Để nâng cao độ chính xác, hệ thống tích hợp cơ chế RAG. Các tài liệu học tập và tham 
+khảo được mã hóa thành vector bằng mô hình BGE-M3 và lưu trữ trong cơ sở dữ liệu vector 
+Milvus. Khi có truy vấn, backend tiến hành tìm kiếm các tài liệu liên quan và cung cấp cho 
+mô hình AI như một phần ngữ cảnh, giúp giảm thiểu hiện tượng suy đoán thiếu căn cứ và tăng 
+cường tính cập nhật của câu trả lời. 
+Phản hồi của mô hình được backend hậu xử lý, định dạng và trả về giao diện người 
+dùng, đồng thời lưu lại lịch sử phục vụ mục đích phân tích và cải tiến hệ thống. Kiến trúc 
+phân lớp này giúp nền tảng dễ dàng mở rộng quy mô, linh hoạt thay thế hoặc nâng cấp từng 
+thành phần bao gồm mô hình AI mà không ảnh hưởng đến toàn bộ hệ thống, qua đó đảm bảo 
+khả năng vận hành bền vững trong môi trường triển khai thực tế. 
+5.1.2 Môi trường triển khai hệ thống 
+● Ngôn ngữ lập trình: TypeScript  
+● Framework Backend: NestJS 
+● Framework Frontend: NextJS 
+● Cơ sở dữ liệu: PostgreSQL 
+● Bộ nhớ đệm: Redis 
+● Lưu trữ tệp: MinIO  
+● Hệ thống tìm kiếm vector: Milvus 
+● Mô hình AI sử dụng: Qwen3-4B-Instruct, Gemini 
+
+=== PDF PAGE 106 ===
+ 
+106 
+5.2 Thử nghiệm và đánh giá 
+5.2.1 Chức năng đăng nhập 
+Hình 34. Giao diện đăng nhập. 
+5.2.2 Chức năng đăng ký 
+Hình 35. Giao diện đăng ký. 
+ 
+
+=== PDF PAGE 107 ===
+ 
+107 
+5.2.3 Màn hình chính 
+Hình 36. Giao diện màn hình chính. 
+ 
+5.2.4 Màn hình quản trị viên 
+Hình 37. Giao diện quản trị viên. 
+ 
+
+=== PDF PAGE 108 ===
+ 
+108 
+5.2.5 Màn hình quản lý bài thi 
+Hình 38. Giao diện quản lý bài thi. 
+5.2.6 Màn hình xem chi tiết bài thi 
+Hình 39. Giao diện chi tiết bài thi. 
+ 
+
+=== PDF PAGE 109 ===
+ 
+109 
+5.2.7 Màn hình quản lý bài tập trong bài thi 
+Hình 40. Giao diện quản lý bài tập trong bài thi. 
+5.2.8 Màn hình xem chi tiết bài tập trong bài thi 
+Hình 41. Giao diện chi tiết bài tập trong bài thi. 
+ 
+
+=== PDF PAGE 110 ===
+ 
+110 
+5.2.9 Màn hình tạo bài tập trong bài thi 
+Hình 42. Giao diện tạo bài tập mới. 
+5.2.10 Màn hình quản lý câu hỏi trong từng bài tập 
+Hình 43. Giao diện quản lý câu hỏi trong mỗi bài tập. 
+ 
+
+=== PDF PAGE 111 ===
+ 
+111 
+5.2.11 Màn hình tạo câu hỏi cho từng bài tập 
+Hình 44. Giao diện tạo câu hỏi cho mỗi bài tập. 
+5.2.12 Màn hình xem chi tiết câu hỏi của từng bài tập 
+Hình 45. Giao diện chi tiết câu hỏi. 
+ 
+
+=== PDF PAGE 112 ===
+ 
+112 
+5.2.13 Màn hình hiển thị gói khóa học 
+Hình 46. Giao diện các gói khóa học. 
+5.2.14 Màn hình thanh toán  
+Hình 47. Giao diện thanh toán. 
+
+=== PDF PAGE 113 ===
+ 
+113 
+5.2.15 Màn hình thông tin học sinh 
+Hình 48. Giao diện thông tin học sinh. 
+5.2.16 Màn hình các chức năng cho học sinh 
+Hình 49. Giao diện các chức năng của học sinh. 
+ 
+
+=== PDF PAGE 114 ===
+ 
+114 
+5.2.17 Màn hình các khóa học 
+Hình 50. Giao diện các khóa học. 
+5.2.18 Màn hình các bài thi 
+Hình 51. Giao diện các bài thi. 
+
+=== PDF PAGE 115 ===
+ 
+115 
+5.2.19 Màn hình chứng chỉ đạt được 
+Hình 52. Giao diện chứng chỉ. 
+5.2.20 Màn hình thời khóa biểu 
+Hình 53. Giao diện thời khóa biểu. 
+
+=== PDF PAGE 116 ===
+ 
+116 
+5.2.21 Màn hình AI Assistant 
+Hình 54. Giao diện AI Assistant. 
+5.2.22 Màn hình khóa học 
+ 
+Hình 55. Giao diện học khóa học. 
+
+=== PDF PAGE 117 ===
+ 
+117 
+5.2.23 Màn hình các phần học 
+Hình 56. Giao diện học phần học. 
+5.2.24 Màn hình bài học 
+Hình 57. Giao diện học bài học. 
+ 
+
+=== PDF PAGE 118 ===
+ 
+118 
+5.2.25 Màn hình bài thi 
+Hình 58. Giao diện làm bài thi. 
+5.2.26 Màn hình kết quả bài thi 
+Hình 59. Giao diện kết quả bài thi. 
+ 
+
+=== PDF PAGE 119 ===
+ 
+119 
+5.2.27 Màn hình quản lý bài viết cho giáo viên 
+Hình 60. Giao diện quản lý bài viết cho giáo viên. 
+5.2.28 Màn hình chấm điểm của giáo viên 
+Hình 61. Giao diện chấm điểm của giáo viên. 
+5.3 Kết chương 
+Trong chương này, hệ thống đã được triển khai và kiểm thử trên môi trường triển khai 
+thực tế. Các chức năng chính bao gồm quản lý khóa học, làm bài thi, chấm điểm tự động bằng 
+AI và quản lý người dùng đều hoạt động ổn định, đáp ứng đúng yêu cầu đã đề ra trong giai đoạn 
+phân tích và thiết kế. 
+
+=== PDF PAGE 120 ===
+ 
+120 
+Kết quả thử nghiệm cho thấy hệ thống đảm bảo khả năng vận hành liên tục, giao diện 
+thân thiện với người dùng và hiệu năng xử lý ở mức tốt. Đồng thời, việc tích hợp AI hỗ trợ 
+luyện tập kỹ năng Speaking và Writing mang lại hiệu quả rõ rệt trong việc cá nhân hóa trải 
+nghiệm học tập. 
+Những đánh giá và kết quả thử nghiệm ở chương này là cơ sở quan trọng để đưa ra nhận 
+xét tổng kết và định hướng phát triển hệ thống trong chương tiếp theo. 
+ 
+ 
+
+=== PDF PAGE 121 ===
+ 
+121 
+KẾT LUẬN 
+Các kết quả chính đạt được: 
+Sau quá trình nghiên cứu và thực hiện, đồ án "Xây dựng hệ thống E-learning hỗ trợ 
+học và luyện thi IELTS tích hợp AI" đã hoàn thành các mục tiêu đề ra ban đầu, đạt được 
+những kết quả quan trọng sau: 
+Về mặt sản phẩm và tính năng: 
+Xây dựng thành công hệ thống E-learning hoàn chỉnh với đầy đủ các phân hệ cho 4 đối 
+tượng người dùng: Khách, Học viên, Giáo viên và Quản trị viên. 
+Hệ thống đáp ứng tốt quy trình nghiệp vụ từ quản lý khóa học, bài giảng video streaming 
+chất lượng cao, đến quy trình kiểm tra và đánh giá năng lực. 
+Xây dựng thành công Chatbot RAG đóng vai trò là trợ lý ảo hỗ trợ học viên giải đáp 
+thắc mắc về kiến thức IELTS và hướng dẫn sử dụng hệ thống.  
+● Nhóm đã thiết lập luồng xử lý dữ liệu: Tài liệu IELTS, FAQ -> Phân mảnh văn bản -> 
+Mã hóa vector -> Lưu trữ -> Truy xuất -> Sinh câu trả lời. 
+● Chatbot có khả năng trả lời chính xác các câu hỏi dựa trên dữ liệu tri thức đặc thù đã 
+được nạp vào hệ thống (ví dụ: cấu trúc bài thi IELTS, thang điểm, mẹo làm bài cụ thể 
+của khóa học). 
+Tích hợp thành công các mô hình trí tuệ nhân tạo tiên tiến để giải quyết bài toán khó 
+nhất trong luyện thi trực tuyến là chấm điểm kỹ năng Speaking và Writing: 
+● Speaking: Kết hợp OpenAI Whisper để nhận dạng giọng nói với độ chính xác cao và 
+Google Gemini để phân tích, chấm điểm phát âm, độ trôi chảy, từ vựng theo tiêu chí 
+IELTS (Lexical Resource, Fluency, Pronunciation). 
+● Writing: Sử dụng Generative AI Gemini để đóng vai trò như một trợ lý ảo, giúp phát 
+hiện lỗi ngữ pháp, gợi ý cách dùng từ nâng cao và chấm điểm bài viết theo chuẩn IELTS 
+Writing Task 1 & 2. 
+Về mặt công nghệ: 
+Hệ thống sở hữu kiến trúc hiện đại, tách biệt rõ ràng giữa Backend NestJS và Frontend 
+Next.js, đảm bảo tính bảo mật và khả năng mở rộng. 
+Tối ưu hóa hiệu năng bằng việc sử dụng Redis để caching dữ liệu và MinIO để lưu trữ 
+tài nguyên, giúp hệ thống vận hành mượt mà ngay cả khi xử lý các tác vụ nặng như streaming 
+video hay gọi API AI. 
+Ý nghĩa thực tiễn: 
+
+=== PDF PAGE 122 ===
+ 
+122 
+Đồ án cung cấp một giải pháp tiết kiệm chi phí cho người học IELTS, cho phép họ nhận 
+được phản hồi ngay lập tức cho bài làm của mình mà không cần chờ đợi giáo viên chấm thủ 
+công. 
+Hạn chế: 
+● Việc chấm điểm phụ thuộc vào API của bên thứ ba như OpenAI, Google. Do đó, tốc độ 
+phản hồi đôi khi bị ảnh hưởng bởi đường truyền mạng hoặc thời gian xử lý của phía nhà 
+cung cấp dịch vụ, gây ra độ trễ nhất định cho trải nghiệm người dùng. 
+● Do giới hạn về tài nguyên phần cứng GPU Local, nhóm sử dụng các mô hình ngôn ngữ 
+đã được tinh chỉnh ở quy mô vừa phải như Qwen3-4B-Instruct hoặc gọi API. Hệ thống 
+chưa sở hữu một mô hình AI riêng biệt đủ lớn để tối ưu hóa hoàn toàn cho dữ liệu 
+chuyên biệt. 
+● Kết quả chấm điểm của hệ thống hiện tại mang tính chất tham khảo và luyện tập, chưa 
+có giá trị pháp lý thay thế cho chứng chỉ IELTS chính thức tại các trung tâm khảo thí. 
+Hướng phát triển: 
+Mở rộng tính năng người dùng: 
+● Phát triển tính năng Lộ trình học tập cá nhân hóa: Dựa trên lịch sử điểm số và lỗi sai 
+của học viên, hệ thống sẽ tự động gợi ý các bài học hoặc bài tập bổ trợ phù hợp để khắc 
+phục điểm yếu cụ thể (ví dụ: nếu yếu ngữ pháp thì gợi ý thêm bài tập ngữ pháp). 
+● Xây dựng hệ thống bảng xếp hạng, tích điểm đổi quà để tăng động lực học tập cho người 
+dùng. 
+Phát triển đa nền tảng: 
+● Xây dựng phiên bản ứng dụng di động sử dụng React Native hoặc Flutter, giúp học viên 
+có thể luyện Speaking và Listening mọi lúc mọi nơi thuận tiện hơn so với nền tảng Web. 
+Chế độ thi thử thời gian thực: 
+● Phát triển tính năng phòng thi ảo mô phỏng áp lực thời gian thực tế, với AI đóng vai trò 
+giám khảo phỏng vấn trực tiếp thay vì chỉ ghi âm và gửi đi như hiện tại. 
+ 
+ 
+
+=== PDF PAGE 123 ===
+ 
+123 
+TÀI LIỆU THAM KHẢO 
+[1] Next.js Documentation, “Next.js — The React Framework for the Web.” [Online]. 
+Available: https://nextjs.org/docs/14/getting-started. 
+[2] NestJS Documentation, “NestJS — A progressive Node.js framework for building 
+efficient and scalable server-side applications.” [Online]. Available: https://docs.nestjs.com/. 
+[3] PostgreSQL Documentation, “PostgreSQL — The world’s most advanced open source 
+relational database.” [Online]. Available: https://www.postgresql.org/docs/. 
+[4] Redis Documentation, “Redis — In-memory data store used as a database, cache, and 
+message broker.” [Online]. Available: https://redis.io/docs/latest/. 
+[5] MinIO Documentation, “MinIO — High-performance, S3 compatible object storage.” 
+[Online]. Available: https://docs.min.io/enterprise/aistor-object-store/. 
+[6] Prisma Documentation, “Prisma ORM — Next-generation Node.js and TypeScript ORM.” 
+[Online]. Available: https://www.prisma.io/docs. 
+[7] OpenAI Documentation, “Whisper — Speech-to-text model for automatic speech 
+recognition.” [Online]. Available: https://platform.openai.com/docs/guides/speech-to-text. 
+[8] Google Gemini Documentation, “Gemini API — Multimodal large language models for 
+developers.” [Online]. Available: https://ai.google.dev/gemini-api/docs. 
+[9] YouTube, “Fine-tuning Language Models.” [Online]. Available: 
+https://www.youtube.com/watch?v=qcNmOItRw4U. 
+[10] LangChain Documentation, “Retrieval-Augmented Generation (RAG) with LangChain.” 
+[Online]. Available: https://docs.langchain.com/oss/python/langchain/rag. 
+[11] DataCamp Blog, “Qwen3 — Overview of Alibaba’s large language model.” [Online]. 
+Available: https://www.datacamp.com/blog/qwen3. 
+[12] Qwen Blog, “Qwen3 — Large language model series by Alibaba Cloud.” [Online]. 
+Available: https://www.datacamp.com/blog/qwen3. 
+[13] P. Lewis et al., “Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,” 
+arXiv preprint arXiv:2005.11401, 2020. [Online]. Available: 
+https://arxiv.org/abs/2005.11401. 
+[14] Apple Developer Documentation, “HTTP Live Streaming (HLS) — Media streaming 
+protocol for delivering audio and video.” [Online]. Available: 
+https://developer.apple.com/streaming/. 
+
+=== PDF PAGE 124 ===
+ 
+124 
+[15] Stripe Documentation, “Stripe API — Online payment processing for internet 
+businesses.” [Online]. Available: https://stripe.com/docs. 
+[16] Milvus Documentation, “Milvus — Open-source vector database for similarity search 
+and AI applications.” [Online]. Available: https://milvus.io/docs. 
+[17] Hugging Face Model Card, “BGE-M3 — Multilingual embedding model for retrieval 
+tasks.” [Online]. Available: https://huggingface.co/BAAI/bge-m3. 
+[18] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, L. Kaiser, and 
+I. Polosukhin, “Attention Is All You Need,” in Advances in Neural Information Processing 
+Systems (NeurIPS), 2017. [Online]. Available: https://arxiv.org/abs/1706.03762. 
+[19] T. Brown et al., “Language Models are Few-Shot Learners,” in Advances in Neural 
+Information Processing Systems (NeurIPS), 2020. [Online]. Available: 
+https://arxiv.org/abs/2005.14165. 
+[20] DigitalOcean Documentation, “LoRA — Low-Rank Adaptation technique for fine-
+tuning large language models.” [Online]. Available: 
+https://www.digitalocean.com/community/tutorials/lora-low-rank-adaptation-llms-explained. 
+[21] DataCamp Tutorial, “Unsloth — Optimizing and accelerating large language model fine-
+tuning.” [Online]. Available: https://www.datacamp.com/tutorial/unsloth-guide-optimize-and-
+speed-up-llm-fine-tuning. 
+[22] Hugging Face Model Card, “DeepSeek-R1-Distill-Qwen-7B — Distilled reasoning-
+focused language model.” [Online]. Available: https://huggingface.co/deepseek-ai/DeepSeek-
+R1-Distill-Qwen-7B. 
+[23] Hugging Face Model Card, “Llama 2 7B — Open foundation and fine-tuned chat 
+models.” [Online]. Available: https://huggingface.co/meta-llama/Llama-2-7b. 
+[24] Hugging Face Model Card, “Qwen2.5-7B-Instruct — Instruction-tuned large language 
+model.” [Online]. Available: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct. 
+[25] Hugging Face Model Card, “Qwen3-4B-Instruct-2507 — Lightweight instruction-tuned 
+large language model.” [Online]. Available: https://huggingface.co/Qwen/Qwen3-4B-
+Instruct-2507. 
+[26] Hugging Face Dataset Card, “IELTS Writing Task 2 Evaluation Dataset.” [Online]. 
+Available: https://huggingface.co/datasets/chillies/IELTS-writing-task-2-evaluation. 
+[27] Hugging Face Dataset Card, “Chatbot Instruction Prompts — English dialogue dataset.” 
+[Online]. Available: https://huggingface.co/datasets/alespalla/chatbot_instruction_prompts. 
+
+=== PDF PAGE 125 ===
+ 
+125 
+[28] Hugging Face Dataset Card, “IELTS Speaking Answer Dataset.” [Online]. Available: 
+https://huggingface.co/datasets/qwertyuiopasdfg/IELTs-Speaking-answer. 
+[29] Preptical Documentation, “IELTS Writing Task 2 — Essay types and structures.” 
+[Online]. Available: https://ielts.preptical.com/writing/ielts-writing-task-2-essay-types-and-
+structures-sample-essays. 
+ 
+
+=== PDF PAGE 126 ===
+ 
+126 
+PHỤ LỤC  
+PHỤ LỤC A - BỔ SUNG ĐẶC TẢ USE CASE 
+1. Trường hợp quản trị viên xem chi tiết danh mục bài viết  
+Tên trường hợp 
+Quản trị viên xem chi tiết danh mục bài viết 
+Mô tả 
+Trường hợp cho phép quản trị viên xem chi tiết danh mục bài viết 
+Tác nhân 
+Quản trị viên 
+Điều kiện tiên 
+quyết 
+Hệ thống có danh mục bài viết 
+Kết quả sau 
+Quản trị viên xem danh mục bài viết 
+Luồng sự kiện 
+chính 
+1. Quản trị viên đăng nhập vào hệ thống 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab danh mục bài viết 
+4. Hệ thống hiện giao diện quản lý danh mục bài viết 
+5. Quản trị viên bấm nút xem chi tiết danh mục bài viết 
+6. Hệ thống hiện giao diện chi tiết danh mục bài viết với các 
+thông tin 
+a. Tên danh mục 
+b. Viết tắt 
+c. Trạng thái 
+d. Thứ tự 
+e. Thời gian tạo 
+f. Thời gian cập nhật 
+g. Mô tả 
+7. Quản trị viên xem thành công các thông tin danh mục bài viết 
+Ngoại lệ 
+6a. Hệ thống báo lỗi “Không tìm thấy danh mục bài viết" nếu không 
+có thông tin danh mục bài viết trong cơ sở dữ liệu 
+Bảng A.1: Đặc tả trường hợp quản trị viên xem chi tiết danh mục bài viết 
+2. Trường hợp quản trị viên tạo danh mục bài viết 
+Tên trường hợp 
+Quản trị viên tạo danh mục bài viết 
+Mô tả 
+Trường hợp cho phép quản trị viên tạo danh mục bài viết 
+Tác nhân 
+Quản trị viên 
+Điều kiện tiên 
+quyết 
+Quản trị viên cần tạo danh mục bài viết 
+
+=== PDF PAGE 127 ===
+ 
+127 
+Kết quả sau 
+Quản trị viên tạo danh mục bài viết thành công 
+Luồng sự kiện 
+chính 
+1. Quản trị viên đăng nhập vào hệ thống 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab danh mục bài viết 
+4. Hệ thống hiện giao diện quản lý danh mục bài viết 
+5. Quản trị viên bấm nút tạo danh mục bài viết 
+6. Hệ thống hiện giao diện nhập thông tin danh mục bài viết 
+7. Quản trị viên nhập các thông tin 
+a. Tên danh mục 
+b. Mô tả 
+c. Trạng thái 
+8. Hệ thống kiểm tra tính hợp lệ và đầy đủ của các trường đã 
+được nhập 
+9. Quản trị viên ấn nút tạo danh mục bài viết 
+10.  Hệ thống tạo danh mục bài viết thành công và quay lại trang 
+quản lý danh mục bài viết 
+Ngoại lệ 
+8a.  Hệ thống thông báo lỗi “Vui lòng nhập đầy đủ các trường thông 
+tin” nếu quản trị viên nhập thiếu thông tin 
+Bảng A.2: Đặc tả trường hợp quản trị viên tạo danh mục bài viết 
+3. Trường hợp quản trị viên xem chi tiết bài viết 
+Tên trường hợp 
+Quản trị viên xem chi tiết bài viết 
+Mô tả 
+Trường hợp cho phép quản trị viên xem chi tiết bài viết 
+Tác nhân 
+Quản trị viên 
+Điều kiện tiên 
+quyết 
+Hệ thống có bài viết 
+Kết quả sau 
+Quản trị viên xem bài viết 
+Luồng sự kiện 
+chính 
+1. Quản trị viên đăng nhập vào hệ thống 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab bài viết 
+4. Hệ thống hiện giao diện quản lý bài viết 
+5. Quản trị viên bấm nút xem chi tiết bài viết 
+6. Hệ thống hiện giao diện chi tiết bài viết với các thông tin 
+a. Tiêu đề 
+b. Tag 
+c. Trạng thái 
+d. Cờ đánh dấu bài viết tiêu biểu 
+e. Danh mục bài viết 
+f. Thời gian tạo 
+g. Thời gian cập nhật 
+h. Số lượt thích 
+
+=== PDF PAGE 128 ===
+ 
+128 
+i. Ảnh minh họa (nếu có) 
+j. Nội dung 
+7. Quản trị viên xem chi tiết bài viết thành công 
+Ngoại lệ 
+6a. Hệ thống báo lỗi “Không tìm thấy bài viết" nếu không có thông 
+tin bài viết trong cơ sở dữ liệu 
+Bảng A.3: Đặc tả trường hợp quản trị viên xem chi tiết bài viết 
+4. Trường hợp quản trị viên tạo bài viết 
+Tên trường hợp 
+Quản trị viên tạo bài viết 
+Mô tả 
+Trường hợp cho phép quản trị viên tạo bài viết 
+Tác nhân 
+Quản trị viên 
+Điều kiện tiên 
+quyết 
+Quản trị viên cần tạo bài viết 
+Kết quả sau 
+Quản trị viên tạo bài viết thành công 
+Luồng sự kiện 
+chính 
+1. Quản trị viên đăng nhập vào hệ thống 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab bài viết 
+4. Hệ thống hiện giao diện quản lý bài viết 
+5. Quản trị viên bấm nút tạo bài viết 
+6. Hệ thống hiện giao diện nhập thông tin bài viết 
+a. Tiêu đề 
+b. Tag 
+c. Trạng thái 
+d. Cờ đánh dấu bài viết tiêu biểu 
+e. Danh mục bài viết 
+f. Thời gian tạo 
+g. Thời gian cập nhật 
+h. Ảnh minh họa (nếu có) 
+i. Nội dung 
+8. Quản trị viên nhập các thông tin 
+9. Hệ thống kiểm tra tính hợp lệ và đầy đủ của các trường đã 
+được nhập 
+10. Quản trị viên ấn nút tạo bài viết 
+11.  Hệ thống tạo bài viết thành công và quay lại trang quản lý bài 
+viết 
+Ngoại lệ 
+9a.  Hệ thống thông báo lỗi “Vui lòng nhập đầy đủ các trường thông 
+tin” nếu quản trị viên nhập thiếu thông tin 
+
+=== PDF PAGE 129 ===
+ 
+129 
+Bảng A.4: Đặc tả trường hợp quản trị viên tạo bài viết 
+5. Trường hợp quản trị viên xem chi tiết danh mục khóa học 
+Tên trường hợp 
+Quản trị viên xem chi tiết danh mục khóa học 
+Mô tả 
+Trường hợp cho phép quản trị viên xem chi tiết danh mục khóa học 
+Tác nhân 
+Quản trị viên 
+Điều kiện tiên 
+quyết 
+Hệ thống có danh mục khóa học 
+Kết quả sau 
+Quản trị viên xem danh mục khóa học 
+Luồng sự kiện 
+chính 
+1. Quản trị viên đăng nhập vào hệ thống 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab danh mục khóa học 
+4. Hệ thống hiện giao diện quản lý danh mục khóa học 
+5. Quản trị viên bấm nút xem chi tiết danh mục khóa học 
+6. Hệ thống hiện giao diện chi tiết danh mục khóa học với các 
+thông tin 
+a. Tên danh mục 
+b. Icon 
+c. Trạng thái 
+d. Thời gian tạo 
+e. Thời gian cập nhật 
+f. Mô tả 
+g. Thứ tự hiển thị 
+7. Quản trị viên xem thành công các thông tin danh mục khóa 
+học 
+Ngoại lệ 
+6a. Hệ thống báo lỗi “Không tìm thấy danh mục khóa học" nếu 
+không có thông tin danh mục khóa học trong cơ sở dữ liệu 
+Bảng A.5: Đặc tả trường hợp quản trị viên xem chi tiết danh mục khóa học  
+6. Trường hợp quản trị viên tạo danh mục khóa học 
+Tên trường hợp 
+Quản trị viên tạo danh mục khóa học 
+Mô tả 
+Trường hợp cho phép quản trị viên tạo danh mục khóa học 
+Tác nhân 
+Quản trị viên 
+Điều kiện tiên 
+quyết 
+Quản trị viên cần tạo danh mục khóa học 
+Kết quả sau 
+Quản trị viên tạo danh mục khóa học thành công 
+Luồng sự kiện 
+1. Quản trị viên đăng nhập vào hệ thống 
+
+=== PDF PAGE 130 ===
+ 
+130 
+chính 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab danh mục khóa học 
+4. Hệ thống hiện giao diện quản lý danh mục khóa học 
+5. Quản trị viên bấm nút tạo danh mục khóa họct 
+6. Hệ thống hiện giao diện nhập thông tin danh mục khóa học 
+a. Tên danh mục 
+b. Icon 
+c. Trạng thái 
+d. Thời gian tạo 
+e. Thời gian cập nhật 
+f. Mô tả 
+g. Thứ tự hiển thị 
+7. Quản trị viên nhập các thông tin 
+8. Hệ thống kiểm tra tính hợp lệ và đầy đủ của các trường đã 
+được nhập 
+9. Quản trị viên ấn nút tạo danh mục khóa học 
+10.  Hệ thống tạo danh mục khóa học thành công và quay lại 
+trang quản lý danh mục khóa học 
+Ngoại lệ 
+8a.  Hệ thống thông báo lỗi “Vui lòng nhập đầy đủ các trường thông 
+tin” nếu quản trị viên nhập thiếu thông tin 
+Bảng A.6: Đặc tả trường hợp quản trị viên tạo danh mục khóa học 
+7. Trường hợp quản trị viên xem chi tiết mã giảm giá 
+Tên trường hợp 
+Quản trị viên xem chi tiết mã giảm giá 
+Mô tả 
+Trường hợp cho phép quản trị viên xem chi tiết mã giảm giá 
+Tác nhân 
+Quản trị viên 
+Điều kiện tiên 
+quyết 
+Hệ thống có mã giảm giá 
+Kết quả sau 
+Quản trị viên xem mã giảm giá 
+Luồng sự kiện 
+chính 
+1. Quản trị viên đăng nhập vào hệ thống 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab mã giảm giá 
+4. Hệ thống hiện giao diện quản lý mã giảm giá 
+5. Quản trị viên bấm nút xem chi tiết mã giảm giá 
+6. Hệ thống hiện giao diện chi tiết mã giảm giá với các thông tin 
+a. Tên mã giảm giá 
+b. Trạng thái 
+c. Code 
+d. Mô tả 
+e. Loại giảm giá 
+
+=== PDF PAGE 131 ===
+ 
+131 
+f. Số tiền ít nhất được sử dụng 
+g. Số tiền được giảm 
+h. Ngày bắt đầu 
+i. Ngày hết hạn 
+j. Số lượng 
+k. Thời gian tạo 
+l. Thời gian cập nhật 
+7. Quản trị viên xem thành công các thông tin mã giảm giá 
+Ngoại lệ 
+6a. Hệ thống báo lỗi “Không tìm thấy mã giảm giá" nếu không có 
+thông tin mã giảm giá trong cơ sở dữ liệu 
+Bảng A.7: Đặc tả trường hợp quản trị viên xem chi tiết mã giảm giá  
+8. Trường hợp quản trị viên tạo mã giảm giá 
+Tên trường hợp 
+Quản trị viên tạo mã giảm giá 
+Mô tả 
+Trường hợp cho phép quản trị viên tạo mã giảm giá 
+Tác nhân 
+Quản trị viên 
+Điều kiện tiên 
+quyết 
+Quản trị viên cần tạo mã giảm giá 
+Kết quả sau 
+Quản trị viên tạo mã giảm giá thành công 
+Luồng sự kiện 
+chính 
+1. Quản trị viên đăng nhập vào hệ thống 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab mã giảm giá 
+4. Hệ thống hiện giao diện quản lý mã giảm giá 
+5. Quản trị viên bấm tạo mã giảm giá 
+6. Hệ thống hiện giao diện tạo mã giảm giá với các trường 
+a. Tên mã giảm giá 
+b. Trạng thái 
+c. Code 
+d. Mô tả 
+e. Loại giảm giá 
+f. Số tiền ít nhất được sử dụng 
+g. Số tiền tối đa được giảm 
+h. Số tiền được giảm 
+i. Ngày bắt đầu 
+j. Ngày hết hạn 
+k. Số lượng 
+7. Quản trị viên nhập các trường thông tin  
+8. Hệ thống kiểm tra tính hợp lệ và đầy đủ của các trường đã 
+được nhập 
+9. Quản trị viên ấn nút tạo mã giảm giá 
+
+=== PDF PAGE 132 ===
+ 
+132 
+10.  Hệ thống tạo mã giảm giá thành công và quay lại trang quản 
+lý mã giảm giá 
+Ngoại lệ 
+8a. Hệ thống thông báo lỗi “Vui lòng nhập đầy đủ các trường thông 
+tin” nếu quản trị viên nhập thiếu thông tin 
+Bảng A.8: Đặc tả trường hợp quản trị viên tạo mã giảm giá  
+9. Trường hợp quản trị viên xem chi tiết combo khóa học 
+Tên trường hợp 
+Quản trị viên xem chi tiết combo khóa học 
+Mô tả 
+Trường hợp cho phép quản trị viên xem chi tiết combo khóa học 
+Tác nhân 
+Quản trị viên 
+Điều kiện tiên 
+quyết 
+Hệ thống có combo khóa học 
+Kết quả sau 
+Quản trị viên xem combo khóa học 
+Luồng sự kiện 
+chính 
+1. Quản trị viên đăng nhập vào hệ thống 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab combo khóa học 
+4. Hệ thống hiện giao diện quản lý combo khóa học 
+5. Quản trị viên bấm nút xem chi tiết combo khóa học 
+6. Hệ thống hiện giao diện chi tiết combo khóa học với các 
+thông tin 
+a. Tên combo khóa học 
+b. Mô tả 
+c. Giao diện lựa chọn các khóa học 
+d. Giá ban đầu 
+e. Giảm giá (phần trăm) 
+f. Giá sau khi giảm 
+g. Ngày tạo 
+h. Ngày cập nhật 
+8. Quản trị viên xem thành công các thông tin combo khóa học 
+Ngoại lệ 
+6a. Hệ thống báo lỗi “Không tìm thấy combo khóa học" nếu không 
+có thông tin combo khóa học trong cơ sở dữ liệu 
+Bảng A.9: Đặc tả trường hợp quản trị viên xem chi tiết combo khóa học 
+10. Trường hợp quản trị viên tạo combo khóa học 
+Tên trường hợp 
+Quản trị viên tạo combo khóa học 
+
+=== PDF PAGE 133 ===
+ 
+133 
+Mô tả 
+Trường hợp cho phép quản trị viên tạo combo khóa học 
+Tác nhân 
+Quản trị viên 
+Điều kiện tiên 
+quyết 
+Quản trị viên cần tạo combo khóa học 
+Kết quả sau 
+Quản trị viên tạo combo khóa học thành công 
+Luồng sự kiện 
+chính 
+1. Quản trị viên đăng nhập vào hệ thống 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab combo khóa học 
+4. Hệ thống hiện giao diện quản lý combo khóa học 
+5. Quản trị viên bấm nút tạo combo khóa học 
+6. Hệ thống hiện giao diện tạo combo khóa học với các thông tin 
+a. Tên combo khóa học 
+b. Mô tả 
+c. Giao diện lựa chọn các khóa học 
+d. Giá ban đầu 
+e. Giảm giá (phần trăm) 
+f. Giá sau khi giảm 
+7. Quản trị viên nhập các thông tin combo khóa học 
+8. Hệ thống kiểm tra tính hợp lệ và đầy đủ của các trường đã 
+được nhập 
+9. Quản trị viên ấn nút tạo combo khóa học 
+10. Hệ thống hiện thông báo tạo combo khóa học thành công và 
+quay về giao diện quản lý combo khóa học 
+Ngoại lệ 
+8a. Hệ thống thông báo lỗi “Vui lòng nhập đầy đủ các trường thông 
+tin” nếu quản trị viên nhập thiếu thông tin 
+Bảng A.10: Đặc tả trường hợp quản trị viên tạo combo khóa học 
+11. Trường hợp quản trị viên xem chi tiết đơn khóa học 
+Tên trường hợp 
+Quản trị viên xem chi tiết đơn khóa học 
+Mô tả 
+Trường hợp cho phép quản trị viên xem chi tiết đơn khóa học 
+Tác nhân 
+Quản trị viên 
+Điều kiện tiên 
+quyết 
+Hệ thống có đơn khóa học 
+Kết quả sau 
+Quản trị viên xem đơn khóa học  
+Luồng sự kiện 
+1. Quản trị viên đăng nhập vào hệ thống 
+
+=== PDF PAGE 134 ===
+ 
+134 
+chính 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab đơn khóa học 
+4. Hệ thống hiện giao diện quản lý đơn khóa học 
+5. Quản trị viên bấm nút xem chi tiết đơn khóa học 
+6. Hệ thống hiện giao diện chi tiết đơn khóa học với các thông 
+tin 
+a. Trạng thái 
+b. Các khóa học 
+c. Ngày tạo 
+d. Giá gốc 
+e. Số tiền giảm 
+f. Gía cuối cùng 
+g. Thông tin thanh toán 
+7. Quản trị viên xem thành công các thông tin đơn khóa học 
+Ngoại lệ 
+6a. Hệ thống báo lỗi “Không tìm thấy đơn khóa học" nếu không có 
+thông tin đơn khóa học trong cơ sở dữ liệu 
+Bảng A.11: Đặc tả trường hợp quản trị viên xem chi tiết đơn khóa học 
+12. Trường hợp quản trị viên cập nhật trạng thái khóa học 
+Tên trường hợp 
+Quản trị viên cập nhật trạng thái đơn khóa học 
+Mô tả 
+Trường hợp cho phép quản trị viên cập nhật trạng thái đơn khóa học 
+Tác nhân 
+Quản trị viên 
+Điều kiện tiên 
+quyết 
+Hệ thống có đơn khóa học 
+Kết quả sau 
+Quản trị viên cập nhật trạng thái đơn khóa học  
+Luồng sự kiện 
+chính 
+1. Quản trị viên đăng nhập vào hệ thống 
+2. Hệ thống hiển thị giao diện quản trị viên 
+3. Quản trị viên chọn tab đơn khóa học 
+4. Hệ thống hiện giao diện quản lý đơn khóa học 
+5. Quản trị viên bấm nút xem chi tiết đơn khóa học 
+6. Hệ thống hiện giao diện chi tiết đơn khóa học với các thông 
+tin 
+a. Trạng thái 
+b. Các khóa học 
+c. Ngày tạo 
+d. Giá gốc 
+e. Số tiền giảm 
+f. Gía cuối cùng 
+g. Thông tin thanh toán 
+8. Quản trị viên cập nhật trạng thái đơn khóa học 
+
+=== PDF PAGE 135 ===
+ 
+135 
+9. Hệ thống hiển thị màn hình các trạng thái bao gồm 
+“Completed”, “Pending”, “Cancelled” 
+10. Quản trị viên chọn trạng thái muốn cập nhật và ấn nút cập 
+nhật 
+11. Hệ thống thông báo cập nhật trạng thái thành công và quay lại 
+màn hình chi tiết đơn khóa học 
+Ngoại lệ 
+ 
+Bảng A.12: Đặc tả trường hợp quản trị viên cập nhật trạng thái đơn khóa học 
+13. Trường hợp học sinh xem chứng chỉ 
+Tên trường hợp 
+Học sinh 
+Mô tả 
+Trường hợp học sinh xem chứng chỉ 
+Tác nhân 
+Học sinh 
+Điều kiện tiên 
+quyết 
+Học sinh xem chứng chỉ 
+Kết quả sau 
+Học sinh xem chứng chỉ 
+Luồng sự kiện 
+chính 
+1. Học sinh đăng nhập vào hệ thống 
+2. Hệ thống hiện giao diện landing page  
+3. Học sinh chọn bảng thông tin của học sinh 
+4. Hệ thống hiện giao diện bảng thông tin của học sinh 
+5. Học sinh chọn xem chứng chỉ 
+6. Hệ thống hiện giao diện các chứng chỉ của học sinh 
+7. Học sinh chọn một chứng chỉ và xem chi tiết 
+8. Hệ thống hiện giao diện chứng chỉ với các thông tin tên học 
+sinh, khóa học hoàn thành, thời gian hoàn thành 
+9. Học sinh xem chứng chỉ và tải chứng chỉ  
+10. Hệ thống tải chứng chỉ cho học sinh 
+Ngoại lệ 
+6a. Hệ thống báo lỗi “Không tìm thấy chứng chỉ" nếu không có thông 
+tin chứng chỉ trong cơ sở dữ liệu 
+Bảng A.13: Đặc tả trường hợp học sinh xem chứng chỉ 
+14. Trường hợp học sinh xem thời khóa biểu 
+Tên trường hợp 
+Học sinh 
+Mô tả 
+Trường hợp học sinh xem thời khóa biểu 
+Tác nhân 
+Học sinh 
+Điều kiện tiên 
+Học sinh xem thời khóa biểu 
+
+=== PDF PAGE 136 ===
+ 
+136 
+quyết 
+Kết quả sau 
+Học sinh xem thời khóa biểu 
+Luồng sự kiện 
+chính 
+1. Học sinh đăng nhập vào hệ thống 
+2. Hệ thống hiện giao diện landing page  
+3. Học sinh chọn bảng thông tin của học sinh 
+4. Hệ thống hiện giao diện bảng thông tin của học sinh 
+5. Học sinh chọn xem thời khóa biểu 
+6. Hệ thống hiện giao diện thời khóa biểu của học sinh với các 
+thông tin ngày trong tuần, các khóa học mà học sinh đã lên 
+lịch 
+7. Học sinh xem thời khóa biểu của bản thân cùng với các khóa 
+học 
+Ngoại lệ 
+ 
+Bảng A.14: Đặc tả trường hợp học sinh xem thời khóa biểu 
+15. Trường hợp học sinh tạo thời khóa biểu 
+Tên trường hợp 
+Học sinh 
+Mô tả 
+Trường hợp học sinh tạo thời khóa biểu 
+Tác nhân 
+Học sinh 
+Điều kiện tiên 
+quyết 
+Học sinh tạo thời khóa biểu 
+Kết quả sau 
+Học sinh tạo thời khóa biểu 
+Luồng sự kiện 
+chính 
+1. Học sinh đăng nhập vào hệ thống 
+2. Hệ thống hiện giao diện landing page  
+3. Học sinh chọn bảng thông tin của học sinh 
+4. Hệ thống hiện giao diện bảng thông tin của học sinh 
+5. Học sinh chọn xem thời khóa biểu 
+6. Hệ thống hiện giao diện thời khóa biểu của học sinh với các 
+thông tin ngày trong tuần, các khóa học mà học sinh đã lên 
+lịch 
+7. Học sinh kéo khóa học vào khung thời gian để tạo thời khóa 
+biểu 
+8. Hệ thống hiện giao diện thời khóa biểu với các trường 
+a. Thời gian bắt đầu 
+b. Thời gian kết thúc 
+c. Ghi chú 
+d. Thời gian nhắc nhở  
+9. Học sinh nhập thông tin các trường thông tin 
+10. Hệ thống kiểm tra tính hợp lệ và đầy đủ của các trường đã 
+được nhập 
+
+=== PDF PAGE 137 ===
+ 
+137 
+11. Học sinh chọn tạo thời khóa biểu 
+12. Hệ thống thông báo tạo thời khóa biểu thành công và đánh 
+dấu khóa học đã chọn vào khung thời gian 
+Ngoại lệ 
+10a. Hệ thống thông báo lỗi “Vui lòng nhập đầy đủ các trường thông 
+tin” nếu quản trị viên nhập thiếu thông tin 
+Bảng A.15: Đặc tả trường hợp học sinh tạo thời khóa biểu 
+16. Trường hợp học sinh xem bài viết  
+Tên trường hợp 
+Học sinh 
+Mô tả 
+Trường hợp học sinh xem bài viết 
+Tác nhân 
+Học sinh 
+Điều kiện tiên 
+quyết 
+Học sinh xem bài viết 
+Kết quả sau 
+Học sinh xem bài viết 
+Luồng sự kiện 
+chính 
+1. Học sinh đăng nhập vào hệ thống 
+2. Hệ thống hiện giao diện landing page  
+3. Học sinh chọn xem các bài viết trên thanh điều hướng 
+4. Hệ thống hiện giao diện các bài viết được đăng 
+5. Học sinh chọn một bài viết và chọn xem chi tiết 
+6. Hệ thống hiện giao diện chi tiết bài viết gồm các thông tin 
+a. Tiêu đề 
+b. Ảnh 
+c. Nội dung 
+d. Tag 
+e. Bình luận 
+f. Các bài viết liên quan 
+7. Học sinh xem chi tiết bài viết và chọn quay lại 
+8. Hệ thống hiện giao diện các bài viết được đăng 
+Ngoại lệ 
+6a. Hệ thống báo lỗi “Không tìm thấy bài viết" nếu không có thông 
+tin bài viết trong cơ sở dữ liệu 
+Bảng A.16: Đặc tả trường hợp học sinh xem bài viết 
+17. Trường hợp giáo viên xem bài viết  
+Tên trường hợp 
+Giáo viên xem bài viết 
+Mô tả 
+Trường hợp giáo viên xem bài viết 
+Tác nhân 
+Giáo viên 
+
+=== PDF PAGE 138 ===
+ 
+138 
+Điều kiện tiên 
+quyết 
+Giáo viên xem bài viết 
+Kết quả sau 
+Giáo viên xem bài viết 
+Luồng sự kiện 
+chính 
+1. Giáo viên đăng nhập vào hệ thống 
+2. Hệ thống hiện quản lý dành cho giáo viên  
+3. Giáo viên chọn tab bài viết của tôi  
+4. Hệ thống hiện giao diện các bài viết được giáo viên đó đăng 
+5. Giáo viên chọn một bài viết và chọn xem chi tiết 
+6. Hệ thống hiện giao diện chi tiết bài viết gồm các thông tin 
+a. Tiêu đề 
+b. Ảnh 
+c. Nội dung 
+d. Tag 
+e. Trạng thái 
+f. Danh mục bài viết 
+g. Đánh dấu bài viết nổi bật 
+h. Thời gian tạo 
+7. Giáo viên xem chi tiết bài viết và chọn quay lại 
+8. Hệ thống hiện giao diện các bài viết được đăng 
+Ngoại lệ 
+6a. Hệ thống báo lỗi “Không tìm thấy bài viết" nếu không có thông 
+tin bài viết trong cơ sở dữ liệu 
+Bảng A.17: Đặc tả trường hợp giáo viên xem bài viết 
+18. Trường hợp giáo viên tạo bài viết  
+Tên trường hợp 
+Giáo viên tạo bài viết 
+Mô tả 
+Trường hợp giáo viên tạo bài viết 
+Tác nhân 
+Giáo viên 
+Điều kiện tiên 
+quyết 
+Giáo viên tạo bài viết 
+Kết quả sau 
+Giáo viên tạo bài viết 
+Luồng sự kiện 
+chính 
+1. Giáo viên đăng nhập vào hệ thống 
+2. Hệ thống hiện quản lý dành cho giáo viên  
+3. Giáo viên chọn tab bài viết của tôi  
+4. Hệ thống hiện giao diện các bài viết được giáo viên đó đăng 
+5. Giáo viên chọn tạo bài viết 
+6. Hệ thống hiện giao diện tạo bài viết gồm có các trường thông 
+tin 
+a. Tiêu đề 
+b. Ảnh 
+c. Nội dung 
+
+=== PDF PAGE 139 ===
+ 
+139 
+d. Tag 
+e. Đánh dấu bài viết nổi bật 
+f. Danh mục bài viết 
+7. Giáo viên điền các trường thông tin tạo bài viết 
+8. Hệ thống kiểm tra tính hợp lệ và đầy đủ của các trường đã 
+được nhập 
+9. Giáo viên chọn tạo bài viết 
+10. Hệ thống tạo bài viết thành công với trạng thái chờ quản trị 
+viên duyệt và quay lại giao diện các bài viết 
+Ngoại lệ 
+8a. Hệ thống thông báo lỗi “Vui lòng nhập đầy đủ các trường thông 
+tin” nếu quản trị viên nhập thiếu thông tin 
+Bảng A.18: Đặc tả trường hợp giáo viên tạo bài viết 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+=== PDF PAGE 140 ===
+ 
+140 
+PHỤ LỤC B - BỔ SUNG PHÂN TÍCH BIỂU ĐỒ TUẦN TỰ 
+1. Xem chi tiết danh mục bài viết (quản trị viên) 
+Hình B.1. Biểu đồ tuần tự chức năng xem chi tiết danh mục bài viết (quản trị viên). 
+ 
+
+=== PDF PAGE 141 ===
+ 
+141 
+2. Tạo danh mục bài viết (quản trị viên) 
+Hình B.2. Biểu đồ tuần tự chức năng tạo danh mục bài viết (quản trị viên). 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+=== PDF PAGE 142 ===
+ 
+142 
+3. Xem chi tiết bài viết (quản trị viên) 
+Hình B.3. Biểu đồ tuần tự chức năng xem chi tiết bài viết (quản trị viên). 
+ 
+
+=== PDF PAGE 143 ===
+ 
+143 
+4. Tạo bài viết (quản trị viên) 
+Hình B.4. Biểu đồ tuần tự chức năng tạo bài viết (quản trị viên). 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+  
+
+=== PDF PAGE 144 ===
+ 
+144 
+5. Xem chi tiết danh mục khóa học (quản trị viên) 
+Hình B.5. Biểu đồ tuần tự chức năng xem chi tiết danh mục khóa học (quản trị viên). 
+6. Tạo danh mục khóa học (quản trị viên) 
+Hình B.6. Biểu đồ tuần tự chức năng tạo danh mục khóa học (quản trị viên). 
+ 
+
+=== PDF PAGE 145 ===
+ 
+145 
+7. Xem chi tiết mã giảm giá (quản trị viên) 
+Hình B.7. Biểu đồ tuần tự chức năng xem chi tiết mã giảm giá (quản trị viên). 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+=== PDF PAGE 146 ===
+ 
+146 
+8. Tạo mã giảm giá (quản trị viên) 
+Hình B.8. Biểu đồ tuần tự chức năng tạo mã giảm giá (quản trị viên). 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+=== PDF PAGE 147 ===
+ 
+147 
+9. Xem chi tiết combo khóa học(quản trị viên) 
+Hình B.9. Biểu đồ tuần tự chức năng xem chi tiết combo khóa học(quản trị viên). 
+10. Tạo combo khóa học (quản trị viên) 
+Hình B.10. Biểu đồ tuần tự chức năng tạo combo khóa học (quản trị viên). 
+ 
+
+=== PDF PAGE 148 ===
+ 
+148 
+11. Xem chi tiết đơn khóa học (quản trị viên) 
+Hình B.11. Biểu đồ tuần tự chức năng xem chi tiết đơn khóa học (quản trị viên). 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+=== PDF PAGE 149 ===
+ 
+149 
+12. Cập nhật trạng thái đơn khóa học (quản trị viên) 
+Hình B.12. Biểu đồ tuần tự chức năng cập nhật trạng thái đơn khóa học (quản trị viên). 
+13. Học sinh xem chứng chỉ 
+Hình B.13. Biểu đồ tuần tự chức năng học sinh xem chứng chỉ. 
+
+=== PDF PAGE 150 ===
+ 
+150 
+14. Học sinh xem thời khóa biểu 
+Hình B.14. Biểu đồ tuần tự chức năng học sinh xem thời khóa biểu. 
+15. Học sinh tạo thời khóa biểu 
+Hình B.15. Biểu đồ tuần tự chức năng học sinh tạo thời khóa biểu. 
+ 
+
+=== PDF PAGE 151 ===
+ 
+151 
+16. Học sinh xem bài viết 
+Hình B.16. Biểu đồ tuần tự chức năng học sinh xem bài viết. 
+ 
+
+=== PDF PAGE 152 ===
+ 
+152 
+17. Giáo viên xem bài viết 
+Hình B.17. Biểu đồ tuần tự chức năng giáo viên xem bài viết. 
+18. Giáo viên tạo bài viết 
+Hình B.18. Biểu đồ tuần tự chức năng giáo viên tạo bài viết. 
+
+=== PDF PAGE 153 ===
+ 
+153 
+19. Giáo viên xem bài thi đã chấm 
+Hình B.19. Biểu đồ tuần tự chức năng giáo viên xem bài thi đã chấm. 
+ 
