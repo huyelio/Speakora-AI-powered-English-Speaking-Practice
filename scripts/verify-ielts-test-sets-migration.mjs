@@ -1,6 +1,6 @@
 // Optional isolated PostgreSQL check of the IELTS test-set migrations. PGlite is a temporary test tool, not an
 // application dependency. Pass its installed dist/index.js as argv[2]. The legacy question-bank and session tables are
-// stubbed with only the columns the migrations touch.
+// stubbed with only the columns the migrations touch; questions.status keeps the live check (no REVIEW).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
@@ -27,7 +27,7 @@ try {
     create table public.question_types(id uuid primary key default gen_random_uuid(), mode_id uuid not null, code varchar not null, default_prep_seconds smallint, default_answer_seconds smallint, unique(mode_id, code));
     create table public.topics(id uuid primary key default gen_random_uuid(), mode_id uuid, name varchar not null, slug varchar not null, unique(mode_id, slug));
     create table public.question_groups(id uuid primary key default gen_random_uuid(), mode_id uuid not null, topic_id uuid, code varchar unique not null, group_type varchar not null, title varchar not null, shared_context text, difficulty_level varchar not null, status varchar not null, metadata jsonb not null default '{}');
-    create table public.questions(id uuid primary key default gen_random_uuid(), mode_id uuid not null, question_type_id uuid not null, group_id uuid references public.question_groups(id), topic_id uuid, code varchar unique not null, sequence_in_group smallint, prompt_text text not null, instruction_text text, prep_seconds smallint, answer_seconds smallint, replay_limit smallint, difficulty_level varchar not null default 'INTERMEDIATE', status varchar not null default 'ACTIVE', version integer not null default 1, config jsonb not null default '{}', updated_at timestamptz not null default now());
+    create table public.questions(id uuid primary key default gen_random_uuid(), mode_id uuid not null, question_type_id uuid not null, group_id uuid references public.question_groups(id), topic_id uuid, code varchar unique not null, sequence_in_group smallint, prompt_text text not null, instruction_text text, prep_seconds smallint, answer_seconds smallint, replay_limit smallint, difficulty_level varchar not null default 'INTERMEDIATE', status varchar not null default 'ACTIVE' check (status in ('ACTIVE', 'DRAFT', 'ARCHIVED')), version integer not null default 1, config jsonb not null default '{}', updated_at timestamptz not null default now());
     create table public.question_prompt_items(id uuid primary key default gen_random_uuid(), question_id uuid not null, item_type varchar not null default 'BULLET', content text not null, sequence_no smallint not null, is_required boolean not null default true);
     create table public.practice_sessions(id uuid primary key default gen_random_uuid(), mode varchar not null, user_id uuid, guest_session_id uuid, question_count smallint not null, created_at timestamptz not null default now());
     create table public.session_questions(id uuid primary key default gen_random_uuid(), session_id uuid not null, question_id uuid not null, question_version integer not null, sequence_no smallint not null, prompt_snapshot jsonb not null);
@@ -58,7 +58,7 @@ try {
     update public.questions set group_id = (select id from public.question_groups where code = 'OTHER_GROUP') where code = 'IELTS_T01_P1_005';
   `);
 
-  for (const file of ["202611040001_admin_roles_audit.sql", "202611040002_admin_question_rpcs.sql", "202612020001_ielts_test_sets.sql", "202612020002_admin_ielts_test_sets.sql"]) {
+  for (const file of ["202611040001_admin_roles_audit.sql", "202611040002_admin_question_rpcs.sql", "202612020001_ielts_test_sets.sql", "202612020002_admin_ielts_test_sets.sql", "202612030001_ielts_new_questions_draft.sql"]) {
     await db.exec(await migration(file));
   }
 
@@ -112,7 +112,7 @@ try {
   assert.equal(created.status, "DRAFT");
   assert.deepEqual(created.groups.map((g) => `${g.part}:${g.code}`), ["PART_1:IELTS_T01_P1_TEACHERS", "PART_2_3:IELTS_T06_P23"]);
   const t06 = (await db.query("select code, status, sequence_in_group from public.questions where code like 'IELTS_T06_%' order by code")).rows;
-  assert.deepEqual(t06.map((q) => `${q.code}:${q.status}:${q.sequence_in_group}`), ["IELTS_T06_P2_001:REVIEW:1", "IELTS_T06_P3_001:REVIEW:2", "IELTS_T06_P3_002:REVIEW:3"]);
+  assert.deepEqual(t06.map((q) => `${q.code}:${q.status}:${q.sequence_in_group}`), ["IELTS_T06_P2_001:DRAFT:1", "IELTS_T06_P3_001:DRAFT:2", "IELTS_T06_P3_002:DRAFT:3"]);
   assert.equal((await one("select count(*)::int as n from public.question_prompt_items i join public.questions q on q.id = i.question_id where q.code = 'IELTS_T06_P2_001'")).n, 2);
   await rejects(save(null, null, { code: "IELTS_T06", title: "Again", part1: [{ group_id: teachers }], part23: newCueCard }), "DUPLICATE_CODE");
   const t01Cue = (await one("select id from public.question_groups where code = 'IELTS_T01_P23'")).id;

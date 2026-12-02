@@ -31,6 +31,7 @@ Current migration set (filename order):
 | `202610270002_tts_cache_bucket.sql` | Private `tts-cache` Storage bucket for shared fixed-content TTS audio |
 | `202612020001_ielts_test_sets.sql` | `ielts_test_sets`, `ielts_test_set_groups`, `practice_sessions.test_set_id`; seeds T01–T05; IELTS create takes `p_test_set_id` |
 | `202612020002_admin_ielts_test_sets.sql` | Audited admin RPCs to save, publish/hide and delete IELTS test sets |
+| `202612030001_ielts_new_questions_draft.sql` | Questions created by the IELTS set form start DRAFT (the live status check has no REVIEW) |
 
 **How migrations are applied.** Migrations are pasted into the Supabase Dashboard SQL Editor in filename order. The project has never used `supabase db push`, so `supabase_migrations.schema_migrations` does not exist. Do not create it or run `migration repair` for a single file: the CLI would then treat every earlier migration as unapplied. Adopting the CLI later needs a one-time repair that marks every existing file as applied. The CLI is not installed globally; call it as `npx supabase@<version>`.
 

@@ -58,7 +58,7 @@ export function IeltsSetStatusControl({ id, title, status, reviewCount }: { id: 
       <ConfirmDialog open={confirming === "publish"} title={t("Xuất bản bộ đề “{0}”?", title)} confirmLabel={t("Xuất bản")} busy={working}
         onConfirm={() => setStatus("PUBLISHED")} onCancel={() => setConfirming(null)}>
         <p>{reviewCount
-          ? t("{0} câu hỏi đang chờ duyệt hoặc nháp sẽ được chuyển sang đang dùng. Hãy đọc lại các câu bên dưới trước khi xuất bản.", reviewCount)
+          ? t("{0} câu hỏi nháp hoặc đang chờ duyệt sẽ được chuyển sang đang dùng. Hãy đọc lại các câu bên dưới trước khi xuất bản.", reviewCount)
           : t("Bộ đề sẽ được dùng cho các phiên luyện IELTS mới.")}</p>
       </ConfirmDialog>
       <ConfirmDialog open={confirming === "hide"} title={t("Ẩn bộ đề “{0}”?", title)} confirmLabel={t("Ẩn bộ đề")} busy={working}
