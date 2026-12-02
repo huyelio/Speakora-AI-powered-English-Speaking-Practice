@@ -21,6 +21,7 @@ import {
   InsufficientTopicQuestionsError,
   QuickCheckUnavailableError,
 } from "../../../../modules/practice/repository";
+import { IeltsTestSetUnavailableError } from "../../../../modules/questions/ielts-test-set-selection";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -116,6 +117,9 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof InsufficientTopicQuestionsError || error instanceof QuickCheckUnavailableError) {
       return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    if (error instanceof IeltsTestSetUnavailableError) {
+      return NextResponse.json({ error: error.message }, { status: 503 });
     }
     if (error instanceof GuestSessionError) {
       return error.code === "GUEST_LIMIT"

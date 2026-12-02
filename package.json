@@ -20,6 +20,7 @@
     "learning-path:check": "tsx --env-file=.env scripts/learning-path-check.ts",
     "grammar:seed": "tsx --env-file=.env scripts/grammar/seed.ts",
     "grammar:generate": "tsx --env-file=.env scripts/grammar/generate.ts",
+    "ielts:generate": "tsx --env-file=.env scripts/ielts/generate-clusters.ts",
     "guest:purge": "tsx --env-file=.env scripts/guest-purge.ts",
     "learning-path:seed-demo": "tsx --env-file=.env scripts/seed-learning-path-demo.ts",
     "worker": "tsx --env-file=.env src/worker/index.ts",

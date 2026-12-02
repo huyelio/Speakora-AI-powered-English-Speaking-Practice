@@ -4,7 +4,7 @@
 
 Questions share one normalized model across IELTS, TOEIC, and General English. Frequently filtered data is relational; format-specific options remain in JSONB. A question belongs to one active practice mode and question type, may belong to a topic/group, and may have ordered prompt items or assets.
 
-The active five-question MVP selects only IELTS records with `questions.status = 'ACTIVE'`. The legacy random-question API supports optional mode, type, difficulty, and topic filters.
+IELTS sessions draw ACTIVE questions from one published [test set](ielts-test-sets.md); IELTS questions are grouped into clusters through `group_id`, so IELTS CSV files must carry `group_code`, `group_title`, `group_type` and `sequence`. The legacy random-question API supports optional mode, type, difficulty, and topic filters.
 
 ## CSV Import
 

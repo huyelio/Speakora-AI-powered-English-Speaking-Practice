@@ -2,7 +2,7 @@ import "server-only";
 import { getSupabaseAdminClient } from "../../lib/supabase/server";
 import { authorizeSessionRecord, type SessionPrincipal } from "./auth";
 import type { AuthorizedSession, ClientPracticeSession, CriterionFeedback, GeneralResultExperience, PracticeMode, PracticeResult, SessionQuestion, SessionStatus } from "./types";
-import { selectIeltsSessionQuestions, type IeltsQuestionCandidate } from "../questions/ielts-selection";
+import { selectIeltsTestSetSession, type IeltsTestSetCandidate } from "../questions/ielts-test-set-selection";
 import { selectGeneralQuestions } from "../questions/general-selection";
 import { getGeneralQuestionCandidates } from "../topics/repository";
 import { DEFAULT_PRACTICE_QUESTION_COUNT } from "./constants";
@@ -109,15 +109,59 @@ export type PracticeAnswerRegistration = {
   idempotencyKey: string;
 };
 
+const one = <T>(value: T | T[] | null | undefined): T | null => (Array.isArray(value) ? value[0] ?? null : value ?? null);
+
+/** Published IELTS sets with their clusters and questions, in the shape the selector takes. */
+async function loadPublishedIeltsSets(): Promise<IeltsTestSetCandidate[]> {
+  const { data, error } = await getSupabaseAdminClient()
+    .from("ielts_test_sets")
+    .select("id,code,ielts_test_set_groups(part,question_groups(id,questions(id,code,status,sequence_in_group,topic_id,question_types(code))))")
+    .eq("status", "PUBLISHED");
+  if (error) throw error;
+  return (data ?? []).map((set: any) => ({
+    id: set.id,
+    code: set.code,
+    groups: (set.ielts_test_set_groups ?? []).flatMap((link: any) => {
+      const group = one<any>(link.question_groups);
+      return group ? [{
+        groupId: group.id,
+        part: link.part,
+        questions: (group.questions ?? []).map((question: any) => ({
+          id: question.id,
+          code: question.code,
+          questionType: one<any>(question.question_types)?.code ?? "",
+          status: question.status,
+          sequence: question.sequence_in_group ?? null,
+          topicId: question.topic_id ?? null,
+        })),
+      }] : [];
+    }),
+  }));
+}
+
+/** The learner's last ten IELTS test sets, most recent first. Guests have none. */
+async function recentIeltsSetIds(owner: SessionPrincipal): Promise<string[]> {
+  if (owner.kind !== "user") return [];
+  const { data, error } = await getSupabaseAdminClient()
+    .from("practice_sessions")
+    .select("test_set_id")
+    .eq("user_id", owner.userId)
+    .eq("mode", "IELTS")
+    .not("test_set_id", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(10);
+  if (error) throw error;
+  return (data ?? []).map((row: { test_set_id: string }) => row.test_set_id);
+}
+
 export async function createPracticeSession(owner: SessionPrincipal) {
-  const db = getSupabaseAdminClient();
-  const { data: candidates, error: candidateError } = await db.from("questions").select("id,code,group_id,topic_id,question_types!inner(code),practice_modes!inner(code,is_active)").eq("status","ACTIVE").eq("practice_modes.code","IELTS").eq("practice_modes.is_active",true).in("question_types.code",["IELTS_PART_1","IELTS_PART_2_CUE_CARD","IELTS_PART_3"]);
-  if(candidateError) throw candidateError;
-  const selected=selectIeltsSessionQuestions((candidates||[]).map((row:any):IeltsQuestionCandidate=>({id:row.id,code:row.code,groupId:row.group_id,topicId:row.topic_id,questionType:(Array.isArray(row.question_types)?row.question_types[0]:row.question_types).code})));
-  const { data, error } = await db.rpc("create_ielts_practice_session", {
+  const [sets, recentSetIds] = await Promise.all([loadPublishedIeltsSets(), recentIeltsSetIds(owner)]);
+  const selected = selectIeltsTestSetSession(sets, recentSetIds);
+  const { data, error } = await getSupabaseAdminClient().rpc("create_ielts_practice_session", {
     p_token_hash: null,
-    p_question_ids: selected.map((question) => question.id),
+    p_question_ids: selected.questions.map((question) => question.id),
     ...ownerArgs(owner),
+    p_test_set_id: selected.testSetId,
   });
   if (error) throw sessionRpcError(error);
   const rows = data as RpcRow[];

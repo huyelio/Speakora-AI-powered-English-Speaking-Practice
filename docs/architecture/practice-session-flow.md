@@ -6,8 +6,8 @@
 
 1. The demo UI posts `{ "mode": "IELTS", "questionCount": 5 }` to `POST /api/practice/sessions`.
 2. The server uses the authenticated Supabase user as owner when available. An anonymous visitor is owned through a 24-hour guest session (`guest_sessions`, see [Guest sessions](#guest-sessions)): the raw token is an HttpOnly cookie, and only its SHA-256 is stored. A guest may create the IELTS test and the Quick Check only, at most three sessions per guest session.
-3. The selection module chooses two Part 1, one Part 2, and two Part 3 questions in that order. It prefers Part 3 questions sharing the Part 2 group, topic, or imported test-set code, then safely falls back to unrelated active Part 3 questions.
-4. `create_ielts_practice_session` revalidates the five selected IDs and their order, then creates the session and versioned prompt snapshots in one transaction.
+3. The selector draws all five questions from one published [IELTS test set](ielts-test-sets.md), preferring a set the learner has not used in their last 10 IELTS sessions. It takes two Part 1 questions from one Part 1 cluster, the set's cue card, and a consecutive pair of Part 3 questions on one sub-topic from the cue card's cluster. Without an eligible set the request fails with 503.
+4. `create_ielts_practice_session` revalidates the five selected IDs, their order and their membership in the set, then creates the session (with `test_set_id`) and versioned prompt snapshots in one transaction.
 5. Ordered question DTOs return to the browser. Guest sessions keep the session id and questions (never a token) in `sessionStorage` for refresh recovery; authenticated sessions use the existing auth cookie and appear in `/history`.
 
 ### Authenticated General (topic-based)

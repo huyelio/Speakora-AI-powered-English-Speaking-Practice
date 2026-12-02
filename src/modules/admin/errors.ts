@@ -15,7 +15,10 @@ export type AdminErrorCode =
   | "CANNOT_LOCK_ADMIN"
   | "ALREADY_LOCKED"
   | "NOT_LOCKED"
-  | "IN_USE";
+  | "IN_USE"
+  | "NOT_PUBLISHABLE"
+  | "CLUSTER_LIMIT"
+  | "CLUSTER_IN_USE";
 
 export class AdminError extends Error {
   constructor(
@@ -41,6 +44,9 @@ const rpcErrors: Partial<Record<AdminErrorCode, [string, number]>> = {
   ALREADY_LOCKED: ["Tài khoản này đã bị khóa.", 409],
   NOT_LOCKED: ["Tài khoản này đang không bị khóa.", 409],
   IN_USE: ["Nội dung đang được dùng nên không xóa được.", 409],
+  NOT_PUBLISHABLE: ["Bộ đề cần một cụm Part 1 có ít nhất 2 câu, đúng 1 cue card và ít nhất 2 câu Part 3 chưa bị ẩn.", 409],
+  CLUSTER_LIMIT: ["Cụm Part 1 này đã được dùng ở 3 bộ đề. Hãy chọn cụm khác hoặc tạo cụm mới.", 409],
+  CLUSTER_IN_USE: ["Cụm Part 2+3 này đã thuộc một bộ đề khác.", 409],
 };
 
 /**

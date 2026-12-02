@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, BookText, ChevronRight, Cog, LayoutDashboard, ListChecks, ScrollText, Tags, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, BookText, ChevronRight, Cog, LayoutDashboard, Layers, ListChecks, ScrollText, Tags, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -17,6 +17,7 @@ const nav: NavEntry[] = [
   { label: msg("Chủ đề"), icon: Tags, href: "/admin/topics", section: "topics" },
   { label: msg("Từ vựng"), icon: BookOpen, href: "/admin/vocabulary", section: "vocabulary" },
   { label: msg("Ngữ pháp"), icon: BookText, href: "/admin/grammar", section: "grammar" },
+  { label: msg("Bộ đề IELTS"), icon: Layers, href: "/admin/ielts-sets", section: "ielts-sets" },
   { label: msg("Job xử lý"), icon: Cog, href: "/admin/jobs", section: "jobs" },
   { label: msg("Người học"), icon: Users, href: "/admin/learners", section: "learners" },
   { label: msg("Nhật ký thao tác"), icon: ScrollText, href: "/admin/audit", section: "audit" },

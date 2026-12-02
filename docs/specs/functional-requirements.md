@@ -34,7 +34,7 @@ Anonymous IELTS sessions continue to use an unguessable session token. Signed-in
 | FR-PRACTICE-03 | Load active questions from the question bank. | Implemented |
 | FR-PRACTICE-04 | Display instructions and configured timing. | Partial |
 
-For the implemented MVP, session creation selects exactly two Part 1, one Part 2, and two Part 3 active IELTS questions in that order and keeps immutable prompt snapshots. Part 3 questions should relate to Part 2 by group, topic, or imported test set when the bank supports it; distribution and uniqueness take priority over relation.
+For the implemented MVP, session creation selects exactly two Part 1, one Part 2, and two Part 3 active IELTS questions in that order and keeps immutable prompt snapshots. All five questions come from one published IELTS test set: two Part 1 questions of one topic cluster, the set's cue card, and two Part 3 questions of that cue card's cluster (see [IELTS test sets](../architecture/ielts-test-sets.md)).
 
 ## TTS, Recording, and Upload
 
