@@ -21,6 +21,7 @@ This directory separates implemented architecture from product intent and tempor
 - [Admin area](architecture/admin.md)
 - [Learning path](architecture/learning-path.md)
 - [Grammar library](architecture/grammar.md)
+- [IELTS test sets](architecture/ielts-test-sets.md)
 - [Generated question-bank schema snapshot](architecture/question-bank-schema-snapshot.md)
 
 Architecture documents describe behavior verified from the current repository. Source code and SQL migrations take precedence if they drift.
@@ -45,6 +46,7 @@ Specifications preserve long-term intent. They may include explicitly labeled ca
 - [Documentation reorganization plan](plans/2026-08-08-documentation-reorganization.md)
 - [IELTS demo improvements plan](plans/2026-08-08-ielts-demo-improvements.md)
 - [Auth and design system plan](plans/2026-09-06-auth-and-design-system.md)
+- [IELTS test sets plan](plans/2026-12-02-ielts-test-sets.md)
 - [ADR 0001: TypeScript modular monolith](decisions/0001-typescript-modular-monolith.md)
 
 Plans are dated execution records, not architecture authority. Decisions explain durable choices and superseded alternatives.

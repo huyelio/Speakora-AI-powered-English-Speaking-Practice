@@ -26,6 +26,10 @@ const actionLabels: Record<string, string> = {
   VOCAB_IMPORT: msg("Nhập JSONL"),
   USER_LOCK: msg("Khóa tài khoản"),
   USER_UNLOCK: msg("Mở khóa"),
+  IELTS_SET_CREATE: msg("Tạo bộ đề IELTS"),
+  IELTS_SET_UPDATE: msg("Sửa bộ đề IELTS"),
+  IELTS_SET_STATUS: msg("Đổi trạng thái bộ đề IELTS"),
+  IELTS_SET_DELETE: msg("Xóa bộ đề IELTS"),
 };
 
 const actionTones: Record<string, Tone> = {
@@ -45,9 +49,13 @@ const actionTones: Record<string, Tone> = {
   VOCAB_IMPORT: "info",
   USER_LOCK: "danger",
   USER_UNLOCK: "success",
+  IELTS_SET_CREATE: "success",
+  IELTS_SET_UPDATE: "info",
+  IELTS_SET_STATUS: "warning",
+  IELTS_SET_DELETE: "danger",
 };
 
-const entityLinks: Record<string, string> = { question: "/admin/questions/", topic: "/admin/topics/", vocabulary_item: "/admin/vocabulary/", user: "/admin/learners/" };
+const entityLinks: Record<string, string> = { question: "/admin/questions/", topic: "/admin/topics/", vocabulary_item: "/admin/vocabulary/", user: "/admin/learners/", ielts_test_set: "/admin/ielts-sets/" };
 
 function entityLabel(entry: AuditEntry): string {
   const state = (entry.after ?? entry.before ?? {}) as Record<string, unknown>;

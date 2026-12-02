@@ -18,27 +18,17 @@ import {
 } from "./repository";
 
 describe("createPracticeSession", () => {
+  let recentQuery: Record<string, ReturnType<typeof vi.fn>>;
   beforeEach(() => {
     vi.clearAllMocks();
-    const query = {
-      select: vi.fn(),
-      eq: vi.fn(),
-      in: vi.fn(),
-    };
-    query.select.mockReturnValue(query);
-    query.eq.mockReturnValue(query);
-    query.in.mockResolvedValue({
-      data: [
-        ieltsCandidate("q1", "IELTS_PART_1"),
-        ieltsCandidate("q2", "IELTS_PART_1"),
-        ieltsCandidate("q3", "IELTS_PART_2_CUE_CARD"),
-        ieltsCandidate("q4", "IELTS_PART_3"),
-        ieltsCandidate("q5", "IELTS_PART_3"),
-      ],
-      error: null,
-    });
+    const setQuery = { select: vi.fn(), eq: vi.fn() };
+    setQuery.select.mockReturnValue(setQuery);
+    setQuery.eq.mockResolvedValue({ data: [ieltsSet("set-1"), ieltsSet("set-2")], error: null });
+    recentQuery = { select: vi.fn(), eq: vi.fn(), not: vi.fn(), order: vi.fn(), limit: vi.fn() };
+    for (const key of ["select", "eq", "not", "order"]) recentQuery[key].mockReturnValue(recentQuery);
+    recentQuery.limit.mockResolvedValue({ data: [{ test_set_id: "set-1" }], error: null });
     getSupabaseAdminClient.mockReturnValue({
-      from: vi.fn(() => query),
+      from: vi.fn((table: string) => (table === "ielts_test_sets" ? setQuery : recentQuery)),
       rpc,
     });
     rpc.mockResolvedValue({
@@ -52,26 +42,35 @@ describe("createPracticeSession", () => {
     });
   });
 
-  it("passes the authenticated owner to the atomic IELTS RPC", async () => {
+  it("draws all five questions from one set the user has not used recently", async () => {
     await createPracticeSession({ kind: "user", userId: "verified-user" });
 
+    expect(recentQuery.eq).toHaveBeenCalledWith("user_id", "verified-user");
     expect(rpc).toHaveBeenCalledWith("create_ielts_practice_session", {
       p_token_hash: null,
-      p_question_ids: expect.arrayContaining(["q1", "q2", "q3", "q4", "q5"]),
+      p_question_ids: [
+        expect.stringMatching(/^set-2-p1-/),
+        expect.stringMatching(/^set-2-p1-/),
+        "set-2-cue",
+        expect.stringMatching(/^set-2-p3-/),
+        expect.stringMatching(/^set-2-p3-/),
+      ],
       p_user_id: "verified-user",
       p_guest_session_id: null,
+      p_test_set_id: "set-2",
     });
   });
 
-  it("passes the guest session as the owner, never a token", async () => {
+  it("passes the guest session as the owner, never a token, without reading history", async () => {
     await createPracticeSession({ kind: "guest", guestSessionId: "guest-1" });
 
-    expect(rpc).toHaveBeenCalledWith("create_ielts_practice_session", {
+    expect(recentQuery.select).not.toHaveBeenCalled();
+    expect(rpc).toHaveBeenCalledWith("create_ielts_practice_session", expect.objectContaining({
       p_token_hash: null,
-      p_question_ids: expect.arrayContaining(["q1", "q2", "q3", "q4", "q5"]),
       p_user_id: null,
       p_guest_session_id: "guest-1",
-    });
+      p_test_set_id: expect.stringMatching(/^set-/),
+    }));
   });
 
   it("turns the database guest refusals into GuestSessionError", async () => {
@@ -252,14 +251,19 @@ function candidate(id: string, lastAnsweredAt: string | null) {
   };
 }
 
-function ieltsCandidate(id: string, questionType: string) {
+function ieltsSet(id: string) {
+  const question = (suffix: string, type: string, sequence: number) => ({
+    id: `${id}-${suffix}`, code: `${id}-${suffix}`.toUpperCase(), status: "ACTIVE", sequence_in_group: sequence, topic_id: "topic", question_types: { code: type },
+  });
   return {
     id,
-    code: id.toUpperCase(),
-    group_id: null,
-    topic_id: null,
-    question_types: { code: questionType },
-    practice_modes: { code: "IELTS", is_active: true },
+    code: `IELTS_${id.toUpperCase()}`,
+    ielts_test_set_groups: [
+      { part: "PART_1", question_groups: { id: `${id}-g1`, questions: [question("p1-a", "IELTS_PART_1", 1), question("p1-b", "IELTS_PART_1", 2)] } },
+      { part: "PART_2_3", question_groups: { id: `${id}-g23`, questions: [
+        question("cue", "IELTS_PART_2_CUE_CARD", 1), question("p3-a", "IELTS_PART_3", 2), question("p3-b", "IELTS_PART_3", 3),
+      ] } },
+    ],
   };
 }
 

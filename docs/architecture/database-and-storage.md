@@ -29,6 +29,8 @@ Current migration set (filename order):
 | `202610250001_vocabulary_learning_v2.sql` | V2 discriminator, linked sessions, persisted stages, Context results, history and transactional orchestration RPCs; no new tables |
 | `202610270001_vocabulary_learning_skip_pronunciation.sql` | `mutate_vocabulary_learning_session` accepts `p_answer = 'SKIP'` on a Pronounce advance |
 | `202610270002_tts_cache_bucket.sql` | Private `tts-cache` Storage bucket for shared fixed-content TTS audio |
+| `202612020001_ielts_test_sets.sql` | `ielts_test_sets`, `ielts_test_set_groups`, `practice_sessions.test_set_id`; seeds T01–T05; IELTS create takes `p_test_set_id` |
+| `202612020002_admin_ielts_test_sets.sql` | Audited admin RPCs to save, publish/hide and delete IELTS test sets |
 
 **How migrations are applied.** Migrations are pasted into the Supabase Dashboard SQL Editor in filename order. The project has never used `supabase db push`, so `supabase_migrations.schema_migrations` does not exist. Do not create it or run `migration repair` for a single file: the CLI would then treat every earlier migration as unapplied. Adopting the CLI later needs a one-time repair that marks every existing file as applied. The CLI is not installed globally; call it as `npx supabase@<version>`.
 
@@ -48,7 +50,7 @@ The repository cannot recreate the question bank from migrations alone. A new en
 
 ### Speaking practice MVP
 
-- `practice_sessions`: exactly one owner among the authenticated user, a `guest_session_id` (24-hour `guest_sessions` row) and the legacy `guest_token_hash` (rows before 2026-11-16, purged after 24 hours), `mode` `IELTS` \| `GENERAL`, configurable `question_count` (1–20; IELTS create still fixes 5), optional `topic_id` / `difficulty_level`, lifecycle status, and completion time.
+- `practice_sessions`: exactly one owner among the authenticated user, a `guest_session_id` (24-hour `guest_sessions` row) and the legacy `guest_token_hash` (rows before 2026-11-16, purged after 24 hours), `mode` `IELTS` \| `GENERAL`, configurable `question_count` (1–20; IELTS create still fixes 5), optional `topic_id` / `difficulty_level`, `test_set_id` for IELTS sessions created since 2026-12-02, lifecycle status, and completion time.
 - `session_questions`: ordered question IDs plus immutable JSON prompt snapshots.
 - `user_answers`: one uploaded answer per session question, Storage metadata, duration, size, status, and idempotency key.
 - `transcripts`: one original provider transcript per answer.
@@ -92,7 +94,7 @@ The broader entities described in [the target data model](../specs/target-data-m
 
 - `upsert_learner_onboarding(...)` verifies the request JWT owner, validates profile fields and the IANA timezone, and atomically upserts the learner profile and its daily answer goal.
 - `guest_sessions`: `token_hash` (SHA-256 of the HttpOnly cookie token, unique), `status` ACTIVE / EXPIRED / PURGING, `expires_at` = created + 24 h. Purged by the worker, audio first (see [Guest sessions](practice-session-flow.md#guest-sessions)).
-- `create_ielts_practice_session(token_hash, question_ids[], user_id, guest_session_id)` validates exactly one user or guest-session owner (`token_hash` must be null) plus five unique active IELTS questions in Part 1/1/2/3/3 order, then creates the session and prompt snapshots atomically.
+- `create_ielts_practice_session(token_hash, question_ids[], user_id, guest_session_id, test_set_id)` validates exactly one user or guest-session owner (`token_hash` must be null), a PUBLISHED test set, and five unique active IELTS questions in Part 1/1/2/3/3 order taken from that set's clusters (see [IELTS test sets](ielts-test-sets.md)), then creates the session and prompt snapshots atomically.
 - `create_general_practice_session(user_id, topic_id, question_ids[])` validates one authenticated learner's unique active General questions for the requested topic (1–20), copies topic `difficulty_level` onto the session, and creates owned session + immutable prompt snapshots.
 - `create_vocabulary_session(user_id, topic_id, level, item_ids[])` validates an authenticated learner, an active General topic, and unique ACTIVE vocabulary items for that topic+level (1–20), then creates the session and ordered item snapshots atomically.
 - `create_pronunciation_session(user_id, topic_id, level, item_ids[], source_session_id)` validates 1–20 unique IPA-ready items and atomically creates an owned session and immutable snapshots; source-linked retries additionally enforce owned weak-item membership.

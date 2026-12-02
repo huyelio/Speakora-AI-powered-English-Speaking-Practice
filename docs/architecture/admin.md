@@ -119,6 +119,10 @@ A trigger makes the table append-only. `actor_user_id` has no foreign key, so th
 - **Roadmap notice.** Editing a lesson a step uses shows that edits apply to roadmaps confirmed later; hiding it warns that new learners will not get that step.
 - **Audit actions:** `GRAMMAR_CREATE`, `GRAMMAR_UPDATE`, `GRAMMAR_STATUS`, `GRAMMAR_DELETE` (entity type `grammar_item`).
 
+## IELTS test sets
+
+`/admin/ielts-sets` builds IELTS test sets from Part 1 clusters and one Part 2+3 cluster, creates new clusters inline, and publishes a set after its questions are read. See [IELTS test sets](ielts-test-sets.md) for the RPCs, sharing limits and audit actions (`IELTS_SET_CREATE`, `IELTS_SET_UPDATE`, `IELTS_SET_STATUS`, `IELTS_SET_DELETE`, entity `ielts_test_set`).
+
 ## Learners and account locking
 
 `/admin/learners` lists accounts from `auth.users` with profile name, join date, last activity, XP and badges (locked, admin, not onboarded), via `admin_list_learners`. The detail page (`admin_get_learner`) adds:
