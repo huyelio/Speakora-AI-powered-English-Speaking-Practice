@@ -141,3 +141,9 @@ Status: steps 1–5 implemented. Changes from the plan above, with reasons:
 - **Version on status change.** `admin_set_ielts_test_set_status` does not bump `version`, like the grammar status RPC.
 
 Verified with `npm test`, `npm run check`, `npm run build`, the PGlite script `scripts/verify-ielts-test-sets-migration.mjs`, and one real `npm run ielts:generate -- --count 1 --dry-run`.
+
+## Follow-up (2026-12-03)
+
+- **Whole sets from the generator.** Generating only Part 2+3 clusters could not make many sets without sharing Part 1 clusters past the limit. `ielts:generate` now writes whole sets (2 new Part 1 clusters and 1 Part 2+3 cluster). The new `ielts:draft-sets` turns each imported set into a DRAFT test set.
+- **REVIEW → DRAFT.** The first real import failed: the live `questions_status_check` does not accept REVIEW. That table predates the migrations, and the PGlite stub did not model the check. Generated rows and form-created questions now start DRAFT; migration `202612030001` replaces `admin_add_ielts_cluster_question`. The PGlite stub now keeps the live check.
+- **Run on 2026-12-03.** Sets G006–G015 were generated, imported and drafted (10 sets, 210 questions). The first run of 10 kept 8: two sets were rejected twice as duplicates. A second run of 2 added the rest. They wait for admin review at `/admin/ielts-sets`. G011 (lost and found) is close in theme to G008 (lost item) and is worth a look before publishing.

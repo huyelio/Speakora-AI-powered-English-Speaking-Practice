@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { PART1_REUSE_LIMIT } from "./input";
 
 const sql = readFileSync(resolve(process.cwd(), "supabase/migrations/202612020002_admin_ielts_test_sets.sql"), "utf8");
+const draftFix = readFileSync(resolve(process.cwd(), "supabase/migrations/202612030001_ielts_new_questions_draft.sql"), "utf8");
 const fn = (name: string) => sql.match(new RegExp(`create (?:or replace )?function public\\.${name}[\\s\\S]*?\\$\\$;`))![0];
 
 describe("admin IELTS test sets migration", () => {
@@ -21,8 +22,10 @@ describe("admin IELTS test sets migration", () => {
     expect(save).toMatch(/v_current\.status <> 'DRAFT' and not ielts_test_set_publishable\(v_id\) then\s*raise exception 'NOT_PUBLISHABLE'/);
   });
 
-  it("creates new questions for review and activates them only when the set is published", () => {
-    expect(fn("admin_add_ielts_cluster_question")).toMatch(/'REVIEW', 1,/);
+  it("creates new questions as drafts and activates them only when the set is published", () => {
+    // The live questions_status_check has no REVIEW, so the later migration replaces the function with DRAFT.
+    expect(draftFix).toMatch(/create or replace function public\.admin_add_ielts_cluster_question[\s\S]*'DRAFT', 1,/);
+    expect(draftFix).not.toMatch(/'REVIEW'/);
     const status = fn("admin_set_ielts_test_set_status");
     expect(status).toMatch(/not ielts_test_set_publishable\(p_set_id\) then\s*raise exception 'NOT_PUBLISHABLE'/);
     expect(status).toMatch(/update questions q set status = 'ACTIVE'[\s\S]*q\.status in \('REVIEW', 'DRAFT'\)/);

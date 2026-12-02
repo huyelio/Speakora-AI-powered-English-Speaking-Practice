@@ -68,35 +68,37 @@ The form builds a set from:
 
 | RPC | Behaviour |
 | --- | --- |
-| `admin_save_ielts_test_set(actor, set_id, expected_version, fields)` | Create or update. It replaces the cluster links and creates new clusters and questions. New questions get codes `<SET>_P1_nnn`, `_P2_nnn` and `_P3_nnn`, with status REVIEW. A set that is not a draft must stay publishable (`NOT_PUBLISHABLE`). Other errors: `VERSION_CONFLICT`, `DUPLICATE_CODE`, `INVALID_REFERENCE`, `CLUSTER_LIMIT`, `CLUSTER_IN_USE`. |
+| `admin_save_ielts_test_set(actor, set_id, expected_version, fields)` | Create or update. It replaces the cluster links and creates new clusters and questions. New questions get codes `<SET>_P1_nnn`, `_P2_nnn` and `_P3_nnn`, with status DRAFT (the live `questions_status_check` has no REVIEW; migration `202612030001_ielts_new_questions_draft.sql`). A set that is not a draft must stay publishable (`NOT_PUBLISHABLE`). Other errors: `VERSION_CONFLICT`, `DUPLICATE_CODE`, `INVALID_REFERENCE`, `CLUSTER_LIMIT`, `CLUSTER_IN_USE`. |
 | `admin_set_ielts_test_set_status(actor, set_id, status)` | DRAFT→PUBLISHED, PUBLISHED↔ARCHIVED. Publishing requires the publish rule and turns the REVIEW/DRAFT questions of the set's clusters ACTIVE. The activated codes are recorded in the audit metadata. |
 | `admin_delete_ielts_test_set(actor, set_id)` | Only a DRAFT that no session used (`IN_USE`). Clusters and questions stay in the bank. |
 
 Audit actions: `IELTS_SET_CREATE`, `IELTS_SET_UPDATE`, `IELTS_SET_STATUS` and `IELTS_SET_DELETE` (entity `ielts_test_set`). Every new question is also logged as `QUESTION_CREATE` with `{ "via": "ielts_set" }`.
 
-## AI-generated clusters
+## AI-generated test sets
 
-`npm run ielts:generate -- --count 10 [--topics "music,city parks"] [--dry-run]` (`scripts/ielts/generate-clusters.ts`, pure logic in `src/modules/questions/ielts-generate.ts`) drafts Part 2+3 clusters.
+`npm run ielts:generate -- --count 10 [--topics "music,city parks"] [--dry-run]` (`scripts/ielts/generate-sets.ts`, pure logic in `src/modules/questions/ielts-generate.ts`) drafts whole test sets. Each set has two new Part 1 clusters (small everyday topics, 5 questions each, unrelated to the cue card as in the real test) and one Part 2+3 cluster. New Part 1 clusters keep sharing between sets rare.
 
-- **Model.** `OPENAI_IELTS_MODEL`, else `OPENAI_ASSESSMENT_MODEL`, else `gpt-5.4-mini`. It is called through the Responses API with a strict JSON schema (`ieltsClusterJsonSchema`).
-- **Prompt.** The `ieltsGenerationInstructions` text, plus the five sets of `raw_data/IELTS Test.csv` as few-shot examples, the list of cue cards already used, and an optional topic hint.
+- **Model.** `OPENAI_IELTS_MODEL`, else `OPENAI_ASSESSMENT_MODEL`, else `gpt-5.4-mini`. It is called through the Responses API with a strict JSON schema (`ieltsSetJsonSchema`).
+- **Prompt.** The `ieltsGenerationInstructions` text, plus the five sets of `raw_data/IELTS Test.csv` as few-shot examples (two Part 1 topics each), the cue cards and Part 1 topics already used, and an optional cue card topic hint.
 - **Checks.**
-  - `validateIeltsCluster`: the cue card starts with "Describe"; it has 5 points and the last starts with "explain"; Part 3 has 2 sub-topics × 5 questions ending with "?"; there are no repeats.
-  - Duplicate check against the CSV files, earlier output and (when `PROJECT_URL`/`SECRET_KEY` are set) the database. A cue card counts as a duplicate when its content-word Jaccard overlap is 0.6 or more. A Part 3 question counts as a duplicate when its normalized text is identical.
+  - `validateIeltsSet`: Part 1 has 2 topics × 5 questions; the cue card starts with "Describe", has 5 points and the last starts with "explain"; Part 3 has 2 sub-topics × 5 questions; questions end with "?" and do not repeat.
+  - Duplicate check against the CSV files, earlier output and (when `PROJECT_URL`/`SECRET_KEY` are set) the database. A cue card counts as a duplicate when its content-word Jaccard overlap is 0.6 or more. A Part 1 or Part 3 question counts as a duplicate when its normalized text is identical.
   - A rejected draft is retried once with the reason.
 - **Output.**
-  - `raw_data/ielts-generated/<time>-clusters.csv` uses the question-bank format. Cluster `IELTS_Gnnn_P23` continues the numbering, with `group_type=CUE_CARD_SET`, `status=REVIEW`, `source_name=AI_GENERATED` and `license=AI_GENERATED`.
-  - `<time>-clusters.meta.json` records the model, instructions, schema, example set codes, per-cluster input and rejected drafts with reasons. These records are kept for the thesis.
+  - `raw_data/ielts-generated/<time>-sets.csv` uses the question-bank format. Set `IELTS_Gnnn` continues the numbering, with clusters `IELTS_Gnnn_P1_<TOPIC>` (`TOPIC_SET`) and `IELTS_Gnnn_P23` (`CUE_CARD_SET`), `status=DRAFT`, `source_name=AI_GENERATED` and `license=AI_GENERATED`.
+  - `<time>-sets.meta.json` records the model, instructions, schema, example set codes, per-set input and rejected drafts with reasons. These records are kept for the thesis.
 
 Review flow:
-1. Import the CSV at `/admin/questions/import`.
-2. Create a set from the new Part 2+3 cluster plus new or shared Part 1 clusters.
-3. Read the questions on the set page.
+1. Import the CSV: `npm run questions:import -- <csv>` or `/admin/questions/import`.
+2. `npm run ielts:draft-sets -- <csv>` (`scripts/ielts/draft-sets.ts`) creates one DRAFT test set `IELTS_Gnnn` per generated set through `admin_save_ielts_test_set` (null actor, audited). Existing sets are skipped.
+3. Read each draft on its set page and edit wording on the question pages if needed.
 4. Publish, which activates the questions.
+
+`raw_data/ielts-generated/2026-12-02T16-34-53-359Z-clusters.csv` (G001–G005) comes from the first version of the script, which made Part 2+3 clusters only. It was not imported.
 
 Generated content is original AI output reviewed by an admin, not official IELTS material (see the provenance warning in [Question bank](question-bank.md)).
 
 ## Verification
 
 - `npx vitest run src/modules/questions src/modules/practice src/modules/admin/ielts-sets` covers selection, the generator, migration text and the admin input and repository.
-- `node scripts/verify-ielts-test-sets-migration.mjs <pglite dist/index.js>` applies both migrations to an isolated PGlite database with stubbed legacy tables. It checks the seed, its idempotence, session RPC acceptance and refusals, and the admin save/publish/delete paths.
+- `node scripts/verify-ielts-test-sets-migration.mjs <pglite dist/index.js>` applies the three migrations to an isolated PGlite database with stubbed legacy tables, keeping the live `questions_status_check` (no REVIEW). It checks the seed, its idempotence, session RPC acceptance and refusals, and the admin save/publish/delete paths.
