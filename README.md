@@ -52,14 +52,14 @@
 
 ### Mô hình AI
 
-| Bài toán | Công nghệ |
-| :--- | :--- |
-| Nhận dạng tiếng nói | OpenAI GPT-4o Mini Transcribe |
-| Đánh giá bài nói, Quick Check, nhận xét hội thoại | OpenAI GPT-5.4-mini (Structured Outputs) |
-| Hội thoại tình huống | OpenAI GPT-5.4-nano |
-| Tổng hợp tiếng nói | OpenAI GPT-4o Mini TTS |
-| Đánh giá phát âm | Azure Speech Pronunciation Assessment |
-| Lộ trình học | Đề xuất dựa trên quy tắc (CEFR, chủ đề, quan hệ tiên quyết, điểm yếu) |
+| Bài toán                                          | Công nghệ                                                             |
+| :------------------------------------------------ | :-------------------------------------------------------------------- |
+| Nhận dạng tiếng nói                               | OpenAI GPT-4o Mini Transcribe                                         |
+| Đánh giá bài nói, Quick Check, nhận xét hội thoại | OpenAI GPT-5.4-mini (Structured Outputs)                              |
+| Hội thoại tình huống                              | OpenAI GPT-5.4-nano                                                   |
+| Tổng hợp tiếng nói                                | OpenAI GPT-4o Mini TTS                                                |
+| Đánh giá phát âm                                  | Azure Speech Pronunciation Assessment                                 |
+| Lộ trình học                                      | Đề xuất dựa trên quy tắc (CEFR, chủ đề, quan hệ tiên quyết, điểm yếu) |
 
 ### Kiến trúc
 
@@ -150,14 +150,6 @@ npm run build
 npm start
 ```
 
-### 7. Tạo tài khoản quản trị
-
-Đăng ký một tài khoản trên giao diện, rồi cấp quyền quản trị:
-
-```bash
-npm run admin:grant -- <email>          # thu hồi: thêm --revoke
-```
-
 <details>
 <summary><strong>🧪 Kiểm thử</strong></summary>
 
@@ -174,17 +166,17 @@ Test SQL tích hợp trong `src/modules/vocabulary-learning/` chỉ chạy khi �
 <details>
 <summary><strong>📜 Script khác</strong></summary>
 
-| Lệnh | Tác dụng |
-| :--- | :--- |
-| `npm run learning-path:seed-demo -- --password <p>` | Tạo tài khoản demo đang học giữa lộ trình |
-| `npm run learning-path:check` | Kiểm tra ngân hàng câu hỏi có đủ nội dung cho lộ trình |
-| `npm run ielts:generate` | Dùng OpenAI soạn nháp đề IELTS (CSV trạng thái DRAFT) để quản trị viên duyệt |
-| `npm run ielts:draft-sets -- <csv>` | Tạo đề IELTS nháp từ CSV đã nhập |
-| `npm run grammar:generate` | Dùng OpenAI soạn nháp bài ngữ pháp |
-| `npm run conversation:art` | Sinh ảnh minh họa cho các tình huống hội thoại |
-| `npm run guest:purge` | Xóa phiên của khách đã hết hạn |
-| `npm run db:schema` | Xuất ảnh chụp lược đồ ngân hàng câu hỏi |
-| `npm run demo:video` | Quay video demo theo kịch bản `docs/demo/kich-ban-quay-demo.md` |
+| Lệnh                                                | Tác dụng                                                                     |
+| :-------------------------------------------------- | :--------------------------------------------------------------------------- |
+| `npm run learning-path:seed-demo -- --password <p>` | Tạo tài khoản demo đang học giữa lộ trình                                    |
+| `npm run learning-path:check`                       | Kiểm tra ngân hàng câu hỏi có đủ nội dung cho lộ trình                       |
+| `npm run ielts:generate`                            | Dùng OpenAI soạn nháp đề IELTS (CSV trạng thái DRAFT) để quản trị viên duyệt |
+| `npm run ielts:draft-sets -- <csv>`                 | Tạo đề IELTS nháp từ CSV đã nhập                                             |
+| `npm run grammar:generate`                          | Dùng OpenAI soạn nháp bài ngữ pháp                                           |
+| `npm run conversation:art`                          | Sinh ảnh minh họa cho các tình huống hội thoại                               |
+| `npm run guest:purge`                               | Xóa phiên của khách đã hết hạn                                               |
+| `npm run db:schema`                                 | Xuất ảnh chụp lược đồ ngân hàng câu hỏi                                      |
+| `npm run demo:video`                                | Quay video demo theo kịch bản `docs/demo/kich-ban-quay-demo.md`              |
 
 </details>
 
@@ -217,10 +209,10 @@ xelatex main.tex
 
 ## 👥 Thành viên
 
-| Họ và tên | MSSV | GitHub |
-| :--- | :--- | :--- |
+| Họ và tên          | MSSV       | GitHub                                 |
+| :----------------- | :--------- | :------------------------------------- |
 | **Trần Quang Huy** | B22DCCN397 | [@huyelio](https://github.com/huyelio) |
-| **Đỗ Đức Cảnh** | B22DCCN086 | [@iAmKo0L](https://github.com/iAmKo0L) |
+| **Đỗ Đức Cảnh**    | B22DCCN086 | [@iAmKo0L](https://github.com/iAmKo0L) |
 
 **Giảng viên hướng dẫn:** PGS. TS. Nguyễn Trọng Khánh
 
