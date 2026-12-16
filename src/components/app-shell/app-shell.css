@@ -1,5 +1,5 @@
 /* A5 app shell: stripe band, wordmark, pill navigation, account menu.
-   Below 720px the navigation becomes a floating bottom tab bar. */
+   Short nav labels on every width; below 720px the navigation becomes a floating bottom tab bar. */
 
 .a5-top {
   position: sticky;
@@ -15,7 +15,7 @@
   padding: 12px clamp(16px, 3vw, 40px);
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
 }
 
 .a5-wordmark {
@@ -41,7 +41,7 @@
 /* ── Navigation (desktop pills) ── */
 .a5-nav {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   padding: 4px;
   border: var(--line);
   border-radius: var(--radius-pill);
@@ -52,17 +52,19 @@
   align-items: center;
   gap: 8px;
   min-height: 42px;
-  padding: 0 16px;
+  padding: 0 12px;
   border-radius: var(--radius-pill);
   color: var(--color-muted-foreground);
   font-weight: 600;
-  font-size: 15px;
+  font-size: 14px;
   white-space: nowrap;
   transition: background 150ms ease, color 150ms ease;
 }
 .a5-nav a:hover { color: var(--color-foreground); background: var(--color-surface-hover); }
 .a5-nav a[aria-current="page"] { background: var(--a5-brown); color: var(--a5-cream); }
-.a5-nav .a5-nav-short, .a5-nav .a5-nav-mobile-only { display: none; }
+/* Short labels keep the row inside the 1280px header at every width; the full label stays for screen readers. */
+.a5-nav .a5-nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.a5-nav .a5-nav-mobile-only { display: none; }
 
 /* ── Account ── */
 .a5-account { margin-left: auto; position: relative; display: flex; align-items: center; gap: 12px; }
@@ -127,15 +129,17 @@
 .a5-menu :is(a, button):hover { background: var(--color-surface-hover); color: var(--color-foreground); }
 .a5-menu form { margin: 0; }
 
-/* ── Tablet: tighter pills, short IELTS label ── */
-@media (max-width: 1024px) {
+/* ── Narrower screens: sun-only wordmark, then icon-only pills ── */
+@media (max-width: 1220px) {
+  .a5-wordmark { font-size: 0; gap: 0; }
+}
+@media (max-width: 1100px) {
   .a5-top-in { gap: 14px; }
-  .a5-nav a { padding: 0 12px; }
   .a5-streak { display: none; }
 }
-@media (max-width: 860px) {
-  .a5-nav a[data-section="ielts"] .a5-nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .a5-nav a[data-section="ielts"] .a5-nav-short { display: inline; }
+@media (min-width: 721px) and (max-width: 1000px) {
+  .a5-nav a { padding: 0 11px; }
+  .a5-nav .a5-nav-short { display: none; }
 }
 
 /* ── Phone: floating bottom tab bar ── */
@@ -162,8 +166,6 @@
     padding: 4px 2px;
     font-size: 11px;
   }
-  .a5-nav .a5-nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .a5-nav .a5-nav-short { display: inline; }
   .a5-nav .a5-nav-mobile-only { display: flex; }
   .a5-shell .app-content { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 }

@@ -93,7 +93,7 @@ export async function VocabularyView({ result, filters, topics, invalidFilters =
                 {result.items.map((word) => (
                   <tr key={word.id}>
                     <td>
-                      <Link href={`/admin/vocabulary/${word.id}`}><strong>{word.word}</strong></Link>
+                      <Link prefetch={false} href={`/admin/vocabulary/${word.id}`}><strong>{word.word}</strong></Link>
                       {word.pronunciationIpa ? <div className="admin-muted" style={{ fontSize: 12.5 }}>{word.pronunciationIpa}</div> : null}
                     </td>
                     <td><div className="admin-clip">{word.meaningVi}</div></td>

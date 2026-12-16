@@ -376,12 +376,24 @@ function todayFrom(overview: LearningPathOverview, day: Day, reviewsDone: readon
   });
 }
 
+const stepColumns = "id,roadmap_id,unit_id,unit_version,order_index,selection_reason,snapshot";
+
 async function loadOverview(userId: string): Promise<{ overview: LearningPathOverview; reviewsDone: ReviewDone[] }> {
-  const roadmap = await getActiveRoadmap(userId);
+  // The steps are read through their ACTIVE roadmap's owner, so they need not wait for the roadmap row.
+  const [roadmap, activeSteps] = await Promise.all([
+    getActiveRoadmap(userId),
+    db().from("learner_roadmap_steps").select(`${stepColumns},learner_roadmaps!inner(user_id,status)`)
+      .eq("learner_roadmaps.user_id", userId).eq("learner_roadmaps.status", "ACTIVE").order("order_index"),
+  ]);
   if (!roadmap) return { overview: buildOverview({ roadmap: null, steps: [], completions: [], launches: [] }), reviewsDone: [] };
-  const steps = await db().from("learner_roadmap_steps").select("id,roadmap_id,unit_id,unit_version,order_index,selection_reason,snapshot").eq("roadmap_id", roadmap.id).order("order_index");
-  if (steps.error) throw new Error("Unable to load the learning path.");
-  const stored = (steps.data ?? []) as StoredStep[];
+  if (activeSteps.error) throw new Error("Unable to load the learning path.");
+  let stored = ((activeSteps.data ?? []) as (StoredStep & { learner_roadmaps?: unknown })[]).map(({ learner_roadmaps: _, ...row }) => row as StoredStep);
+  // The ACTIVE roadmap changed between the two reads: read this roadmap's steps by id.
+  if (stored.some((step) => step.roadmap_id !== roadmap.id)) {
+    const steps = await db().from("learner_roadmap_steps").select(stepColumns).eq("roadmap_id", roadmap.id).order("order_index");
+    if (steps.error) throw new Error("Unable to load the learning path.");
+    stored = (steps.data ?? []) as StoredStep[];
+  }
   const progress = await loadProgress(userId, roadmap.contentLevel, stored);
   const overview = buildOverview({ roadmap, steps: stored, ...progress });
   return { overview: await withPronunciationPractice(overview, stored), reviewsDone: progress.reviewsDone };
@@ -392,9 +404,17 @@ async function loadOverview(userId: string): Promise<{ overview: LearningPathOve
  * is the stored one reconciled in memory, so it is current even before the next sync saves it.
  */
 export async function getLearningPathOverview(userId: string): Promise<LearningPathOverview> {
+  const day = startLoadDay(userId);
   const { overview, reviewsDone } = await loadOverview(userId);
   if (!overview.roadmap) return overview;
-  return { ...overview, today: todayFrom(overview, await loadDay(userId), reviewsDone) };
+  return { ...overview, today: todayFrom(overview, await day, reviewsDone) };
+}
+
+/** Starts reading today's plan alongside the overview; it is awaited only when there is a roadmap. */
+function startLoadDay(userId: string): Promise<Day> {
+  const day = loadDay(userId);
+  day.catch(() => { /* Surfaced where it is awaited; without a roadmap it is never read. */ });
+  return day;
 }
 
 /**
@@ -402,9 +422,10 @@ export async function getLearningPathOverview(userId: string): Promise<LearningP
  * Writes only when the plan changed; a concurrent save is retried once on the newer revision.
  */
 export async function reconcileTodayPlan(userId: string, retried = false): Promise<boolean> {
+  const loadingDay = startLoadDay(userId);
   const { overview, reviewsDone } = await loadOverview(userId);
   if (!overview.roadmap) return false;
-  const day = await loadDay(userId);
+  const day = await loadingDay;
   const plan = todayFrom(overview, day, reviewsDone)!;
   const sameRoadmap = day.row?.roadmap_id === overview.roadmap.id;
   if (sameRoadmap && !planChanged(day.row!.items, plan)) return false;

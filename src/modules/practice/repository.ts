@@ -486,10 +486,8 @@ export function mapGeneralResultExperience(
   };
 }
 
-export async function getGeneralResultExperience(
-  session: AuthorizedSession,
-  _result: Extract<PracticeResult, { mode: "GENERAL" }>,
-): Promise<GeneralResultExperience | null> {
+/** Rewards, goal, streak and next topic around a General result. Needs only the session, so callers may start it alongside the assessment read. */
+export async function getGeneralResultExperience(session: AuthorizedSession): Promise<GeneralResultExperience | null> {
   if (!session.userId || session.mode !== "GENERAL" || session.sessionKind === "QUICK_CHECK") return null;
   const db = getSupabaseAdminClient();
   const [profileResult, goalResult, streakResult, totalXpResult, sessionXpResult, topics] = await Promise.all([
@@ -506,24 +504,24 @@ export async function getGeneralResultExperience(
   const profile = profileResult.data;
   const goal = goalResult.data;
   if (!profile || !goal) throw new Error("Learner progress is unavailable.");
-  let weakness: LearnerWeakness;
-  try {
-    weakness = await loadLearnerWeakness(db, session.userId, {
-      referenceLevel: referenceLevelOf({ current_level: profile.current_level as CefrLevel | null, level: profile.level as LearnerLevel }),
-    });
-  } catch {
-    throw new Error("Unable to load General result progress.");
-  }
   const totalXp = Number(totalXpResult.data ?? 0);
   if (!Number.isFinite(totalXp) || totalXp < 0) throw new Error("Unable to load General result progress.");
   const now = new Date();
   const localDate = learnerLocalDate(now, profile.timezone);
-  const { data: daily, error: dailyError } = await db
-    .from("daily_progress")
-    .select("completed_answers,daily_answer_target,goal_achieved_at")
-    .eq("user_id", session.userId)
-    .eq("local_date", localDate)
-    .maybeSingle();
+  // Today's progress needs only the timezone, so it loads alongside the weakness profile.
+  const [weaknessResult, { data: daily, error: dailyError }] = await Promise.all([
+    loadLearnerWeakness(db, session.userId, {
+      referenceLevel: referenceLevelOf({ current_level: profile.current_level as CefrLevel | null, level: profile.level as LearnerLevel }),
+    }).then((value) => ({ value }), () => null),
+    db
+      .from("daily_progress")
+      .select("completed_answers,daily_answer_target,goal_achieved_at")
+      .eq("user_id", session.userId)
+      .eq("local_date", localDate)
+      .maybeSingle(),
+  ]);
+  if (!weaknessResult) throw new Error("Unable to load General result progress.");
+  const weakness: LearnerWeakness = weaknessResult.value;
   if (dailyError) throw new Error("Unable to load daily progress.");
 
   return mapGeneralResultExperience({

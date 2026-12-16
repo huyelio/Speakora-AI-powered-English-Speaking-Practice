@@ -113,7 +113,7 @@ export async function QuestionsView({ result, filters, reference, invalidFilters
                   const topic = question.topicId ? topics.get(question.topicId) : null;
                   return (
                     <tr key={question.id}>
-                      <td className="admin-code"><Link href={`/admin/questions/${question.id}`}>{question.code}</Link></td>
+                      <td className="admin-code"><Link prefetch={false} href={`/admin/questions/${question.id}`}>{question.code}</Link></td>
                       <td><div className="admin-clip">{question.promptText}</div></td>
                       <td className="nowrap">{modes.get(question.modeId)}</td>
                       <td>{types.get(question.questionTypeId)}</td>

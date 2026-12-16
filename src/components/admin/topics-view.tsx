@@ -74,7 +74,7 @@ export async function TopicsView({ topics, total, filters, modes, invalidFilters
                 {topics.map((topic) => (
                   <tr key={topic.id}>
                     <td>
-                      <Link href={`/admin/topics/${topic.id}`}>{topic.name}</Link>
+                      <Link prefetch={false} href={`/admin/topics/${topic.id}`}>{topic.name}</Link>
                       <div className="admin-code admin-muted">{topic.slug}</div>
                     </td>
                     <td className="nowrap">{topic.modeCode ?? "—"}</td>

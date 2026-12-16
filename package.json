@@ -25,6 +25,7 @@
     "guest:purge": "tsx --env-file=.env scripts/guest-purge.ts",
     "learning-path:seed-demo": "tsx --env-file=.env scripts/seed-learning-path-demo.ts",
     "worker": "tsx --env-file=.env src/worker/index.ts",
+    "demo:video": "node scripts/demo-video/run.mjs",
     "tts:prebuild": "tsx --env-file=.env scripts/tts-prebuild.ts",
     "conversation:art": "tsx --env-file=.env scripts/conversation-art.ts",
     "test:e2e": "playwright test",

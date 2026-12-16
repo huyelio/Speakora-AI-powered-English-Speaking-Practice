@@ -28,6 +28,13 @@ export async function GET(
       return NextResponse.json({ error: "Không tìm thấy phiên luyện tập." }, { status: 404 });
     }
 
+    // The progress card and answer review need only the authorized session, so they load alongside the assessment.
+    // A stored assessment always has the session's mode; without one they are discarded.
+    const pending = Promise.all([
+      session.mode === "GENERAL" && session.sessionKind !== "QUICK_CHECK" ? getGeneralResultExperience(session) : undefined,
+      getAnswerReview(sessionId),
+    ]);
+    pending.catch(() => { /* Surfaced below when there is a result. */ });
     const result = session.sessionKind === "QUICK_CHECK"
       ? await getAssessment(sessionId, session.mode, "QUICK_CHECK")
       : await getAssessment(sessionId, session.mode);
@@ -37,12 +44,7 @@ export async function GET(
         { status: 202, headers: { "Cache-Control": "no-store" } },
       );
     }
-    const [experience, answers] = await Promise.all([
-      result.mode === "GENERAL" && session.sessionKind !== "QUICK_CHECK"
-        ? getGeneralResultExperience(session, result)
-        : undefined,
-      getAnswerReview(sessionId),
-    ]);
+    const [experience, answers] = await pending;
     return NextResponse.json(
       {
         sessionId,

@@ -63,7 +63,7 @@ export async function IeltsSetsView({ result, filters, invalidFilters = false }:
                 {result.items.map((item) => (
                   <tr key={item.id}>
                     <td>
-                      <Link href={`${basePath}/${item.id}`}><strong>{item.title}</strong></Link>
+                      <Link prefetch={false} href={`${basePath}/${item.id}`}><strong>{item.title}</strong></Link>
                       <div className="admin-muted admin-code" style={{ fontSize: 12.5 }}>{item.code}</div>
                     </td>
                     <td><div className="admin-clip" lang="en">{item.cueCard ?? "—"}</div></td>
@@ -144,7 +144,7 @@ export async function IeltsSetDetailView({ set, clusters, topics }: { set: Ielts
                 <tbody>
                   {cluster.questions.map((question) => (
                     <tr key={question.id}>
-                      <td className="nowrap"><Link className="admin-code" href={`/admin/questions/${question.id}`}>{question.code}</Link></td>
+                      <td className="nowrap"><Link className="admin-code" prefetch={false} href={`/admin/questions/${question.id}`}>{question.code}</Link></td>
                       <td className="nowrap">{typeLabels[question.type] ?? question.type}</td>
                       <td lang="en">{question.prompt}</td>
                       <td>{question.topicName ?? "—"}</td>

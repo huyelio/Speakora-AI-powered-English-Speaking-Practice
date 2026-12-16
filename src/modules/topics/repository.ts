@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { getSupabaseAdminClient } from "../../lib/supabase/server";
 import { learnerLevels, type LearnerLevel } from "../profile/types";
 import type { GeneralCandidate } from "../questions/general-selection";
@@ -122,7 +123,21 @@ function aggregatePracticeHistory(rows: readonly PracticeSessionHistoryRow[]): T
   });
 }
 
+const MODE_ID_TTL_MS = 5 * 60_000;
+let generalModeId: { id: string; at: number } | null = null;
+
+/**
+ * The GENERAL mode id, remembered for a few minutes: it is fixed seed data, and the questions query still checks
+ * that the mode is active, so a mode turned off meanwhile yields no questions.
+ */
 async function getActiveGeneralModeId(): Promise<string> {
+  if (generalModeId && Date.now() - generalModeId.at < MODE_ID_TTL_MS) return generalModeId.id;
+  const id = await loadActiveGeneralModeId();
+  generalModeId = { id, at: Date.now() };
+  return id;
+}
+
+async function loadActiveGeneralModeId(): Promise<string> {
   const { data, error } = await getSupabaseAdminClient()
     .from("practice_modes")
     .select("id")
@@ -133,10 +148,11 @@ async function getActiveGeneralModeId(): Promise<string> {
   return data.id;
 }
 
-export async function getAvailableTopics(
+/** Request-scoped (React.cache): the profile page and its dashboard summary share one read. */
+export const getAvailableTopics = cache(async (
   userId: string,
   filters: { search?: string; level?: LearnerLevel } = {},
-): Promise<TopicSummary[]> {
+): Promise<TopicSummary[]> => {
   const db = getSupabaseAdminClient();
   const [questionResult, historyResult] = await Promise.all([
     db.rpc("get_general_topic_availability"),
@@ -149,7 +165,7 @@ export async function getAvailableTopics(
     aggregatePracticeHistory((historyResult.data ?? []) as PracticeSessionHistoryRow[]),
     filters,
   );
-}
+});
 
 export async function getGeneralQuestionCandidates(
   userId: string | null,

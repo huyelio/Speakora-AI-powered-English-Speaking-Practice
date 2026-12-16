@@ -64,8 +64,9 @@ function readGeneralBody(value: unknown): GeneralSessionBody | null {
  * The owner of a new session: the signed-in user, else the guest session from the cookie. A guest without a valid
  * cookie (none, expired or purged) gets a new 24-hour guest session; `token` is then set as the cookie.
  */
-async function sessionOwner(request: Request): Promise<{ owner: SessionPrincipal; token?: string }> {
-  const user = await getRequestUser();
+async function sessionOwner(request: Request, signedIn?: { id: string } | null): Promise<{ owner: SessionPrincipal; token?: string }> {
+  // React.cache() does not dedupe in a route handler, so a caller that already resolved the user passes it in.
+  const user = signedIn === undefined ? await getRequestUser() : signedIn;
   if (user) return { owner: { kind: "user", userId: user.id } };
   const existing = await findActiveGuestSession(readGuestToken(request));
   if (existing) return { owner: { kind: "guest", guestSessionId: existing } };
@@ -103,10 +104,11 @@ export async function POST(request: Request) {
     }
 
     // Guests may take the Quick Check (UC-08); topic practice needs an account.
-    if (generalBody.sessionKind !== "QUICK_CHECK" && !await getRequestUser()) {
+    const user = await getRequestUser();
+    if (generalBody.sessionKind !== "QUICK_CHECK" && !user) {
       return NextResponse.json({ error: "Bạn cần đăng nhập để tiếp tục." }, { status: 401 });
     }
-    const { owner, token } = await sessionOwner(request);
+    const { owner, token } = await sessionOwner(request, user);
     const result = generalBody.sessionKind === "QUICK_CHECK"
       ? await createGeneralPracticeSession(owner, generalBody.topicId, 3, "QUICK_CHECK")
       : await createGeneralPracticeSession(owner, generalBody.topicId, generalBody.questionCount);

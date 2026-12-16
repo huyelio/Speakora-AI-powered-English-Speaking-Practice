@@ -54,15 +54,21 @@ export async function getLearningSession(sessionId: string, userId: string): Pro
     .eq("id", sessionId).eq("user_id", userId).eq("session_kind", "LEARNING_V2").maybeSingle();
   if (error) databaseError(error);
   if (!s) return null;
-  const { data: rows, error: itemError } = await db.from("vocabulary_session_items")
-    .select("id,vocabulary_item_id,sequence_no,snapshot,vocabulary_reviews(result,context_result)")
-    .eq("session_id", sessionId).order("sequence_no");
-  if (itemError) databaseError(itemError);
-  const { data: history, error: historyError } = await db.rpc("get_vocabulary_learning_history", {
-    p_user_id: userId, p_item_ids: (rows ?? []).map(row => row.vocabulary_item_id),
-  });
-  if (historyError) databaseError(historyError);
-  const pronunciation = await getClientPronunciationSession(s.pronunciation_session_id, userId);
+  // Ownership is confirmed: the items (then their history) and the linked pronunciation session load side by side.
+  const [{ rows, history }, pronunciation] = await Promise.all([
+    (async () => {
+      const { data: rows, error: itemError } = await db.from("vocabulary_session_items")
+        .select("id,vocabulary_item_id,sequence_no,snapshot,vocabulary_reviews(result,context_result)")
+        .eq("session_id", sessionId).order("sequence_no");
+      if (itemError) databaseError(itemError);
+      const { data: history, error: historyError } = await db.rpc("get_vocabulary_learning_history", {
+        p_user_id: userId, p_item_ids: (rows ?? []).map(row => row.vocabulary_item_id),
+      });
+      if (historyError) databaseError(historyError);
+      return { rows, history };
+    })(),
+    getClientPronunciationSession(s.pronunciation_session_id, userId),
+  ]);
   if (!pronunciation) throw new Error("Linked pronunciation session missing.");
   return {
     sessionId: s.id, topic: pronunciation.topic, level: s.level as LearnerLevel,
@@ -79,8 +85,12 @@ export async function getLearningSession(sessionId: string, userId: string): Pro
 export async function createLearningSession(userId: string, input: CreateInput): Promise<LearningSession> {
   const db = getSupabaseAdminClient();
   // Reconcile a lost create response before selection; history may have changed since the first call.
-  const { data: previous, error: previousError } = await db.from("vocabulary_sessions")
-    .select("id,topic_id,level,learning_metadata").eq("user_id", userId).eq("creation_request_id", input.requestId).maybeSingle();
+  // The (read-only) candidates load alongside; a replay below simply ignores them.
+  const [{ data: previous, error: previousError }, { data, error }] = await Promise.all([
+    db.from("vocabulary_sessions")
+      .select("id,topic_id,level,learning_metadata").eq("user_id", userId).eq("creation_request_id", input.requestId).maybeSingle(),
+    db.rpc("get_vocabulary_learning_candidates", { p_user_id: userId, p_topic_id: input.topicId, p_level: input.level }),
+  ]);
   if (previousError) databaseError(previousError);
   if (previous) {
     if (previous.topic_id !== input.topicId || previous.level !== input.level
@@ -90,9 +100,6 @@ export async function createLearningSession(userId: string, input: CreateInput):
     if (!session) throw new Error("Learning session missing.");
     return session;
   }
-  const { data, error } = await db.rpc("get_vocabulary_learning_candidates", {
-    p_user_id: userId, p_topic_id: input.topicId, p_level: input.level,
-  });
   if (error) databaseError(error);
   let candidates = (data ?? []) as Candidate[];
   if (input.sourceSessionId) {

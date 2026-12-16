@@ -31,15 +31,16 @@ export default async function HistoryDetailPage({
     userId: user.id,
   });
   if (!session) notFound();
+  // The progress card and answer review need only the authorized session, so they load alongside the assessment.
+  const pending = Promise.all([
+    session.mode === "GENERAL" ? getGeneralResultExperience(session) : undefined,
+    getAnswerReview(session.id),
+  ]);
+  pending.catch(() => { /* Surfaced below when there is a result. */ });
   const result = await getAssessment(session.id, session.mode, session.sessionKind);
 
   if (result) {
-    const [experience, answers] = await Promise.all([
-      result.mode === "GENERAL"
-        ? getGeneralResultExperience(session, result)
-        : undefined,
-      getAnswerReview(session.id),
-    ]);
+    const [experience, answers] = await pending;
     return (
       <div className="history-detail">
         <Link className="back-link" href="/history">

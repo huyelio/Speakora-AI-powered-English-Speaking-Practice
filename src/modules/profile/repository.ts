@@ -46,21 +46,21 @@ function toLearnerProfile(row: ProfileRow, goal: LearningGoalRow): LearnerProfil
 /** Request-scoped dedupe when layout and page both load the learner profile. */
 export const getProfile = cache(async (userId: string): Promise<LearnerProfile | null> => {
   const supabase = await createAuthServerClient();
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("user_id, display_name, level, learning_purpose, learning_purposes, timezone, onboarding_completed_at, current_level, level_source, target_score, preferred_topics")
-    .eq("user_id", userId)
-    .maybeSingle();
+  const [{ data: profile, error: profileError }, { data: goal, error: goalError }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("user_id, display_name, level, learning_purpose, learning_purposes, timezone, onboarding_completed_at, current_level, level_source, target_score, preferred_topics")
+      .eq("user_id", userId)
+      .maybeSingle(),
+    supabase
+      .from("learning_goals")
+      .select("daily_answer_target, daily_goal_minutes")
+      .eq("user_id", userId)
+      .maybeSingle(),
+  ]);
 
   if (profileError) throw new Error("Unable to load learner profile.");
   if (!profile) return null;
-
-  const { data: goal, error: goalError } = await supabase
-    .from("learning_goals")
-    .select("daily_answer_target, daily_goal_minutes")
-    .eq("user_id", userId)
-    .maybeSingle();
-
   if (goalError) throw new Error("Unable to load learner profile.");
   return goal ? toLearnerProfile(profile as ProfileRow, goal as LearningGoalRow) : null;
 });

@@ -241,26 +241,24 @@ export async function getDashboard(userId: string, now = new Date()): Promise<Da
     || sessionResult.error
   ) throw new Error("Unable to load learner dashboard.");
   if (!profileResult.data || !goalResult.data) throw new Error("Learner profile is unavailable.");
-  let weaknessTags: string[];
-  try {
-    const weakness = await loadLearnerWeakness(db, userId, {
+  const localDate = learnerLocalDate(now, profileResult.data.timezone);
+  // Today's progress needs only the timezone, so it loads alongside the weakness profile.
+  const [weakness, { data: progress, error: progressError }] = await Promise.all([
+    loadLearnerWeakness(db, userId, {
       referenceLevel: referenceLevelOf({
         current_level: profileResult.data.current_level as CefrLevel | null,
         level: profileResult.data.level as LearnerLevel,
       }),
-    });
-    weaknessTags = topicWeaknessTags(weakness.profile);
-  } catch {
-    throw new Error("Unable to load learner dashboard.");
-  }
-
-  const localDate = learnerLocalDate(now, profileResult.data.timezone);
-  const { data: progress, error: progressError } = await db
-    .from("daily_progress")
-    .select("local_date,completed_answers,daily_answer_target,goal_achieved_at")
-    .eq("user_id", userId)
-    .eq("local_date", localDate)
-    .maybeSingle();
+    }).catch(() => null),
+    db
+      .from("daily_progress")
+      .select("local_date,completed_answers,daily_answer_target,goal_achieved_at")
+      .eq("user_id", userId)
+      .eq("local_date", localDate)
+      .maybeSingle(),
+  ]);
+  if (!weakness) throw new Error("Unable to load learner dashboard.");
+  const weaknessTags = topicWeaknessTags(weakness.profile);
   if (progressError) throw new Error("Unable to load learner dashboard.");
 
   const xp = Number(xpResult.data ?? 0);

@@ -2,6 +2,7 @@ import "server-only";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseConfiguration } from "./config";
+import { createRetryingFetch } from "./retry-fetch";
 
 let publicClient: SupabaseClient | undefined;
 let adminClient: SupabaseClient | undefined;
@@ -12,7 +13,8 @@ const serverAuthOptions = {
     detectSessionInUrl: false,
     persistSession: false,
   },
-} as const;
+  global: { fetch: createRetryingFetch() },
+};
 
 /** Server-side client subject to the database's Row Level Security policies. */
 export function getSupabasePublicServerClient() {

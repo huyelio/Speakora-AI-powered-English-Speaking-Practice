@@ -84,7 +84,7 @@ describe("GET /api/practice/sessions/:sessionId/result", () => {
     const response = await GET(request(), context());
 
     expect(response.status).toBe(200);
-    expect(getGeneralResultExperience).toHaveBeenCalledWith(session, generalResult);
+    expect(getGeneralResultExperience).toHaveBeenCalledWith(session);
     expect(await response.json()).toEqual({
       sessionId: "session-1",
       result: generalResult,

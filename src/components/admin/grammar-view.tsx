@@ -89,7 +89,7 @@ export async function GrammarView({ result, filters, topics, usedBy, invalidFilt
                 {result.items.map((item) => (
                   <tr key={item.itemId}>
                     <td>
-                      <Link href={`/admin/grammar/${item.itemId}`}><strong>{item.title}</strong></Link>
+                      <Link prefetch={false} href={`/admin/grammar/${item.itemId}`}><strong>{item.title}</strong></Link>
                       <div className="admin-muted admin-code" style={{ fontSize: 12.5 }}>{item.slug}</div>
                     </td>
                     <td className="nowrap">{item.cefrLevel}</td>

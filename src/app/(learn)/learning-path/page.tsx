@@ -15,8 +15,8 @@ export const dynamic = "force-dynamic";
 export default async function LearningPathPage() {
   const user = await getRequestUser();
   if (!user) redirect("/auth/sign-in?next=/learning-path");
-  const profile = await getProfile(user.id);
-  const [overview, t] = await Promise.all([
+  const [profile, overview, t] = await Promise.all([
+    getProfile(user.id),
     getLearningPathOverview(user.id),
     getT(),
   ]);

@@ -135,7 +135,7 @@ export async function AuditView({ result, filters, invalidFilters = false, baseP
                     <td className="top"><Badge tone={actionTones[entry.action] ?? "muted"} label={actionLabels[entry.action] ?? entry.action} /></td>
                     <td className="top">
                       {entityLinks[entry.entityType] && entry.entityId
-                        ? <Link className="admin-code" href={`${entityLinks[entry.entityType]}${entry.entityId}`}>{entityLabel(entry)}</Link>
+                        ? <Link className="admin-code" prefetch={false} href={`${entityLinks[entry.entityType]}${entry.entityId}`}>{entityLabel(entry)}</Link>
                         : <span className="admin-code">{entityLabel(entry)}</span>}
                     </td>
                     <td className="top">

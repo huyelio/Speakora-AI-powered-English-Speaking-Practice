@@ -13,6 +13,11 @@ coverage/
 !.env.example
 .env.keys
 .aws/
+# Saved browser sessions (Playwright storage state) hold auth cookies
+state.json
+
+# Local AI assistant instructions
+CLAUDE.md
 
 # Runtime logs and compiler caches
 *.tsbuildinfo
@@ -52,3 +57,6 @@ docs/**/*.xdv
 # Downloaded third-party data and import caches
 raw_data/vocabulary/skypedia/
 raw_data/vocabulary/.cache/
+
+# Demo video recordings (scripts/demo-video)
+/demo-video/

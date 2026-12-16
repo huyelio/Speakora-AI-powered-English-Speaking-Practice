@@ -88,7 +88,7 @@ export async function LearnersView({ result, filters, currentAdminId, invalidFil
                 {result.items.map((learner) => (
                   <tr key={learner.id}>
                     <td>
-                      <Link href={`/admin/learners/${learner.id}`}>{learner.email ?? learner.id.slice(0, 8)}</Link>
+                      <Link prefetch={false} href={`/admin/learners/${learner.id}`}>{learner.email ?? learner.id.slice(0, 8)}</Link>
                       <div className="admin-muted" style={{ fontSize: 12.5 }}>{learner.displayName ?? t("Chưa đặt tên")}</div>
                     </td>
                     <td className="nowrap">{formatTime(learner.createdAt)}</td>
