@@ -28,7 +28,6 @@
     "demo:video": "node scripts/demo-video/run.mjs",
     "tts:prebuild": "tsx --env-file=.env scripts/tts-prebuild.ts",
     "conversation:art": "tsx --env-file=.env scripts/conversation-art.ts",
-    "test:e2e": "playwright test",
     "test": "vitest run"
   },
   "dependencies": {

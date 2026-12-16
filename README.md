@@ -48,7 +48,7 @@
 - **Frontend & API**: [Next.js 15](https://nextjs.org/) (App Router), [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/)
 - **Cơ sở dữ liệu & xác thực**: [Supabase](https://supabase.com/) (PostgreSQL, Auth, Storage riêng tư)
 - **Xử lý nền**: worker TypeScript lấy tác vụ từ PostgreSQL (`SKIP LOCKED`)
-- **Kiểm thử**: [Vitest](https://vitest.dev/), [Playwright](https://playwright.dev/)
+- **Kiểm thử**: [Vitest](https://vitest.dev/)
 
 ### Mô hình AI
 
@@ -72,7 +72,6 @@ src/worker/     Worker xử lý tác vụ STT và ASSESSMENT
 supabase/       Migration SQL (lược đồ CSDL chính thức)
 scripts/        Script nhập dữ liệu, sinh nội dung, quản trị
 raw_data/       Dữ liệu câu hỏi và từ vựng gốc (CSV, JSONL)
-e2e/            Test trình duyệt (Playwright)
 docs/           Tài liệu kiến trúc, đặc tả, kế hoạch và báo cáo đồ án
 ```
 
@@ -166,14 +165,6 @@ npm run admin:grant -- <email>          # thu hồi: thêm --revoke
 npm test                                # toàn bộ unit test (Vitest)
 npx vitest run src/modules/practice     # test của một thư mục
 npm run check                           # kiểm tra kiểu TypeScript
-npm run test:e2e                        # test trình duyệt (Playwright), cần app đang chạy
-```
-
-Test e2e cần hai tài khoản demo, tạo lại trước mỗi lần chạy (xem đầu file `e2e/learning-path.e2e.ts`):
-
-```bash
-npm run learning-path:seed-demo -- --email $E2E_FRESH_EMAIL --password $E2E_PASSWORD --reset --fresh
-npm run learning-path:seed-demo -- --email $E2E_DEMO_EMAIL --password $E2E_PASSWORD --reset
 ```
 
 Test SQL tích hợp trong `src/modules/vocabulary-learning/` chỉ chạy khi đặt `V2_SQL_TEST=1` và cần Docker.

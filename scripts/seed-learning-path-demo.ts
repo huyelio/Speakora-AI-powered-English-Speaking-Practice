@@ -1,4 +1,4 @@
-// Seeds a demo learner part-way through the learning path, for screenshots, the demo and the e2e test:
+// Seeds a demo learner part-way through the learning path, for screenshots and the demo:
 //   npm run learning-path:seed-demo -- --password <p> [--email demo.learningpath@speakora.local] [--reset] [--fresh]
 // Default: Bước 1 completed (VOCAB + GRAMMAR acknowledged, one assessed speaking session synced) and Bước 2 in progress
 // (VOCAB acknowledged). Bước 3 has a graded speaking session too. Both sessions carry a grammar correction and weak

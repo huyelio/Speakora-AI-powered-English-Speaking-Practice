@@ -13,7 +13,7 @@ The learning path is a coordination layer. It orders existing lessons into numbe
 | Pages | `src/app/(learn)/learning-path/` (overview or setup, `steps/[stepId]`, `settings`) |
 | UI | `src/components/learning-path/` (`current-step-card.tsx` is the "Hôm nay học gì?" card, also used by `src/components/dashboard/roadmap-today-card.tsx`) |
 | Schema | `supabase/migrations/202611050001_learning_path.sql`, rewards in `202611190001_roadmap_rewards.sql` |
-| Tools | `npm run learning-path:check`, `npm run learning-path:seed-demo`, `npm run test:e2e` |
+| Tools | `npm run learning-path:check`, `npm run learning-path:seed-demo` |
 
 ## Catalog
 
@@ -131,4 +131,3 @@ PRONUNCIATION links to the vocabulary topic page and ROLEPLAY to `/conversation/
 - `npx vitest run src/modules/learning-path src/app/api/learning-path src/components/learning-path` runs the unit, repository, migration, route and view tests.
 - `V2_SQL_TEST=1 npx vitest run src/modules/learning-path/sql.integration.test.ts` runs the RPCs on a Docker Postgres with the real `create_general_practice_session`.
 - `npm run learning-path:check` checks that every catalog reference resolves in the configured Supabase project.
-- `npm run test:e2e` drives the demo flow in a browser. It needs `npm run dev`, the migration applied, and two seeded accounts (see `e2e/learning-path.e2e.ts`).
